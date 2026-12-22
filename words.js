@@ -44,3 +44,8 @@ export const prepText = m => parts([
 ]);
 // النقاط الملصوقة: كل سطر نقطة، بدون علامات القوائم والترقيم
 export const readPoints = text => String(text).split('\n').map(x => x.replace(/\*\*/g, '').replace(/^\s*(?:[-•*–]|[\d٠-٩]{1,2}[.)\-])\s+/, '').trim().slice(0, 200)).filter(Boolean).slice(0, 30);
+
+// رابط محادثة جديدة في كلاود ورسالتك مكتوبة فيها. الرسالة تصير جزء من الرابط، فالطويلة ما نحطها فيه وتلصقها بنفسك
+export const ASK_MAX = 1500;
+export const askFits = text => text.trim().length <= ASK_MAX;
+export const askLink = (text, scheme = 'https') => scheme + '://claude.ai/new' + (text.trim() && askFits(text) ? '?q=' + encodeURIComponent(text.trim()) : '');

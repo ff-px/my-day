@@ -64,6 +64,7 @@ aside{position:sticky;top:0;height:100dvh;overflow-y:auto;background:var(--panel
 .bar{position:sticky;top:0;z-index:3;display:flex;gap:10px;padding:14px clamp(16px,3vw,40px);background:var(--bg)}
 .bar input{max-width:460px;margin-inline-end:auto;background:var(--panel);border-color:transparent;border-radius:12px}
 .bar .theme{display:none}
+#ask{display:flex;align-items:center;gap:8px;flex:none}
 main{padding:6px clamp(16px,3vw,40px) 80px;max-width:1240px}
 #tabs{display:none}
 
@@ -276,6 +277,9 @@ a.yes{display:inline-grid;place-items:center;min-height:44px;text-decoration:non
 #paper label{display:block;margin:12px 0 6px;font-weight:500}
 #paper .acts{margin-top:14px}
 #paper .last{margin-inline-start:auto}
+#paper a.go{display:grid;place-items:center;min-height:44px;text-decoration:none}
+#asked:empty{display:none}
+#asked{margin-top:12px}
 #paper .sq{text-decoration:none;display:grid;place-items:center}
 /* ورقة الاجتماع */
 .hints{display:grid;gap:8px;justify-items:start;margin-top:14px}
@@ -394,6 +398,8 @@ label.chk{display:flex;gap:10px;align-items:center}
   aside{display:none}
   .bar{padding-block:10px}
   .bar .theme{display:grid;flex:none}
+  #ask{width:44px;padding:0;justify-content:center;border-color:transparent}
+  #ask span{display:none}
   main{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
   #tabs{position:fixed;inset:auto 0 0;z-index:4;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:var(--panel);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
   #tabs>*{position:relative;display:grid;justify-items:center;gap:1px;padding:5px 2px;min-height:52px;font-size:13px;line-height:1.4;color:var(--soft);text-decoration:none;border-radius:12px}

@@ -1,11 +1,11 @@
-import { onUser, enter, reset, leave, resetEmail, setPass, dbFor, saving, passed, verify, forget, remind } from './store.js?v=22';
-import { merge, parse, needsOk } from './inbox.js?v=22';
-import { read } from './sentence.js?v=22';
-import { ratios, num } from './ratios.js?v=22';
-import { rewriteText, deckText, cvText, storyText, readRewrite } from './training.js?v=22';
-import { pack, unpack } from './backup.js?v=22';
-import { nudgeText, postDraft, postPrompt, finished, prepText, readPoints } from './words.js?v=22';
-import { plan, SPAN, works, address, unplug } from './alerts.js?v=22';
+import { onUser, enter, reset, leave, resetEmail, setPass, dbFor, saving, passed, verify, forget, remind } from './store.js?v=23';
+import { merge, parse, needsOk } from './inbox.js?v=23';
+import { read } from './sentence.js?v=23';
+import { ratios, num } from './ratios.js?v=23';
+import { rewriteText, deckText, cvText, storyText, readRewrite } from './training.js?v=23';
+import { pack, unpack } from './backup.js?v=23';
+import { nudgeText, postDraft, postPrompt, finished, prepText, readPoints, askLink, askFits } from './words.js?v=23';
+import { plan, SPAN, works, address, unplug } from './alerts.js?v=23';
 
 const $ = id => document.getElementById(id);
 const DEMO = 'demo' in document.documentElement.dataset; // نسخة التجربة ما تغير إعدادات الجهاز
@@ -70,6 +70,7 @@ const FORM = {
   formal: [['text', 'الصق الصياغة هنا', 'area', 1]]
 };
 const ICON = {
+  ask: 'M4 5h16v11.5h-8.5L7 20v-3.5H4z',
   today: 'M4 11.5 12 4.5l8 7V20h-5.5v-5.5h-5V20H4z',
   habits: 'M4 12.5 8.5 17 20 6',
   logs: 'M7 4h11v16H7a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2M9.5 9h5M9.5 13h5',
@@ -894,7 +895,7 @@ async function exit() {
   leave();
 }
 
-/* ---------- رسالة المتابعة ومنشور المشروع ---------- */
+/* ---------- رسالة المتابعة ومنشور المشروع واكتب لكلاود ---------- */
 let sheet = null; // { kind, id }
 const EN = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long' });
 function paper(kind, id, html) {
@@ -912,6 +913,29 @@ function post(p) {
   paper('post', p.id, `<h3 id="pt" tabindex="-1" autofocus>منشور لينكدإن</h3><p class="calm">${esc(p.title)}</p><label for="presult">وش النتيجة اللي وصلت لها؟ (اختياري)</label><input id="presult" type="text" autocomplete="off" value="${esc(x.result)}"><label for="plearned">وش أهم شي تعلمته؟ (اختياري)</label><input id="plearned" type="text" autocomplete="off" value="${esc(x.learned)}">
 <div class="acts"><button type="button" class="${x.text ? 'sq' : 'go'}" data-paper="write">${x.text ? 'اكتبه من جديد' : 'اكتب المنشور'}</button></div><div id="pout"${x.text ? '' : ' hidden'}><label for="ptext">المنشور</label><textarea id="ptext" dir="auto" rows="12">${esc(x.text)}</textarea><p class="calm">راجعه قبل ما تنشره، وتأكد إن ما فيه معلومات سرية.</p><div class="acts"><button type="button" class="go" data-paper="copy">انسخ المنشور</button><button type="button" class="sq" data-paper="claude">انسخ لكلاود يصيغه</button></div></div><div class="acts"><button type="button" class="edit last" data-paper="close">إغلاق</button></div>`);
 }
+// اكتب لكلاود: نفتح محادثة جديدة ورسالتك مكتوبة فيها، وأنت ترسلها. ما نضيف لها شي من بياناتك.
+// رابط https يفتح التطبيق في الجوال. وفي الكمبيوتر يفتح المتصفح، فنحط معه رابط التطبيق
+let asking = '', askSent = false;
+function ask() {
+  if (askSent) { asking = ''; askSent = false; }
+  const phone = isApple() || /Android/.test(navigator.userAgent);
+  paper('ask', '', `<h3 id="pt">اكتب لكلاود</h3><p class="calm">تنفتح لك محادثة جديدة ورسالتك مكتوبة فيها، وأنت ترسلها. بيانات موقعك ما تروح معها.</p><label for="ptext">رسالتك</label><textarea id="ptext" dir="auto" rows="6" autofocus>${esc(asking)}</textarea>
+<div class="acts"><a class="go" data-ask="${phone ? 'https' : 'claude'}"${phone ? ' target="_blank" rel="noopener"' : ''}>${phone ? 'افتح كلاود' : 'افتح تطبيق كلاود'}</a>${phone ? '' : '<a class="sq" data-ask="https" target="_blank" rel="noopener">افتحه في المتصفح</a>'}<button type="button" class="edit last" data-paper="close">إغلاق</button></div><p class="calm" id="asked" role="status"></p>`);
+  askLinks();
+}
+function askLinks() {
+  for (const a of $('paper').querySelectorAll('[data-ask]')) a.href = askLink(asking, a.dataset.ask);
+  $('asked').textContent = askFits(asking) ? '' : 'رسالتك طويلة، فبننسخها لك وتلصقها في كلاود بنفسك.';
+}
+$('paper').addEventListener('input', e => { if (sheet?.kind === 'ask' && e.target.id === 'ptext') { asking = e.target.value; askSent = false; askLinks(); } });
+// الرابط يفتح لحاله. وننسخ الرسالة احتياط، لو فتح كلاود وما طلعت فيه
+$('paper').addEventListener('click', e => {
+  const text = asking.trim();
+  if (!e.target.closest('[data-ask]') || !text) return;
+  askSent = true;
+  const say = t => { if (sheet?.kind === 'ask') $('asked').textContent = t; };
+  navigator.clipboard.writeText(text).then(() => say(askFits(text) ? 'انتسخت رسالتك. لو ما لقيتها مكتوبة في كلاود، الصقها.' : 'انتسخت رسالتك، الصقها في كلاود.'), () => say(askFits(text) ? '' : 'ما قدرنا ننسخ رسالتك. انسخها بيدك والصقها في كلاود.'));
+});
 const answersOf = () => ({ result: $('presult').value.trim().slice(0, 500), learned: $('plearned').value.trim().slice(0, 500) });
 function keepPost() {
   const p = sheet?.kind === 'post' && data.projects.find(x => x.id === sheet.id);
@@ -1046,6 +1070,7 @@ $('say').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDe
 $('dlg').addEventListener('close', () => { cur = null; });
 $('pick').addEventListener('change', e => { const f = e.target.files[0]; if (f) openBackup(f); e.target.value = ''; });
 $('add').addEventListener('click', () => add(NEW_ON[tab()] || 'appt'));
+$('ask').addEventListener('click', ask);
 $('q').addEventListener('input', render);
 document.addEventListener('click', e => {
   if (e.target.closest('a[href^="#"]')) {
@@ -1318,7 +1343,7 @@ function stop() {
   subs = []; db = null; pending = []; boxed = [];
   for (const c in data) { data[c] = []; delete got[c]; delete gone[c]; }
   opened = null;
-  $('q').value = '';
+  $('q').value = asking = '';
   for (const id of ['dlg', 'more', 'think', 'paper']) if ($(id).open) $(id).close();
   $('toast').hidden = true;
   clearInterval(ticking);
@@ -1374,6 +1399,7 @@ function start(user) {
 }
 
 $('out').innerHTML = icon('out') + '<span>خروج</span>';
+$('ask').innerHTML = icon('ask') + '<span>اكتب لكلاود</span>';
 paintTheme();
 
 /* ---------- التحديث التلقائي ---------- */
