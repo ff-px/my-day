@@ -49,10 +49,22 @@ export function read(text, now = new Date()) {
     return { type: 'link', v: { url: url[0], ...(title && { title }) } };
   }
   const lead = low.match(/^(فكره|ملاحظه)\s*[:,-]?\s+/u);
+  let task = false;
   if (lead) return lead[1] === 'فكره' ? { type: 'idea', v: { body: raw.slice(lead[0].length) } } : { type: 'note', v: { body: raw.slice(lead[0].length) } };
 
+  // "مهمة: أجدد الرخصة السبت"
+  if (cut(/^\s*(?:مهمه|مهمتي)\s*[:,-]?\s+/u, () => {})) task = true;
+
   /* التكرار */
+  const DAYSET = `(?:ال)?(?:${alt(DAY)})`;
+  cut(`كل\\s+(?:يوم\\s+)?(${DAYSET}(?:\\s*(?:,|و)\\s*(?:و\\s*)?${DAYSET})+)`, m => {
+    v.repeat = 'weekly';
+    v.days = [...new Set([...m[1].matchAll(new RegExp(alt(DAY), 'gu'))].map(x => DAY[x[0]]))].sort((a, b) => a - b);
+    v.date = day(Math.min(...v.days.map(d => (d - base.getDay() + 7) % 7)));
+  }) ||
   cut(`كل\\s+(?:يوم\\s+)?(?:ال)?(${alt(DAY)})`, m => { v.repeat = 'weekly'; const n = (DAY[m[1]] - base.getDay() + 7) % 7; v.date = day(n); })
+    || cut('كل\\s+يوم|يوميا', () => { v.repeat = 'daily'; })
+    || cut('كل\\s+اسبوعين', () => { v.repeat = 'biweekly'; })
     || cut('كل\\s+اسبوع|اسبوعيا', () => { v.repeat = 'weekly'; })
     || cut('كل\\s+شهر|شهريا', () => { v.repeat = 'monthly'; })
     || cut('كل\\s+سنه|سنويا', () => { v.repeat = 'yearly'; });
@@ -81,6 +93,8 @@ export function read(text, now = new Date()) {
     })
     || cut('الاسبوع\\s+(?:الجاي|القادم)', () => put(day(7)))
     || cut('يوم\\s+(\\d{1,2})', m => { let x = real(base.getFullYear(), base.getMonth() + 1, +m[1]); if (!x || x < base) x = real(base.getFullYear(), base.getMonth() + 2, +m[1]); return put(x && iso(x)); });
+
+  if (task) { const title = clean(raw); return { type: 'task', v: { ...v, ...(title && { title }) } }; }
 
   /* الوقت */
   const night = v.night ? 'الليل' : ''; delete v.night;

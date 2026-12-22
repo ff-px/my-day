@@ -1,0 +1,66 @@
+// فحص النسخة الجديدة قبل ما تنفتح لك (?demo&check): يشتغل في صفحة مخفية وببيانات وهمية، ويرسل النتيجة للصفحة الأصلية.
+// كل فحص يسوي اللي تسويه أنت: يفتح ويضيف ويعدل ويحذف. ولو فشل واحد، تبقى على نسختك الحالية.
+import * as T from './days.js?v=27';
+import { read } from './sentence.js?v=27';
+import { pack, unpack } from './backup.js?v=27';
+import { plan } from './alerts.js?v=27';
+import { wordsOf, score } from './search.js?v=27';
+
+const $ = q => document.querySelector(q), wait = ms => new Promise(r => setTimeout(r, ms));
+const must = (ok, why) => { if (!ok) throw new Error(why); };
+const until = async (f, why) => { for (let i = 0; i < 80; i++) { const x = f(); if (x) return x; await wait(50); } throw new Error(why); };
+const open = async hash => { location.replace('#' + hash); await until(() => location.hash === '#' + hash && $('#view').childElementCount, hash); await wait(60); };
+const has = text => $('#view').textContent.includes(text);
+const row = text => [...document.querySelectorAll('#view li, #view article')].find(x => x.textContent.includes(text));
+const type = (q, v) => { const x = $(q); x.value = v; x.dispatchEvent(new Event('input', { bubbles: true })); x.dispatchEvent(new Event('change', { bubbles: true })); };
+const NAME = 'مهمة الفحص 4271';
+
+const CHECKS = {
+  'كل الصفحات تفتح': async () => {
+    await until(() => !$('#app').hidden && document.querySelectorAll('#nav a').length > 10, 'app');
+    await until(() => has('عرض المشروع'), 'data');
+    for (const id of [...document.querySelectorAll('#nav a')].map(a => a.hash.slice(1)).concat('trash', 'projects/p1', 'people/k1', 'meet/a3')) { await open(id); must(!$('#view .broken') && $('#view').textContent.trim().length > 5, id); }
+  },
+  'الإضافة والتعديل': async () => {
+    await open('tasks');
+    type('#newtask', NAME); $('#newtask').form.requestSubmit();
+    (await until(() => row(NAME), 'add')).querySelector('[data-edit]').click();
+    await until(() => $('#dlg').open, 'dialog');
+    type('#f-title', NAME + ' معدلة'); $('#save').click();
+    await until(() => !$('#dlg').open && has(NAME + ' معدلة'), 'edit');
+  },
+  'الحذف والرجوع': async () => {
+    row(NAME).querySelector('[data-edit]').click();
+    (await until(() => $('#dlg').open && $('#del'), 'dialog')).click();
+    await until(() => !$('#dlg').open && !row(NAME), 'delete');
+    await open('trash');
+    (await until(() => row(NAME), 'bin')).querySelector('[data-back2]').click();
+    await until(() => !row(NAME), 'restore');
+    await open('tasks'); must(row(NAME), 'back');
+  },
+  'فهم الجملة': () => {
+    const x = read('اجتماع مع خالد الخميس 5 العصر', new Date(2026, 11, 22, 9));
+    must(x.type === 'appt' && x.v.date === '2026-12-24' && x.v.time === '17:00' && x.v.with === 'خالد', 'sentence');
+    must(score(wordsOf('اجتمع خالد'), 'اجتماع مع خالد'), 'search');
+  },
+  'التكرار والتعارض': () => {
+    const e = { date: '2026-12-22', time: '18:00', end: '19:00', repeat: 'weekly', days: [2, 4], skip: ['2026-12-24'] };
+    must(T.times(e, '2026-12-22', 3).join() === '2026-12-22,2026-12-29,2026-12-31', 'repeat');
+    must(T.clash({ time: '18:30' }, [e]).length === 1 && !T.clash({ time: '19:00' }, [e]).length, 'clash');
+  },
+  'التذكيرات': () => { const l = plan([{ title: 'أ', date: '2030-01-02', time: '10:00', when: 'الساعة 10' }], false); must(l.length === 2 && l[1][1] - l[1][0] === 60, 'plan'); },
+  'النسخة الاحتياطية': () => { const x = unpack(pack({ notes: [{ id: 'a', body: 'ب' }] }, 'x'), { notes: [] }); must(x.missing.length === 1 && x.missing[0].v.body === 'ب', 'backup'); },
+  // الدخول ما ينفع نجربه بحسابك، فنتأكد إن ملفاته موجودة وتركب على بعضها
+  'ملفات الدخول والحفظ': async () => {
+    const text = await (await fetch('./store.js?v=27')).text(), lib = await import(text.match(/from '(\.\/firebase\.js\?v=\d+)'/)[1]);
+    for (const [, name] of text.matchAll(/\bF\.(\w+)/g)) must(name in lib, name);
+    const need = (await (await fetch('./app.js?v=27')).text()).match(/import \{([^}]+)\} from '\.\/store\.js/)[1].split(',').map(x => x.trim());
+    for (const name of need) must(new RegExp(`export (?:const|async function|function) ${name}\\b`).test(text), name);
+  }
+};
+
+const list = [];
+for (const [name, f] of Object.entries(CHECKS)) {
+  try { await f(); list.push([name, true]); } catch (e) { console.warn(name, e); list.push([name, false]); }
+}
+parent.postMessage({ yawmi: Number(new URL(import.meta.url).searchParams.get('v')), list }, location.origin);

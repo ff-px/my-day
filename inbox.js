@@ -11,7 +11,7 @@ const match = re => v => typeof v === 'string' && re.test(v) ? v : undefined;
 const oneOf = list => v => list.includes(v) ? v : undefined;
 const flag = v => typeof v === 'boolean' ? v : undefined;
 const count = v => Number.isInteger(v) && v >= 1 && v <= 7 ? v : undefined;
-const steps = v => Array.isArray(v) ? v.slice(0, 60).map(x => ({ t: text(200)(x?.t ?? x), done: x?.done === true })).filter(x => x.t) : undefined;
+const steps = v => Array.isArray(v) ? v.slice(0, 60).map(x => ({ t: text(200)(x?.t ?? x), done: x?.done === true, ...(match(DATE)(x?.due) && { due: x.due }) })).filter(x => x.t) : undefined;
 
 const FIELDS = {
   events: { title: text(200), date: match(DATE), until: match(DATE), src: oneOf(['mail', 'chat']), project: text(80), points: steps, time: match(TIME), end: match(TIME), place: text(300), with: text(120), note: text(1000), kind: oneOf(['appt', 'exam', 'other']), received: text(40) },
@@ -22,9 +22,10 @@ const FIELDS = {
   ideas: { body: text(2000), src: oneOf(['chat']), received: text(40) },
   notes: { title: text(200), body: text(4000), project: text(80), src: oneOf(['chat']), received: text(40) },
   links: { title: text(200), url: match(WEB), group: text(80), project: text(80), src: oneOf(['chat']), received: text(40) },
-  habits: { title: text(200), goal: count, src: oneOf(['chat']), received: text(40) }
+  habits: { title: text(200), goal: count, src: oneOf(['chat']), received: text(40) },
+  tasks: { title: text(200), date: match(DATE), project: text(80), note: text(1000), src: oneOf(['chat']), received: text(40) }
 };
-const NEEDED = { events: ['title', 'date', 'received'], replies: ['title', 'received'], people: ['name', 'received'], projects: ['title', 'received'], files: ['name', 'url', 'received'], ideas: ['body', 'received'], notes: ['body', 'received'], links: ['title', 'url', 'received'], habits: ['title', 'received'] };
+const NEEDED = { events: ['title', 'date', 'received'], replies: ['title', 'received'], people: ['name', 'received'], projects: ['title', 'received'], files: ['name', 'url', 'received'], ideas: ['body', 'received'], notes: ['body', 'received'], links: ['title', 'url', 'received'], habits: ['title', 'received'], tasks: ['title', 'received'] };
 
 // يرجع البند بعد الدمج، أو null إذا ما فيه شي يتغير.
 export function merge(type, raw, old) {
@@ -55,7 +56,8 @@ export function merge(type, raw, old) {
   }
   if (NEEDED[type].some(k => !v[k]) || v.done) return null;
   if (type === 'events') { v.kind ??= 'appt'; v.repeat = 'none'; }
-  if (type === 'projects') { v.state = 'active'; v.steps ??= []; }
+  if (type === 'projects') { v.state = 'active'; v.steps ??= []; v.created = v.received; }
+  if (type === 'tasks') { v.done = false; v.repeat = 'none'; v.created = v.received; }
   if (type === 'files') v.state ??= 'draft';
   if (type === 'habits') { v.goal ??= 7; v.color = 'orange'; }
   if (type === 'files' || type === 'notes') v.updated = v.received;

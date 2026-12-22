@@ -5,11 +5,11 @@ const day = n => { const d = ago(n), p = x => String(x).padStart(2, '0'); return
 const at = n => ago(n).toISOString();
 const FILE = 'https://drive.google.com/demo/';
 
-const step = (t, n) => n === undefined ? { t, done: false } : { t, done: true, doneAt: day(n) };
+const step = (t, n, due) => ({ t, done: n !== undefined && n !== null, ...(n != null && { doneAt: day(n) }), ...(due !== undefined && { due: day(due) }) });
 const cell = {
   events: {
     a1: { title: 'اجتماع مع المشرف', date: day(0), time: '10:00', end: '11:00', place: 'المكتب', with: 'د. خالد', kind: 'appt', repeat: 'none', project: 'p1' },
-    a2: { title: 'النادي', date: day(0), time: '18:30', kind: 'other', repeat: 'none' },
+    a2: { title: 'النادي', date: day(0), time: '18:30', end: '19:30', kind: 'other', repeat: 'weekly', days: [ago(0).getDay(), ago(4).getDay()].sort() },
     a3: { title: 'عرض المشروع', date: day(2), time: '17:00', place: 'القاعة 4', with: 'د. خالد، نورة', note: 'عرض أولي قدام المشرف، مدته 15 دقيقة.', points: [{ t: 'نبدأ بأهم نتيجة في الاستبيان', done: false }, { t: 'مين يعرض أي جزء', done: true }], kind: 'appt', repeat: 'none', project: 'p1' },
     a4: { title: 'عشاء العائلة', date: day(3), time: '20:00', kind: 'other', repeat: 'none' },
     a5: { title: 'موعد الجوازات', date: day(5), time: '09:30', kind: 'appt', repeat: 'none' },
@@ -24,7 +24,7 @@ const cell = {
     c4: { title: 'الإحصاء', day: 3, start: '13:00', end: '14:15', place: 'قاعة 3' }
   },
   projects: {
-    p1: { title: 'مشروع التخرج', about: 'دراسة عن تجربة العميل في المتاجر الإلكترونية', due: day(20), state: 'active', people: 'نورة، خالد', steps: [step('أجمع الدراسات السابقة', -6), step('أكتب خطة البحث', -1), step('أوزع الاستبيان'), step('أحلل النتائج'), step('أجهز العرض')] },
+    p1: { title: 'مشروع التخرج', about: 'دراسة عن تجربة العميل في المتاجر الإلكترونية', due: day(20), state: 'active', people: 'نورة، خالد', created: at(-10), steps: [step('أجمع الدراسات السابقة', -6, -6), step('أكتب خطة البحث', -1, -1), step('أوزع الاستبيان', null, -1), step('أحلل النتائج', null, 10), step('أجهز العرض', null, 17)] },
     p2: { title: 'خطة التسويق', about: 'خطة إطلاق منتج جديد', due: day(8), state: 'active', steps: [step('أختار المنتج', -2), step('أكتب الخطة')] },
     p3: { title: 'تقرير مادة الإحصاء', about: 'تحليل بيانات مبيعات متجر صغير', state: 'done', people: 'نورة', steps: [step('أجمع البيانات', -9), step('أحلل المبيعات', -5), step('أكتب التقرير', -3)] }
   },
@@ -54,6 +54,12 @@ const cell = {
   },
   links: {
     l1: { title: 'ويكيبيديا', url: 'https://ar.wikipedia.org/', group: 'مراجع', project: 'p1' }
+  },
+  tasks: {
+    t1: { title: 'أحجز القاعة 4', date: day(0), project: 'p1', repeat: 'none', done: false, created: at(-2) },
+    t2: { title: 'أجدد رخصة السواقة', date: day(4), repeat: 'none', done: false, created: at(-3) },
+    t3: { title: 'أرتب صور الجوال', date: '', repeat: 'none', done: false, created: at(-5) },
+    t4: { title: 'أدفع فاتورة الجوال', date: day(-1), repeat: 'none', done: true, doneAt: day(-1), created: at(-6) }
   },
   logs: Object.fromEntries([
     ['راجعت طلبات العملاء ورتبتها حسب الأولوية', 'كيف أصنف الطلبات في النظام', 8],
@@ -94,11 +100,13 @@ const nothing = async () => ({});
 export const onUser = f => queueMicrotask(() => f({ uid: 'demo' }));
 export const passed = async () => true;
 export const saving = () => false;
+export const stays = () => false;
+export const lastCopy = () => null;
 export const dbFor = () => ({ doc, collection });
 export const leave = async () => { location.href = location.pathname; };
 export const forget = () => {};
 export const remind = null;
-export { nothing as enter, nothing as reset, nothing as resetEmail, nothing as setPass, nothing as verify };
+export { nothing as enter, nothing as reset, nothing as resetEmail, nothing as setPass, nothing as verify, nothing as wipe, nothing as login, nothing as revoke, nothing as onFail, nothing as keepCopy };
 
 const bar = document.createElement('p'), HELLO = 'نسخة تجربة ببيانات وهمية. جرّب وعدّل براحتك، وكل شي يرجع مثل أول إذا حدّثت الصفحة.';
 bar.id = 'demo';

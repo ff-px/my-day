@@ -13,6 +13,9 @@ service cloud.firestore {
     // التوقيع يطلع من gate.gs بعد الرمز الصحيح. PASS_SECRET هنا مكان السر، والقيمة الحقيقية في القواعد المنشورة والسكربت فقط.
     match /passes/{id} {
       allow get: if request.auth != null && id == login();
+      // تطلّع جهاز ثاني من حسابك: لازم يكون دخولك أنت مؤكد برمز، والوثيقة لنفس الحساب
+      allow delete: if request.auth != null && id.matches('^' + request.auth.uid + '_[0-9]+$')
+        && exists(/databases/$(database)/documents/passes/$(login()));
       allow create, update: if request.auth != null && id == login()
         && request.resource.data.keys().hasOnly(['sig'])
         && request.resource.data.sig == hashing.sha256('PASS_SECRET:' + id + ':PASS_SECRET').toHexString().lower();
@@ -22,7 +25,7 @@ service cloud.firestore {
     match /users/{uid}/inbox/{item} {
       allow create: if hashing.sha256(request.resource.data.k).toHexString().lower() == 'da204b0177463a1f7566b899ee2835bfbec6f3f54b7ca0e49d5d61dc40b5a1c2'
         && request.resource.data.keys().hasOnly(['k', 'type', 'id', 'json'])
-        && request.resource.data.type in ['events', 'replies', 'people', 'projects', 'files', 'ideas', 'notes', 'links', 'habits']
+        && request.resource.data.type in ['events', 'replies', 'people', 'projects', 'files', 'ideas', 'notes', 'links', 'habits', 'tasks']
         && request.resource.data.id.matches('^[a-z0-9-]{1,80}$')
         && request.resource.data.json is string && request.resource.data.json.size() < 5000;
     }

@@ -1,5 +1,20 @@
-// يستقبل التذكيرات حتى لو الموقع مسكر. ما يحفظ نسخة من الموقع ولا يتدخل في فتحه.
+// يفتح الموقع من الملفات المحفوظة على الجهاز، فيفتح أسرع وبدون نت. وينبهك بالتذكيرات حتى لو الموقع مسكر.
+// أي نسخة تنفتح؟ المثبتة في yawmi-on، ويغيرها update.js بعد ما تنجح في الفحص. وما فيه بياناتك هنا، ملفات الموقع بس.
+const ON = 'yawmi-on';
 addEventListener('install', () => skipWaiting());
+addEventListener('activate', e => e.waitUntil(clients.claim()));
+addEventListener('fetch', e => {
+  const q = e.request, u = new URL(q.url), root = new URL(registration.scope);
+  if (q.method !== 'GET' || u.origin !== root.origin || !u.pathname.startsWith(root.pathname) || u.searchParams.has('fresh')) return;
+  const name = u.pathname.slice(root.pathname.length);
+  if (q.mode === 'navigate') {
+    if (name && name !== 'index.html') return;
+    e.respondWith((async () => (u.searchParams.has('check') ? await caches.match(q) : await (await caches.open(ON)).match(root.href)) || fetch(q))());
+  } else if (name === 'nassr.json') {
+    // جدول المباريات يتغير بدون نسخة جديدة، فالسيرفر أول والمحفوظ احتياط
+    e.respondWith(fetch(q).then(async r => { if (r.ok) await (await caches.open(ON)).put(root.href + name, r.clone()); return r; }).catch(async () => await caches.match(root.href + name) || Response.error()));
+  } else if (/^\?v=\d+$/.test(u.search) || /\.(woff2|png|webmanifest)$/.test(name)) e.respondWith(caches.match(q).then(r => r || fetch(q)));
+});
 addEventListener('push', e => {
   let d = {};
   try { d = e.data.json().data || {}; } catch {}

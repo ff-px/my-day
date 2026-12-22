@@ -9,13 +9,27 @@
 <meta name="theme-color" content="#ffffff">
 <script>
 // قبل ما ترسم الصفحة، عشان ما تومض بيضاء في الوضع الداكن
-try { const t = localStorage.getItem('theme'); if (t) document.documentElement.dataset.theme = t; document.documentElement.dataset.accent = localStorage.getItem('accent') || 'orange'; } catch {}
+const root = document.documentElement;
+root.dataset.size = 1;
+try {
+  const t = localStorage.getItem('theme'), x = JSON.parse(localStorage.getItem('my-day-look')) || {};
+  if (t) root.dataset.theme = t;
+  root.dataset.accent = localStorage.getItem('accent') || 'orange';
+  root.dataset.size = x.size ?? 1; root.toggleAttribute('data-clear', !!x.clear); root.toggleAttribute('data-still', !!x.still);
+} catch {}
+// ما فتح الموقع؟ نعطيك زر يمسح ملفاته المحفوظة على الجهاز وينزلها من جديد. بياناتك ما تنمس
+setTimeout(() => {
+  const b = document.getElementById('boot');
+  if (!b || b.hidden) return;
+  b.innerHTML = 'الموقع تأخر يفتح. <button type="button" class="go">افتحه من جديد</button>';
+  b.querySelector('button').onclick = async () => { try { for (const k of await caches.keys()) if (k.startsWith('yawmi-')) await caches.delete(k); } catch {} location.reload(); };
+}, 15000);
 // نسخة التجربة: نبدل مصدر البيانات قبل ما يشتغل الموقع
-if (location.search === '?demo') {
-  document.documentElement.dataset.demo = '';
+if (new URLSearchParams(location.search).has('demo')) {
+  root.dataset.demo = '';
   const m = document.createElement('script');
   m.type = 'importmap';
-  m.textContent = '{"imports":{"./store.js?v=26":"./demo.js?v=26"}}';
+  m.textContent = '{"imports":{"./store.js?v=27":"./demo.js?v=27"}}';
   document.head.append(m);
 }
 </script>
@@ -23,8 +37,8 @@ if (location.search === '?demo') {
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="apple-mobile-web-app-title" content="يومي">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;700&display=swap">
-<link rel="stylesheet" href="style.css?v=26">
+<link rel="preload" href="font/alexandria-arabic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css?v=27">
 </head>
 <body>
 <p id="boot">جاري الفتح…</p>
@@ -77,6 +91,6 @@ if (location.search === '?demo') {
 <input type="file" id="tunes" accept="audio/*,.mp3,.m4a,.aac,.wav,.flac" multiple aria-label="ملفات الأغاني" hidden>
 <div id="print"></div>
 <div id="toast" role="status" hidden><span></span><button type="button" hidden>تراجع</button></div>
-<script type="module" src="app.js?v=26"></script>
+<script type="module" src="app.js?v=27"></script>
 </body>
 </html>
