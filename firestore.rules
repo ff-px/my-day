@@ -1,9 +1,21 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // كل حساب يشوف ويعدل بياناته هو فقط
+    // كل دخول له رقم: الحساب ووقت الدخول. وله وثيقة في passes بعد ما ينكتب الرمز اللي وصل على الإيميل.
+    function login() {
+      return request.auth.uid + '_' + string(request.auth.token.auth_time);
+    }
+    // كل حساب يشوف ويعدل بياناته هو فقط، وبعد رمز التحقق
     match /users/{uid}/{document=**} {
-      allow read, write: if request.auth != null && request.auth.uid == uid;
+      allow read, write: if request.auth != null && request.auth.uid == uid
+        && exists(/databases/$(database)/documents/passes/$(login()));
+    }
+    // التوقيع يطلع من gate.gs بعد الرمز الصحيح. PASS_SECRET هنا مكان السر، والقيمة الحقيقية في القواعد المنشورة والسكربت فقط.
+    match /passes/{id} {
+      allow get: if request.auth != null && id == login();
+      allow create, update: if request.auth != null && id == login()
+        && request.resource.data.keys().hasOnly(['sig'])
+        && request.resource.data.sig == hashing.sha256('PASS_SECRET:' + id + ':PASS_SECRET').toHexString().lower();
     }
     // صندوق الإضافة التلقائية: اللي معه المفتاح يقدر يرسل بند جديد فقط، وما يقدر يقرأ أو يحذف شي.
     // المفتاح نفسه مو مكتوب هنا، هذي بصمته (SHA-256).

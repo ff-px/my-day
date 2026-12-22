@@ -324,6 +324,10 @@ label.chk{display:flex;gap:10px;align-items:center}
 #gate form{max-width:380px;width:100%}
 .lnk{text-decoration:underline;text-underline-offset:4px;text-align:start;color:var(--soft)}
 #msg:empty{display:none}
+#gate label .code{position:relative;display:grid;grid-template-columns:repeat(6,40px);gap:8px;width:280px;direction:ltr;margin:0}
+.code i{height:52px;border:1px solid var(--soft);border-radius:10px}
+.code:focus-within i{border-color:var(--ink)}
+.code input{position:absolute;inset:0;width:328px;height:52px;padding:0 0 0 calc(20px - .5ch);border:0;background:none;outline:0;color:var(--ink);font:500 24px/52px ui-monospace,Menlo,Consolas,monospace;letter-spacing:calc(48px - 1ch)}
 
 /* انتقال ناعم بين الأقسام */
 #view{view-transition-name:view}

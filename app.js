@@ -1,8 +1,8 @@
-import { onUser, enter, reset, leave, resetEmail, setPass, dbFor, saving } from './store.js?v=14';
-import { merge, parse, needsOk } from './inbox.js?v=14';
-import { read } from './sentence.js?v=14';
-import { ratios, num } from './ratios.js?v=14';
-import { rewriteText, deckText, readRewrite } from './training.js?v=14';
+import { onUser, enter, reset, leave, resetEmail, setPass, dbFor, saving, passed, verify, forget } from './store.js?v=15';
+import { merge, parse, needsOk } from './inbox.js?v=15';
+import { read } from './sentence.js?v=15';
+import { ratios, num } from './ratios.js?v=15';
+import { rewriteText, deckText, readRewrite } from './training.js?v=15';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
@@ -904,7 +904,8 @@ const done = () => { oob = null; history.replaceState(null, '', location.pathnam
 const GATE = {
   in: ['ادخل برمزك', 'دخول', ''],
   forgot: ['استعادة الرمز', 'أرسل لي رابط الاستعادة', 'رجوع للدخول'],
-  set: ['اختر رمز جديد', 'حفظ ودخول', 'رجوع للدخول']
+  set: ['اختر رمز جديد', 'حفظ ودخول', 'رجوع للدخول'],
+  code: ['اكتب رمز التحقق', 'تأكيد', 'ادخل بحساب ثاني']
 };
 const WRONG = 'الإيميل أو الرمز غلط.';
 const AUTH = {
@@ -919,19 +920,22 @@ const say = (t, bad) => { $('msg').textContent = t; $('msg').className = bad ? '
 function gate(m) {
   mode = m;
   [$('gt').textContent, $('gb').textContent, $('gback').textContent] = GATE[m];
-  $('gpl').hidden = $('gsl').hidden = m === 'forgot';
+  $('gpl').hidden = $('gsl').hidden = m === 'forgot' || m === 'code';
+  $('gcl').hidden = $('gagain').hidden = m !== 'code';
   $('gforgot').hidden = m !== 'in';
   $('gback').hidden = m === 'in';
-  $('gel').hidden = m === 'set';
+  $('gel').hidden = m === 'set' || m === 'code';
+  $('ge').required = m !== 'code';
   $('gpt').textContent = m === 'set' ? 'الرمز الجديد' : 'الرمز';
-  $('gp').value = '';
+  $('gp').value = $('gc').value = '';
   $('gp').autocomplete = m === 'set' ? 'new-password' : 'current-password';
   say('');
 }
 $('gforgot').onclick = () => gate('forgot');
-$('gback').onclick = () => { if (oob) { done(); location.reload(); } else gate('in'); };
+$('gback').onclick = () => { if (oob) { done(); location.reload(); } else if (mode === 'code') leave(); else gate('in'); };
 $('gf').addEventListener('submit', async e => {
   e.preventDefault();
+  if (mode === 'code') return confirmCode();
   const email = $('ge').value.trim(), raw = $('gp').value, stay = $('gs').checked;
   const pass = raw.replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
   if (mode === 'set' && pass.length < 4) return say('الرمز لازم يكون 4 خانات أو أكثر.', 1);
@@ -958,29 +962,99 @@ $('gf').addEventListener('submit', async e => {
   } catch (x) { say(AUTH[x?.code] || 'ما ضبط الاتصال. جرّب مرة ثانية.', 1); } finally { $('gb').disabled = false; }
 });
 
-onUser(user => {
+/* رمز التحقق اللي ينرسل على الإيميل بعد كل دخول */
+const CODE = {
+  spent: 'خلصت محاولاتك على هذا الرمز. اطلب رمز جديد.',
+  old: 'الرمز انتهت مدته. اطلب رمز جديد.',
+  limit: 'طلبت رموز كثيرة. جرّب بعد كم ساعة.',
+  server: 'ما قدرنا نرسل الرمز. جرّب مرة ثانية.'
+};
+let guest = null, turn = 0, retried = false, ticking;
+const digits = s => s.replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\D/g, '').slice(0, 6);
+function again(wait) {
+  clearInterval(ticking);
+  const show = () => { $('gagain').disabled = wait > 0; $('gagain').textContent = 'أرسله مرة ثانية' + (wait > 0 ? ` بعد ${wait}` : ''); if (wait-- <= 0) clearInterval(ticking); };
+  show();
+  if (wait >= 0) ticking = setInterval(show, 1000);
+}
+async function sendCode(more) {
+  const now = turn;
+  say('نرسل لك الرمز…'); again(60);
+  try {
+    // الاتصال كان ضعيف؟ يمكن هذا الدخول مؤكد من قبل
+    if (await passed(guest)) return now === turn && start(guest);
+    const r = await verify(guest, more);
+    if (now !== turn) return;
+    if (r.error === 'login') return leave();
+    again(r.sent ? r.wait : 0);
+    if (r.sent) { say('أرسلناه على إيميل الحساب، وصالح 10 دقايق. ما لقيته؟ شيّك على البريد غير المرغوب.'); $('gc').focus(); } else say(CODE[r.error] || CODE.server, 1);
+  } catch { if (now === turn) { again(0); say('ما ضبط الاتصال. جرّب مرة ثانية.', 1); } }
+}
+async function confirmCode() {
+  const now = turn, code = digits($('gc').value);
+  if (code.length < 6) return say('الرمز 6 أرقام.', 1);
+  if ($('gb').disabled) return;
+  $('gb').disabled = true;
+  say('لحظة…');
+  try {
+    const r = await verify(guest, { code });
+    if (now !== turn) return;
+    if (r.done) return start(guest);
+    if (r.error === 'login') return leave();
+    $('gc').value = '';
+    if (r.error === 'spent' || r.error === 'old') again(0);
+    say(r.error === 'wrong' ? `الرمز غلط. باقي لك ${r.left === 1 ? 'محاولة وحدة' : r.left === 2 ? 'محاولتين' : r.left + ' محاولات'}.` : CODE[r.error] || 'ما ضبط الاتصال. جرّب مرة ثانية.', 1);
+    $('gc').focus();
+  } catch { if (now === turn) say('ما ضبط الاتصال. جرّب مرة ثانية.', 1); } finally { $('gb').disabled = false; }
+}
+$('gagain').onclick = () => { $('gc').value = ''; sendCode({ again: true }); };
+$('gc').addEventListener('input', () => { const v = digits($('gc').value); if (v !== $('gc').value) $('gc').value = v; if (v.length === 6) confirmCode(); });
+
+const show = id => { for (const x of ['boot', 'gate', 'app']) $(x).hidden = x !== id; };
+function stop() {
+  turn++;
   subs.forEach(f => f());
   subs = []; db = null; pending = []; boxed = [];
   for (const c in data) { data[c] = []; delete got[c]; delete gone[c]; }
   $('q').value = '';
   for (const id of ['dlg', 'more', 'think']) if ($(id).open) $(id).close();
-  $('toast').hidden = $('boot').hidden = true;
-  $('gate').hidden = !!user && !oob;
-  $('app').hidden = !user || !!oob;
-  status();
-  render();
+  $('toast').hidden = true;
+  clearInterval(ticking);
+  status(); render(); // ما تبقى بيانات في الصفحة بعد الخروج
+}
+async function check(user) {
+  const now = turn;
+  let ok = false;
+  guest = user;
+  try { ok = await passed(user); } catch { /* sendCode يعيد السؤال ويوضح المشكلة */ }
+  if (now !== turn) return;
+  if (ok) return start(user);
+  show('gate'); gate('code'); sendCode();
+}
+onUser(user => {
+  stop();
   const d = new Date();
   $('gnum').textContent = d.getDate();
   $('gday').textContent = DAYS[d.getDay()] + '، ' + MON[d.getMonth()] + ' ' + d.getFullYear();
-  if (!user && !oob) return gate('in');
-  if (oob) {
-    gate('set'); say('لحظة…'); $('gb').disabled = true;
-    resetEmail(oob).then(e => { $('ge').value = e; say(''); $('gp').focus(); }, x => { done(); gate('forgot'); say(AUTH[x?.code] || 'ما ضبط الاتصال. افتح الرابط مرة ثانية.', 1); }).finally(() => $('gb').disabled = false);
-    return;
-  }
+  if (user && !oob) return check(user);
+  show('gate');
+  if (!oob) return gate('in');
+  gate('set'); say('لحظة…'); $('gb').disabled = true;
+  resetEmail(oob).then(e => { $('ge').value = e; say(''); $('gp').focus(); }, x => { done(); gate('forgot'); say(AUTH[x?.code] || 'ما ضبط الاتصال. افتح الرابط مرة ثانية.', 1); }).finally(() => $('gb').disabled = false);
+});
+function start(user) {
+  const now = turn;
+  clearInterval(ticking);
+  show('app'); render();
   db = dbFor(user.uid);
   const slow = setTimeout(() => status('التحميل ماخذ وقت. تأكد من الاتصال.'), 10000), all = Object.keys(data);
-  const lost = () => { clearTimeout(slow); status('انقطع الاتصال ببياناتك. حدّث الصفحة.'); };
+  const lost = e => {
+    if (now !== turn) return;
+    clearTimeout(slow);
+    // هذا الدخول ما تأكد برمز، فنطلبه
+    if (e?.code === 'permission-denied' && !retried) { retried = true; forget(); stop(); return check(user); }
+    status('انقطع الاتصال ببياناتك. حدّث الصفحة.');
+  };
   subs.push(() => clearTimeout(slow));
   let inbox = null;
   for (const c of all) subs.push(db.collection(c).onSnapshot(s => {
@@ -995,7 +1069,7 @@ onUser(user => {
     }
     render();
   }, lost));
-});
+}
 
 $('out').innerHTML = icon('out') + '<span>خروج</span>';
 paintTheme();
