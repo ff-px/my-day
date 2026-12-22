@@ -1,8 +1,8 @@
-import { onUser, enter, reset, leave, resetEmail, setPass, dbFor, saving, passed, verify, forget } from './store.js?v=15';
-import { merge, parse, needsOk } from './inbox.js?v=15';
-import { read } from './sentence.js?v=15';
-import { ratios, num } from './ratios.js?v=15';
-import { rewriteText, deckText, readRewrite } from './training.js?v=15';
+import { onUser, enter, reset, leave, resetEmail, setPass, dbFor, saving, passed, verify, forget } from './store.js?v=16';
+import { merge, parse, needsOk } from './inbox.js?v=16';
+import { read } from './sentence.js?v=16';
+import { ratios, num } from './ratios.js?v=16';
+import { rewriteText, deckText, readRewrite } from './training.js?v=16';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
@@ -152,7 +152,8 @@ const between = p => ({
 /* ---------- قطع الواجهة ---------- */
 const btn = (col, id, cls, html) => `<button type="button" class="${cls}" data-edit="${col}" data-id="${esc(id)}">${html}</button>`;
 const head = t => `<div class="head"><h2>${t}</h2></div>`;
-const empty = (t, k) => `<div class="empty"><p>${t}</p><button type="button" data-new="${k}">أضف ${TYPES[k]}</button></div>`;
+const EMPTY = { appt: 'agenda', exam: 'exams', cls: 'week', note: 'notes', link: 'links', person: 'people', reply: 'replies', wait: 'replies', habit: 'habits', log: 'logs', project: 'projects' };
+const empty = (t, k) => `<div class="empty">${icon(EMPTY[k])}<p>${t}</p><button type="button" class="go" data-new="${k}">${k === 'wait' ? 'سجّل رد تنتظره' : 'أضف ' + TYPES[k]}</button></div>`;
 const join = a => a.filter(Boolean).join('، ');
 const auto = x => x.mail && x.src !== 'chat' ? ' <span class="tag auto">من الإيميل</span>' : '';
 const rich = s => esc(s).replace(/https:\/\/(?:(?!&#(?:34|39|60|62);)[^\s])+/g, u => `<a href="${u}" target="_blank" rel="noopener">${u}</a>`);
@@ -283,8 +284,9 @@ function examBox() {
   while (z < all.length - 1 && diff(all[z].date, all[z + 1].date) <= 14) z++;
   const season = all.slice(a, z + 1), left = season.filter(nextOf), over = season.length - left.length;
   return `<section class="box season"><div class="head"><h2>موسم الاختبارات</h2><small>${over ? `خلصت ${over} من ${season.length}` : `باقي لك ${left.length === 1 ? 'اختبار واحد' : left.length === 2 ? 'اختبارين' : left.length + (left.length <= 10 ? ' اختبارات' : ' اختبار')}`}</small></div>${over ? `<div class="prog" role="img" aria-label="خلصت ${over} من ${season.length}"><i style="width:${over / season.length * 100}%"></i></div>` : ''}
-<ol class="count-list">${left.map(e => { const n = diff(today(), e.date); return `<li>${btn('events', e.id, '', `<b${n < 2 ? ' class="soon"' : ''}>${n < 2 ? away(n) : `${n}<small>${n <= 10 ? 'أيام' : 'يوم'}</small>`}</b><span><strong>${esc(e.title)}</strong><small>${DAYS[D(e.date).getDay()]} ${dshort(e.date)}</small><small>${esc(join([span(e.time, e.end), e.place]))}</small></span>`)}</li>`; }).join('')}</ol></section>`;
+${listOf(left.slice(0, 3))}${left.length > 3 ? `<details><summary>باقي الاختبارات (${left.length - 3})</summary>${listOf(left.slice(3))}</details>` : ''}</section>`;
 }
+const listOf = l => `<ol class="count-list">${l.map(e => { const n = diff(today(), e.date); return `<li>${btn('events', e.id, '', `<b${n < 2 ? ' class="soon"' : ''}>${n < 2 ? away(n) : `${n}<small>${n <= 10 ? 'أيام' : 'يوم'}</small>`}</b><span><strong>${esc(e.title)}</strong><small>${DAYS[D(e.date).getDay()]} ${dshort(e.date)}</small><small>${esc(join([span(e.time, e.end), e.place]))}</small></span>`)}</li>`; }).join('')}</ol>`;
 const quickBar = () => `<form class="inline" data-form="quick"><label for="quick">أضف بجملة</label><input id="quick" type="text" autocomplete="off" enterkeyhint="go" placeholder="اكتب الموعد ويومه ووقته"><button class="go">أضف</button></form>`;
 
 function hero() {
@@ -311,9 +313,11 @@ const V = {
     const training = data.events.some(e => e.until && /تدريب/.test(e.title) && t >= e.date && t <= e.until), logged = data.logs.some(l => l.date === t);
     const box = (title, body) => `<section class="box"><h2>${title}</h2>${body}</section>`;
     const projects = active().slice(0, 4), wd = new Date().getDay();
-    return hero() + quickBar() + pendBox() + examBox() + `<div class="cols"><div>${box('جدول اليوم', list ? `<ul class="list">${list}</ul>` : '<p class="calm">يومك فاضي.</p>')}${next ? box('بكرة', `<ul class="list">${next}</ul>`) : ''}${pinned.length ? box('ملاحظات مثبتة', `<div class="cards">${pinned.map(noteCard).join('')}</div>`) : ''}</div><div>`
-      + (due.length ? box('ردود ومتابعات', `<ul class="list">${due.map(r => replyRow(r)).join('')}</ul>`) : '')
+    // يومك أول، وبعده الاختبارات، وبعدها الباقي
+    return hero() + quickBar() + pendBox() + `<div class="cols now"><div>${box('جدول اليوم', list ? `<ul class="list">${list}</ul>` : '<p class="calm">يومك فاضي.</p>')}</div><div>${due.length ? box('ردود ومتابعات', `<ul class="list">${due.map(r => replyRow(r)).join('')}</ul>`) : ''}</div></div>` + examBox()
+      + `<div class="cols"><div>${next ? box('بكرة', `<ul class="list">${next}</ul>`) : ''}${pinned.length ? box('ملاحظات مثبتة', `<div class="cards">${pinned.map(noteCard).join('')}</div>`) : ''}`
       + (projects.length ? box('مشاريعي', `<ul class="list">${projects.map(projectRow).join('')}</ul>`) : '')
+      + '</div><div>'
       + (wd >= 4 ? box('مراجعة الأسبوع', '<p class="calm">شوف وش خلصت ووش جايك.</p><a class="sq" href="#review">افتح المراجعة</a>') : '')
       + box('عاداتي', data.habits.length ? `<ul class="habits">${data.habits.map(habitRow).join('')}</ul>` : '<p class="calm">اختر عادة تتابعها كل يوم.</p><button type="button" class="sq" data-new="habit">أضف عادة</button>')
       + (training || logged || data.logs.length ? box('سجل التدريب', logged ? '<p class="calm">سجلت يومك.</p>' : `<p class="calm">ما سجلت يومك للحين.</p><button type="button" class="sq" data-new="log" data-on="${t}">سجّل اليوم</button>`) : '')
@@ -566,6 +570,14 @@ function usePlan(k) {
   $('f-plan').value = [...(PLANS[k]?.[1] || []), ...mine].join('\n');
   $('form').querySelectorAll('[data-plan]').forEach(b => b.setAttribute('aria-pressed', b.dataset.plan === k));
 }
+// أهم الخانات تطلع أول، والباقي تحت "تفاصيل أكثر"، ويطلع مفتوح لو فيه شي مكتوب
+const MAINF = { appt: ['title', 'date', 'time'], other: ['title', 'date', 'time'], exam: ['title', 'date', 'time', 'end'] };
+function fields(type, v) {
+  const f = x => x.map(y => field(y, v[y[0]] ?? '')).join(''), top = MAINF[type];
+  if (!top) return f(FORM[type]);
+  const rest = FORM[type].filter(x => !top.includes(x[0]));
+  return f(FORM[type].filter(x => top.includes(x[0]))) + `<details class="rest"${rest.some(([k]) => v[k] && !(k === 'repeat' && v[k] === 'none')) ? ' open' : ''}><summary>تفاصيل أكثر</summary><div>${f(rest)}</div></details>`;
+}
 // more: idea = الفكرة اللي تتحول، box = بند ينتظر موافقتك
 function open(type, id, v, more = {}) {
   cur = { ...more, type, id };
@@ -575,8 +587,9 @@ function open(type, id, v, more = {}) {
   if (!$('dlg').open) $('say').value = '';
   const kinds = report || formal ? [] : Object.keys(TYPES).filter(k => !id || COL[k] === COL[type]);
   $('kinds').innerHTML = kinds.length > 4 ? `<label><span>وش تضيف؟</span><select id="kind">${kinds.map(k => `<option value="${k}"${k === type ? ' selected' : ''}>${TYPES[k]}</option>`).join('')}</select></label>` : kinds.length > 1 ? kinds.map(k => `<button type="button" data-k="${k}" aria-pressed="${k === type}">${TYPES[k]}</button>`).join('') : '';
-  $('form').innerHTML = (type === 'project' && !id ? planPick(v) : '') + FORM[type].map(f => field(f, v[f[0]] ?? '')).join('') + (type === 'project' && !id ? field(['plan', 'الخطوات، كل خطوة في سطر', 'area'], v.plan ?? '') : '') + `<p class="err" id="ferr" role="alert" hidden></p><div class="acts"><button class="go" id="save">${report ? 'احفظ واطبع' : 'حفظ'}</button><button type="button" class="sq" id="close">إلغاء</button>${edit && !report && !formal ? '<button type="button" class="del" id="del">حذف</button>' : ''}</div>`;
+  $('form').innerHTML = (type === 'project' && !id ? planPick(v) : '') + fields(type, v) + (type === 'project' && !id ? field(['plan', 'الخطوات، كل خطوة في سطر', 'area'], v.plan ?? '') : '') + `<p class="err" id="ferr" role="alert" hidden></p><div class="acts"><button class="go" id="save">${report ? 'احفظ واطبع' : 'حفظ'}</button><button type="button" class="sq" id="close">إلغاء</button>${edit && !report && !formal ? '<button type="button" class="del" id="del">حذف</button>' : ''}</div>`;
   if (!$('dlg').open) $('dlg').showModal();
+  if (!$('say').value) was = draft();
   if (!id && !['kind', 'say'].includes(document.activeElement?.id)) [...$('form').elements].find(e => e.type !== 'date' && e.name)?.focus();
 }
 // المشروع يبدأ بدون موعد تسليم، عشان ما ينحفظ موعد ما اخترته
@@ -858,7 +871,16 @@ $('view').addEventListener('touchend', e => {
   if (Math.abs(x) > 60 && Math.abs(x) > 2 * Math.abs(y)) go(x > 0 ? 1 : -1);
 }, { passive: true });
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); installer = e; if (tab() === 'prefs' && !$('app').hidden) render(); });
-addEventListener('hashchange', () => { move(render); scrollTo(0, 0); });
+// الرجوع ونافذة الكتابة مفتوحة: يسكرها إذا فاضية، وإذا كتبت فيها شي تبقى. وفي الحالتين تبقى في نفس الصفحة
+let stay = false, was = '';
+const draft = () => JSON.stringify([$('say').value, values()]);
+addEventListener('hashchange', () => {
+  if (stay) { stay = false; return; }
+  const d = $('think').open ? $('think') : $('dlg').open ? $('dlg') : null;
+  if (d) { stay = true; history.forward(); if (d === $('dlg') && draft() === was) d.close(); return; }
+  if ($('more').open) $('more').close();
+  move(render); scrollTo(0, 0);
+});
 let last = today();
 setInterval(() => { if (today() !== last) { if (sel === last) { sel = today(); ym = sel.slice(0, 7); } last = today(); render(); } }, 30000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden && !$('app').hidden) render(); });
