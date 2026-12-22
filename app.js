@@ -1,11 +1,12 @@
-import { onUser, enter, reset, leave, resetEmail, setPass, dbFor, saving, passed, verify, forget, remind } from './store.js?v=23';
-import { merge, parse, needsOk } from './inbox.js?v=23';
-import { read } from './sentence.js?v=23';
-import { ratios, num } from './ratios.js?v=23';
-import { rewriteText, deckText, cvText, storyText, readRewrite } from './training.js?v=23';
-import { pack, unpack } from './backup.js?v=23';
-import { nudgeText, postDraft, postPrompt, finished, prepText, readPoints, askLink, askFits } from './words.js?v=23';
-import { plan, SPAN, works, address, unplug } from './alerts.js?v=23';
+import { onUser, enter, reset, leave, resetEmail, setPass, dbFor, saving, passed, verify, forget, remind } from './store.js?v=24';
+import { merge, parse, needsOk } from './inbox.js?v=24';
+import { read } from './sentence.js?v=24';
+import { ratios, num } from './ratios.js?v=24';
+import { rewriteText, deckText, cvText, storyText, readRewrite } from './training.js?v=24';
+import { pack, unpack } from './backup.js?v=24';
+import { nudgeText, postDraft, postPrompt, finished, prepText, readPoints, askLink, askFits } from './words.js?v=24';
+import { islamic, matches, newsPrompt, NEWS } from './occasions.js?v=24';
+import { plan, SPAN, works, address, unplug } from './alerts.js?v=24';
 
 const $ = id => document.getElementById(id);
 const DEMO = 'demo' in document.documentElement.dataset; // نسخة التجربة ما تغير إعدادات الجهاز
@@ -13,13 +14,14 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0)
 
 /* ---------- الثوابت ---------- */
 // مرتبة بمجموعات: يومك، ثم شغلك، ثم دراستك، ثم الباقي. FIRST أول قسم في كل مجموعة
-const TABS = [['today', 'اليوم'], ['calendar', 'التقويم'], ['agenda', 'المواعيد'], ['replies', 'الردود'], ['projects', 'المشاريع'], ['ideas', 'الأفكار'], ['notes', 'الملاحظات'], ['links', 'الروابط'], ['exams', 'الاختبارات'], ['week', 'الجدول'], ['logs', 'سجل التدريب'], ['habits', 'العادات'], ['people', 'الأشخاص'], ['review', 'مراجعة الأسبوع'], ['prefs', 'التخصيص']];
+const TABS = [['today', 'اليوم'], ['calendar', 'التقويم'], ['agenda', 'المواعيد'], ['replies', 'الردود'], ['projects', 'المشاريع'], ['ideas', 'الأفكار'], ['notes', 'الملاحظات'], ['links', 'الروابط'], ['exams', 'الاختبارات'], ['week', 'الجدول'], ['logs', 'سجل التدريب'], ['habits', 'العادات'], ['islam', 'المناسبات'], ['nassr', 'النصر'], ['people', 'الأشخاص'], ['review', 'مراجعة الأسبوع'], ['prefs', 'التخصيص']];
 const FIRST = ['projects', 'exams', 'habits'];
 const GROUPS = { projects: 'شغلي', exams: 'الدراسة والتدريب', habits: 'متابعتي' };
 const MAIN = 4; // أول أربعة تطلع تحت في الجوال، والباقي في "المزيد"
 const DAYS = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
 const MON = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
 const KIND = { appt: 'موعد', exam: 'اختبار', other: 'شخصي' };
+const FIXED = { islam: ['مناسبة إسلامية', 'c-green'], match: ['مباراة', 'c-amber'] }; // يجيبها الموقع لحاله، وما تتعدل
 const REP = { none: 'ما يتكرر', weekly: 'كل أسبوع', monthly: 'كل شهر', yearly: 'كل سنة' };
 const TYPES = { appt: 'موعد', exam: 'اختبار', other: 'مناسبة شخصية', cls: 'حصة بالجدول', note: 'ملاحظة', link: 'رابط', person: 'شخص', reply: 'تذكير بالرد', wait: 'أنتظر ردهم', habit: 'عادة', log: 'يوم تدريب', project: 'مشروع', file: 'ملف', idea: 'فكرة', company: 'بطاقة شركة', cat: 'تصنيف' };
 const COL = { appt: 'events', exam: 'events', other: 'events', cls: 'classes', note: 'notes', link: 'links', person: 'people', reply: 'replies', wait: 'replies', habit: 'habits', log: 'logs', project: 'projects', file: 'files', idea: 'ideas', company: 'companies', cat: 'cats', report: 'prefs', formal: 'logs' };
@@ -87,6 +89,8 @@ const ICON = {
   week: 'M4 5h16v14H4zM4 10h16M9.3 5v14M14.7 5v14',
   notes: 'M6 4h8.5L19 8.5V20H6zM14 4v5h5M9 13h7M9 16.5h5',
   links: 'M10 14a4 4 0 0 0 5.7 0l3-3A4 4 0 0 0 13 5.3l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3A4 4 0 0 0 11 18.7l1-1',
+  islam: 'M19 14.5A8 8 0 1 1 11 4a6.5 6.5 0 0 0 8 10.5M17 4v5M14.5 6.5h5',
+  nassr: 'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16M12 8.5l3.4 2.5-1.3 4H9.9l-1.3-4zM12 4v4.5M19.6 9.5 15.4 11M16.7 18.5 14.1 15M7.3 18.5 9.9 15M4.4 9.5 8.6 11',
   close: 'M7 7l10 10M17 7 7 17',
   more: 'M5 12h.01M12 12h.01M19 12h.01',
   dark: 'M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5',
@@ -139,7 +143,18 @@ const nextOf = e => {
   return null;
 };
 const byTime = (a, b) => (a.time || a.start || '').localeCompare(b.time || b.start || '');
-const eventsOn = s => data.events.filter(e => occurs(e, s)).sort(byTime);
+// المناسبات الإسلامية ومباريات النصر: مو من بياناتك، وتقدر تخفيها من التخصيص
+let feed = {}, fixedAt = '', islam = [], games = [];
+const shows = k => (data.prefs.find(p => p.id === 'site')?.[k] ?? !(DEMO && k === 'match')) !== false;
+function fixed() {
+  if (fixedAt !== today()) { fixedAt = today(); islam = islamic(plus(fixedAt, -400), 1200, feed.moon); games = matches(feed.matches); }
+  return [...(shows('islam') ? islam : []), ...(shows('match') ? games : [])];
+}
+const ahead = n => fixed().filter(e => nextOf(e) && diff(today(), nextOf(e)) <= n).map(e => ({ e, s: nextOf(e) })).sort((a, b) => a.s.localeCompare(b.s) || byTime(a.e, b.e));
+async function loadFeed() {
+  try { const r = await fetch('nassr.json', { cache: 'no-cache' }); if (r.ok) { feed = await r.json(); fixedAt = ''; render(); tellLater(); } } catch { /* المناسبات تنحسب بدونه، والمباريات تطلع مع أول اتصال */ }
+}
+const eventsOn = s => [...data.events, ...fixed()].filter(e => occurs(e, s)).sort(byTime);
 const classesOn = n => data.classes.filter(c => +c.day === n).sort(byTime);
 const coming = () => data.events.map(e => ({ e, s: nextOf(e) })).filter(x => x.s).sort((a, b) => a.s.localeCompare(b.s) || byTime(a.e, b.e));
 const byDue = (a, b) => String(a.due || '').localeCompare(String(b.due || ''));
@@ -149,7 +164,7 @@ const repliesOn = s => [...waiting(), ...awaiting()].filter(r => s === today() ?
 const catOf = o => o.cat ? data.cats.find(c => c.id === o.cat) : null;
 const tint = c => 'c-' + (COLORS[c] ? c : 'gray');
 const kindOf = e => KIND[e.kind] ? e.kind : 'other';
-const tone = e => { const c = catOf(e); return c ? tint(c.color) : kindOf(e); };
+const tone = e => { if (e.fixed) return FIXED[e.kind][1]; const c = catOf(e); return c ? tint(c.color) : kindOf(e); };
 const norm = s => String(s ?? '').toLowerCase().replace(/[\u064b-\u0652\u0640]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').trim();
 const isWith = (p, name, email) => !!(p.email && email && norm(p.email) === norm(email)) || !!(name && norm(p.name) === norm(name));
 const namesOf = e => String(e.with || '').split(/[،,]/).map(x => x.trim()).filter(Boolean); // الموعد ممكن يكون مع أكثر من شخص
@@ -180,10 +195,10 @@ const projOf = o => o.project ? data.projects.find(p => p.id === o.project) : nu
 const inProject = (col, id) => data[col].filter(o => o.project === id);
 const projTag = o => { const p = projOf(o); return p && sub() !== p.id ? `<span class="tag auto">${esc(p.title)}</span> ` : ''; };
 const catTag = o => { const c = catOf(o); return c ? `<span class="tag ${tint(c.color)}">${esc(c.name)}</span> ` : ''; };
-const kindTag = e => catTag(e) + (catOf(e) && e.kind !== 'exam' ? '' : `<span class="tag ${kindOf(e)}">${KIND[kindOf(e)]}</span>`);
+const kindTag = e => e.fixed ? `<span class="tag ${FIXED[e.kind][1]}">${FIXED[e.kind][0]}</span>` : catTag(e) + (catOf(e) && e.kind !== 'exam' ? '' : `<span class="tag ${kindOf(e)}">${KIND[kindOf(e)]}</span>`);
 // الموعد يفتح صفحته، والاختبار والمناسبة يفتحون للتعديل
-const eventBtn = (e, cls, html) => kindOf(e) === 'appt' ? `<a class="${cls}" href="#meet/${esc(encodeURIComponent(e.id))}">${html}</a>` : btn('events', e.id, cls, html);
-const eventRow = (e, left) => '<li>' + eventBtn(e, 'row', `<small>${esc(left ?? (e.until && !e.time ? 'فترة' : span(e.time, e.end)))}</small><span><strong>${esc(e.title)}</strong>${kindTag(e)} ${projTag(e)}${auto(e)} <small>${esc(join([range(e), left != null && e.time ? span(e.time, e.end) : '', e.with ? 'مع ' + e.with : '', e.place, e.repeat && e.repeat !== 'none' ? REP[e.repeat] : '']))}</small>${e.note ? `<small style="display:block">${esc(e.note)}</small>` : ''}</span>`) + '</li>';
+const eventBtn = (e, cls, html) => e.fixed ? `<a class="${cls}" href="#${e.kind === 'match' ? 'nassr' : 'islam'}">${html}</a>` : kindOf(e) === 'appt' ? `<a class="${cls}" href="#meet/${esc(encodeURIComponent(e.id))}">${html}</a>` : btn('events', e.id, cls, html);
+const eventRow = (e, left) => '<li>' + eventBtn(e, 'row', `<small>${esc(left ?? (e.until && !e.time ? 'فترة' : e.kind === 'match' && !e.time ? 'ما تحدد الوقت' : span(e.time, e.end)))}</small><span><strong>${esc(e.title)}</strong>${kindTag(e)} ${projTag(e)}${auto(e)} <small>${esc(join([range(e), left != null && e.time ? span(e.time, e.end) : '', e.with ? 'مع ' + e.with : '', e.cup, e.hijri, e.moon ? 'حسب إعلان الرؤية' : '', e.place, e.repeat && e.repeat !== 'none' ? REP[e.repeat] : '']))}</small>${e.note ? `<small style="display:block">${esc(e.note)}</small>` : ''}</span>`) + '</li>';
 const classRow = c => '<li>' + btn('classes', c.id, 'row', `<small>${esc(span(c.start, c.end))}</small><span><strong>${esc(c.title)}</strong><small>${esc(join(['من الجدول', c.place]))}</small></span>`) + '</li>';
 // إيميل الشخص من الرسالة نفسها، أو من خانة الأشخاص إذا أضفت الرد بيدك
 const emailOf = r => r.email || (r.from && data.people.find(p => p.email && norm(p.name) === norm(r.from))?.email) || '';
@@ -332,6 +347,7 @@ const dayList = s => [...eventsOn(s).filter(e => !e.until || s === e.date || s =
 const canInstall = () => !matchMedia('(display-mode:standalone)').matches && !navigator.standalone;
 const isApple = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
+const hiddenBox = (k, name) => `<p class="calm">${name} مخفية من موقعك.</p><button type="button" class="sq" data-reveal="${k}">أظهرها</button>`;
 const V = {
   today() {
     const t = today(), list = dayList(t), next = dayList(plus(t, 1)), due = repliesOn(t), pinned = data.notes.filter(n => n.pinned);
@@ -370,7 +386,7 @@ const V = {
     const stat = (n, label, at, cls = '') => `<button type="button" class="${cls}" data-to="r-${at}"><b>${n}</b><small>${label}</small></button>`;
     const wd = s => DAYS[D(s).getDay()];
     const did = [];
-    for (let s = a; s <= end; s = plus(s, 1)) eventsOn(s).filter(e => !e.until && over(e, s)).forEach(e => did.push([s, li(wd(s), e.title, KIND[kindOf(e)])]));
+    for (let s = a; s <= end; s = plus(s, 1)) eventsOn(s).filter(e => !e.fixed && !e.until && over(e, s)).forEach(e => did.push([s, li(wd(s), e.title, KIND[kindOf(e)])]));
     data.replies.filter(x => x.done && inside(x.doneAt)).forEach(x => did.push([x.doneAt, li(wd(x.doneAt), x.title, x.wait ? 'وصلك ردهم' : 'رديت' + (x.from ? ' على ' + x.from : ''))]));
     data.projects.forEach(p => stepsOf(p).filter(x => x.done && inside(x.doneAt)).forEach(x => did.push([x.doneAt, li(wd(x.doneAt), x.t, 'من ' + p.title)])));
     data.files.forEach(f => { const d = f.updated && iso(new Date(f.updated)); if (inside(d)) did.push([d, li(wd(d), f.name, 'ملف تحدّث')]); });
@@ -411,8 +427,22 @@ ${list.some(l => l.formal) ? `<div class="kinds switch" role="group" aria-label=
     const now = accent();
     return head('التخصيص') + alertsBox() + `<section class="box"><h3>لون الموقع</h3><div class="swatches">${ACCENTS.map(c => `<button type="button" class="swatch" data-accent="${c}" aria-pressed="${c === now}"><i class="dot a-${c}"></i>${COLORS[c]}</button>`).join('')}</div></section>
 <section class="box"><h3>تصنيفاتي</h3><p class="calm">تختارها لأي موعد أو ملاحظة، ولونها يطلع في التقويم.</p>${data.cats.length ? `<div class="swatches">${data.cats.map(c => btn('cats', c.id, 'swatch', `<i class="dot ${tint(c.color)}"></i>${esc(c.name)}`)).join('')}</div>` : ''}<button type="button" class="sq" data-new="cat">أضف تصنيف</button></section>`
+      + `<section class="box"><h3>وش يطلع في تقويمك</h3><p class="calm">الموقع يجيبها لحاله، وتذكيراتها مثل باقي مواعيدك.</p>${[['islam', 'المناسبات الإسلامية'], ['match', 'مباريات النصر']].map(([k, t]) => `<label class="chk"><input type="checkbox" data-show="${k}"${shows(k) ? ' checked' : ''}><span>${t}</span></label>`).join('')}</section>`
       + backupBox()
       + (canInstall() ? `<section class="box"><h3>ثبّته كتطبيق</h3>${installer ? '<p class="calm">يطلع لك مع تطبيقاتك ويفتح بدون شريط المتصفح.</p><button type="button" class="go" id="install">ثبّت</button>' : `<p class="calm">${isApple() ? 'افتح الموقع في Safari، اضغط زر المشاركة، ثم "إضافة إلى الشاشة الرئيسية".' : 'من جوالك: في iPhone افتحه في Safari، اضغط زر المشاركة ثم "إضافة إلى الشاشة الرئيسية". في أندرويد افتحه في Chrome، ومن القائمة اختر "تثبيت التطبيق".'} أول مرة تفتحه من الأيقونة ادخل برمزك وعلّم على "خلني داخل".</p>`}</section>` : '');
+  },
+  islam() {
+    const l = ahead(400).filter(x => x.e.kind === 'islam');
+    return head('المناسبات الإسلامية') + (l.length ? `<p class="hint">من تقويم أم القرى. دخول رمضان وشوال وذي الحجة ومحرم يتأكد بإعلان الرؤية، وممكن يفرق يوم.</p><ul class="list">${l.map(({ e, s }) => { const n = diff(today(), s); return `<li><button type="button" class="row" data-see="${s}"><small>${n < 2 ? away(n) : 'بعد ' + days(n)}</small><span><strong>${esc(e.title)}</strong><small>${esc(join([e.hijri, e.until ? range(e) : dlong(s)]))}</small>${e.note ? `<small style="display:block">${esc(e.note)}</small>` : ''}</span></button></li>`; }).join('')}</ul>` : hiddenBox('islam', 'المناسبات'));
+  },
+  nassr() {
+    if (!shows('match')) return head('النصر') + hiddenBox('match', 'المباريات');
+    const l = ahead(400), all = l.filter(x => x.e.kind === 'match'), first = all[0], news = data.links.filter(x => norm(x.group) === norm(NEWS)).sort((a, b) => String(b.received || '').localeCompare(String(a.received || '')));
+    const at = ({ e, s }) => join([dlong(s), e.time ? t12(e.time) : 'الوقت ما تحدد']);
+    const row = x => `<li><button type="button" class="row" data-see="${x.s}"><small>${away(diff(today(), x.s))}</small><span><strong>${esc(x.e.title)}</strong><small>${esc(join([at(x), x.e.cup, x.e.home ? 'على أرضنا' : x.e.place]))}</small></span></button></li>`;
+    return head('النصر') + (first ? `<section class="up-next"><div><small>المباراة الجاية، ${away(diff(today(), first.s))}</small><strong>${esc(first.e.title)}</strong><small>${esc(join([at(first), first.e.cup, first.e.place]))}</small></div></section>` : '<p class="calm">ما فيه مباريات جاية معلنة.</p>')
+      + `<div class="cols"><div><section class="box"><h2>المباريات</h2>${all.length > 1 ? `<ul class="list">${all.slice(1, 6).map(row).join('')}</ul>${all.length > 6 ? `<details><summary>باقي الموسم (${all.length - 6})</summary><ul class="list">${all.slice(6).map(row).join('')}</ul></details>` : ''}` : ''}${feed.checked ? `<p class="calm">آخر تحديث للجدول ${dshort(feed.checked)}. المواعيد البعيدة ممكن تتغير.</p>` : ''}</section></div>
+<div><section class="box"><h2>${NEWS}</h2>${news.length ? `<div class="cards">${news.map(linkCard).join('')}</div>` : '<p class="calm">ما فيه أخبار للحين. إذا بغيت، خل كلاود يبحث لك.</p>'}<button type="button" class="sq" id="asknews">خل كلاود يبحث</button></section></div></div>`;
   },
   calendar() {
     const [y, m] = ym.split('-').map(Number), first = new Date(y, m - 1, 1), start = plus(iso(first), -first.getDay()), t = today();
@@ -427,7 +457,7 @@ ${list.some(l => l.formal) ? `<div class="kinds switch" role="group" aria-label=
     return e ? meet(e) : got.events ? head('الموعد') + '<div class="empty"><p>هذا الموعد محذوف.</p><a href="#agenda">ارجع لمواعيدك</a></div>' : '';
   },
   agenda() {
-    const next = coming(), old = data.events.filter(e => !nextOf(e)).sort((a, b) => String(b.date).localeCompare(String(a.date)));
+    const next = [...coming(), ...ahead(30)].sort((a, b) => a.s.localeCompare(b.s) || byTime(a.e, b.e)), old = data.events.filter(e => !nextOf(e)).sort((a, b) => String(b.date).localeCompare(String(a.date)));
     let h = head('مواعيدي الجاية'), day = '';
     if (!next.length) h += empty('ما عندك مواعيد جاية.', 'appt');
     for (const { e, s } of next) {
@@ -541,8 +571,8 @@ function find(q) {
   const hit = o => norm(Object.entries(o).filter(([k]) => !['id', 'url', 'received', 'cat', 'done', 'doneAt', 'color', 'src', 'project', 'folder', 'versions', 'steps', 'state', 'updated', 'created', 'think', 'verdict', 'formal', 'plan0', 'post', 'nudged', 'points'].includes(k) || (k === 'url' && !o.mail)).map(x => x[1]).join(' ') + ' ' + (catOf(o)?.name || '') + ' ' + [...stepsOf(o), ...pointsOf(o)].map(x => x.t).join(' ') + ' ' + Object.values(o.think || {}).join(' ')).includes(norm(q));
   const r = Object.fromEntries(Object.entries(data).filter(([c]) => c !== 'cats' && c !== 'prefs').map(([c, l]) => [c, l.filter(hit)]));
   const part = (t, l, card) => l.length ? `<h3 class="group">${t}</h3><div class="cards">${l.map(card).join('')}</div>` : '';
-  const rows = r.events.map(e => eventRow(e, e.date ? dlong(nextOf(e) || e.date) : '')).join('') + r.classes.map(classRow).join('') + r.replies.map(x => replyRow(x)).join('');
-  return head('نتائج البحث') + (rows ? `<ul class="list">${rows}</ul>` : '') + part('مشاريع', r.projects, projectCard) + part('ملفات', r.files, fileCard) + part('شركات', r.companies, companyCard) + part('أفكار', r.ideas, ideaCard) + part('أشخاص', r.people, p => personCard(p)) + part('ملاحظات', r.notes, noteCard) + part('سجل التدريب', r.logs, logCard) + part('عادات', r.habits, habitCard) + part('روابط', r.links, linkCard) + (Object.values(r).some(l => l.length) ? '' : '<div class="empty">ما لقيت شي بهذي الكلمة.</div>');
+  const rows = [...r.events, ...fixed().filter(e => nextOf(e) && hit(e))].map(e => eventRow(e, e.date ? dlong(nextOf(e) || e.date) : '')).join('') + r.classes.map(classRow).join('') + r.replies.map(x => replyRow(x)).join('');
+  return head('نتائج البحث') + (rows ? `<ul class="list">${rows}</ul>` : '') + part('مشاريع', r.projects, projectCard) + part('ملفات', r.files, fileCard) + part('شركات', r.companies, companyCard) + part('أفكار', r.ideas, ideaCard) + part('أشخاص', r.people, p => personCard(p)) + part('ملاحظات', r.notes, noteCard) + part('سجل التدريب', r.logs, logCard) + part('عادات', r.habits, habitCard) + part('روابط', r.links, linkCard) + (rows || Object.values(r).some(l => l.length) ? '' : '<div class="empty">ما لقيت شي بهذي الكلمة.</div>');
 }
 
 /* ---------- الرسم والتنقل ---------- */
@@ -819,7 +849,7 @@ const plugged = () => works() && Notification.permission === 'granted' && plug()
 function reminders() {
   const days = [];
   for (let i = 0, s = today(); i <= SPAN; i++, s = plus(s, 1)) {
-    for (const e of eventsOn(s)) if (!e.until || s === e.date) days.push({ title: (e.kind === 'exam' && !/^اختبار/.test(e.title) ? 'اختبار ' : '') + e.title, date: s, time: e.time, when: 'الساعة ' + t12(e.time), place: e.place });
+    for (const e of eventsOn(s)) if (!e.until || s === e.date) days.push({ title: (e.kind === 'match' ? 'مباراة ' : e.kind === 'exam' && !/^اختبار/.test(e.title) ? 'اختبار ' : '') + e.title + (e.moon ? ' (حسب الرؤية)' : ''), date: s, time: e.time, when: 'الساعة ' + t12(e.time), place: e.place });
     for (const p of projectsOn(s)) days.push({ title: 'تسليم ' + p.title, date: s });
   }
   for (const r of awaiting()) if (r.due >= today()) days.push({ ask: true, title: r.from ? 'تابع مع ' + r.from : 'وقت المتابعة', date: r.due, text: 'ما جاك رد على: ' + r.title });
@@ -916,8 +946,9 @@ function post(p) {
 // اكتب لكلاود: نفتح محادثة جديدة ورسالتك مكتوبة فيها، وأنت ترسلها. ما نضيف لها شي من بياناتك.
 // رابط https يفتح التطبيق في الجوال. وفي الكمبيوتر يفتح المتصفح، فنحط معه رابط التطبيق
 let asking = '', askSent = false;
-function ask() {
+function ask(text) {
   if (askSent) { asking = ''; askSent = false; }
+  if (text) asking = text;
   const phone = isApple() || /Android/.test(navigator.userAgent);
   paper('ask', '', `<h3 id="pt">اكتب لكلاود</h3><p class="calm">تنفتح لك محادثة جديدة ورسالتك مكتوبة فيها، وأنت ترسلها. بيانات موقعك ما تروح معها.</p><label for="ptext">رسالتك</label><textarea id="ptext" dir="auto" rows="6" autofocus>${esc(asking)}</textarea>
 <div class="acts"><a class="go" data-ask="${phone ? 'https' : 'claude'}"${phone ? ' target="_blank" rel="noopener"' : ''}>${phone ? 'افتح كلاود' : 'افتح تطبيق كلاود'}</a>${phone ? '' : '<a class="sq" data-ask="https" target="_blank" rel="noopener">افتحه في المتصفح</a>'}<button type="button" class="edit last" data-paper="close">إغلاق</button></div><p class="calm" id="asked" role="status"></p>`);
@@ -1070,7 +1101,7 @@ $('say').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDe
 $('dlg').addEventListener('close', () => { cur = null; });
 $('pick').addEventListener('change', e => { const f = e.target.files[0]; if (f) openBackup(f); e.target.value = ''; });
 $('add').addEventListener('click', () => add(NEW_ON[tab()] || 'appt'));
-$('ask').addEventListener('click', ask);
+$('ask').addEventListener('click', () => ask());
 $('q').addEventListener('input', render);
 document.addEventListener('click', e => {
   if (e.target.closest('a[href^="#"]')) {
@@ -1086,7 +1117,7 @@ document.addEventListener('click', e => {
 });
 $('more').addEventListener('click', e => { if (e.target === $('more')) $('more').close(); });
 matchMedia('(prefers-color-scheme:dark)').addEventListener('change', paintTheme);
-$('view').addEventListener('change', e => { if (e.target.id === 'alerthide') quiet('prefs', 'alerts', { hide: e.target.checked }); });
+$('view').addEventListener('change', e => { if (e.target.id === 'alerthide') quiet('prefs', 'alerts', { hide: e.target.checked }); else if (e.target.dataset.show) quiet('prefs', 'site', { [e.target.dataset.show]: e.target.checked }); });
 $('view').addEventListener('click', e => {
   const b = e.target.closest('button');
   if (!b) return;
@@ -1096,6 +1127,8 @@ $('view').addEventListener('click', e => {
     if (!did.delete(s.dayOf)) did.add(s.dayOf);
     quiet('habits', s.tick, { done: [...did].sort() });
   } else if (s.accent) quiet('prefs', 'site', { accent: s.accent });
+  else if (s.reveal) quiet('prefs', 'site', { [s.reveal]: true });
+  else if (b.id === 'asknews') ask(newsPrompt);
   else if (b.id === 'copylog') copy(logText(), 'انتسخ السجل، الصقه في تقريرك');
   else if (b.id === 'copyformal') { const need = data.logs.filter(l => !l.formal || stale(l)), l = need.length ? need : data.logs; copy(rewriteText(l, data.logs), `انتسخ ${days(new Set(l.map(x => x.date)).size)}، الصقه في محادثة كلاود`); }
   else if (b.id === 'pasteformal') open('formal', null, {});
@@ -1372,7 +1405,7 @@ onUser(user => {
 function start(user) {
   const now = turn;
   clearInterval(ticking);
-  show('app'); render();
+  show('app'); render(); loadFeed();
   db = dbFor(user.uid);
   const slow = setTimeout(() => status('التحميل ماخذ وقت. تأكد من الاتصال.'), 10000), all = Object.keys(data);
   const lost = e => {
