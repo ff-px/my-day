@@ -17,9 +17,9 @@ const full = p => p.length < 6 ? 'my-day:' + p : p;
 export const onUser = f => F.onAuthStateChanged(auth, f);
 export const reset = email => timed(F.sendPasswordResetEmail(auth, email));
 export const leave = () => F.signOut(auth);
-export async function enter(email, pass, stay, create) {
+export async function enter(email, pass, stay) {
   await F.setPersistence(auth, stay ? F.browserLocalPersistence : F.browserSessionPersistence);
-  return timed((create ? F.createUserWithEmailAndPassword : F.signInWithEmailAndPassword)(auth, email, full(pass)));
+  return timed(F.signInWithEmailAndPassword(auth, email, full(pass)));
 }
 export const resetEmail = code => timed(F.verifyPasswordResetCode(auth, code));
 export const setPass = (code, pass) => timed(F.confirmPasswordReset(auth, code, full(pass)));

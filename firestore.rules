@@ -5,5 +5,14 @@ service cloud.firestore {
     match /users/{uid}/{document=**} {
       allow read, write: if request.auth != null && request.auth.uid == uid;
     }
+    // صندوق الإضافة التلقائية: اللي معه المفتاح يقدر يرسل بند جديد فقط، وما يقدر يقرأ أو يحذف شي.
+    // المفتاح نفسه مو مكتوب هنا، هذي بصمته (SHA-256).
+    match /users/{uid}/inbox/{item} {
+      allow create: if hashing.sha256(request.resource.data.k).toHexString().lower() == 'da204b0177463a1f7566b899ee2835bfbec6f3f54b7ca0e49d5d61dc40b5a1c2'
+        && request.resource.data.keys().hasOnly(['k', 'type', 'id', 'json'])
+        && request.resource.data.type in ['events', 'replies', 'people']
+        && request.resource.data.id.matches('^[a-z0-9-]{1,80}$')
+        && request.resource.data.json is string && request.resource.data.json.size() < 5000;
+    }
   }
 }
