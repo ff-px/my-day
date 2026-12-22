@@ -270,6 +270,9 @@ a.yes{display:inline-grid;place-items:center;min-height:44px;text-decoration:non
 .stats b{font-size:30px;line-height:1.1;font-weight:700}
 .stats .bad{background:var(--rosebg);color:var(--rose)}
 .stats .bad small{color:inherit}
+.stats.wide{margin:4px 0 28px}
+.stats button:hover{background:var(--line)}
+.stats .bad:hover{background:var(--rosebg)}
 .switch{margin:0 0 4px}
 
 /* وضع القرار */

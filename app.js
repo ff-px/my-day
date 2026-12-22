@@ -1,8 +1,8 @@
-import { onUser, enter, reset, leave, resetEmail, setPass, dbFor, saving, passed, verify, forget } from './store.js?v=16';
-import { merge, parse, needsOk } from './inbox.js?v=16';
-import { read } from './sentence.js?v=16';
-import { ratios, num } from './ratios.js?v=16';
-import { rewriteText, deckText, readRewrite } from './training.js?v=16';
+import { onUser, enter, reset, leave, resetEmail, setPass, dbFor, saving, passed, verify, forget } from './store.js?v=17';
+import { merge, parse, needsOk } from './inbox.js?v=17';
+import { read } from './sentence.js?v=17';
+import { ratios, num } from './ratios.js?v=17';
+import { rewriteText, deckText, readRewrite } from './training.js?v=17';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
@@ -348,8 +348,10 @@ const V = {
   review() {
     const t = today(), a = plus(weekStart(t), 7 * back), z = plus(a, 6), end = z < t ? z : t, inside = d => !!d && d >= a && d <= z;
     const li = (left, title, sub) => `<li><div class="row"><small>${left}</small><span><strong>${esc(title)}</strong>${sub ? `<small>${esc(sub)}</small>` : ''}</span></div></li>`;
-    const list = l => `<ul class="list">${l.sort((x, y) => x[0].localeCompare(y[0])).map(x => x[1]).join('')}</ul>`;
-    const box = (title, l, none) => `<section class="box"><h2>${title}</h2>${l.length ? list(l) : `<p class="calm">${none}</p>`}</section>`;
+    const ul = l => `<ul class="list">${l.map(x => x[1]).join('')}</ul>`;
+    const list = l => { l.sort((x, y) => x[0].localeCompare(y[0])); return ul(l.slice(0, 4)) + (l.length > 4 ? `<details class="kit"><summary>الباقي (${l.length - 4})</summary>${ul(l.slice(4))}</details>` : ''); };
+    const box = (title, l, none, at) => `<section class="box" id="r-${at}"><h2>${title}</h2>${l.length ? list(l) : `<p class="calm">${none}</p>`}</section>`;
+    const stat = (n, label, at, cls = '') => `<button type="button" class="${cls}" data-to="r-${at}"><b>${n}</b><small>${label}</small></button>`;
     const wd = s => DAYS[D(s).getDay()];
     const did = [];
     for (let s = a; s <= end; s = plus(s, 1)) eventsOn(s).filter(e => !e.until && over(e, s)).forEach(e => did.push([s, li(wd(s), e.title, KIND[kindOf(e)])]));
@@ -373,7 +375,7 @@ const V = {
     }
     const logs = data.logs.filter(l => inside(l.date)), h = logs.reduce((n, l) => n + (+l.hours || 0), 0);
     const habits = data.habits.map(x => { const n = inWeek(x, a), g = +x.goal || 7; return `<li><div class="row"><small>${n} من ${g}</small><span><strong>${esc(x.title)}</strong><div class="prog" role="img" aria-label="${n} من ${g}"><i style="width:${Math.min(1, n / g) * 100}%"></i></div></span></div></li>`; }).join('');
-    return `<div class="head"><h2>${back === 0 ? 'هالأسبوع' : back === -1 ? 'الأسبوع الماضي' : 'أسبوع ' + dshort(a)}</h2><button type="button" class="sq" data-back="-1">اللي قبله</button>${back ? '<button type="button" class="sq" data-back="1">اللي بعده</button>' : ''}</div><p class="hint">من ${dlong(a)} إلى ${dlong(z)}</p><div class="cols"><div>${box('وش خلصت', did, 'ما انسجل شي خلص هالأسبوع.')}${back ? '' : box('وش جايك خلال 7 أيام', next, 'ما عندك شي الأسبوع الجاي.')}</div><div>${late.length || !back ? box('وش تأخر', late, 'ما عندك شي متأخر.') : ''}${habits ? `<section class="box"><h2>عاداتك</h2><ul class="list">${habits}</ul></section>` : ''}${logs.length ? `<section class="box"><h2>التدريب</h2><p class="calm">سجلت ${days(new Set(logs.map(l => l.date)).size)}${h ? '، مجموعها ' + hours(h) : ''}.</p></section>` : ''}</div></div>${trends()}`;
+    return `<div class="head"><h2>${back === 0 ? 'هالأسبوع' : back === -1 ? 'الأسبوع الماضي' : 'أسبوع ' + dshort(a)}</h2><button type="button" class="sq" data-back="-1">اللي قبله</button>${back ? '<button type="button" class="sq" data-back="1">اللي بعده</button>' : ''}</div><p class="hint">من ${dlong(a)} إلى ${dlong(z)}</p><div class="stats wide">${stat(did.length, 'خلصت', 'did')}${late.length || !back ? stat(late.length, late.length ? 'تأخر' : 'ما تأخر شي', 'late', late.length ? 'bad' : '') : ''}${back ? '' : stat(next.length, 'جايك', 'next')}</div><div class="cols"><div>${box('وش خلصت', did, 'ما انسجل شي خلص هالأسبوع.', 'did')}${back ? '' : box('وش جايك خلال 7 أيام', next, 'ما عندك شي الأسبوع الجاي.', 'next')}</div><div>${late.length || !back ? box('وش تأخر', late, 'ما عندك شي متأخر.', 'late') : ''}${habits ? `<section class="box"><h2>عاداتك</h2><ul class="list">${habits}</ul></section>` : ''}${logs.length ? `<section class="box"><h2>التدريب</h2><p class="calm">سجلت ${days(new Set(logs.map(l => l.date)).size)}${h ? '، مجموعها ' + hours(h) : ''}.</p></section>` : ''}</div></div>${trends()}`;
   },
   habits() {
     return head('عاداتي') + (data.habits.length ? `<p class="hint">كل عادة تضيفها تظهر لك كل يوم لين تحذفها من "تعديل".</p><div class="cards wide">${data.habits.map(habitCard).join('')}</div>` : empty('أضف العادة مرة وحدة، وتظهر لك كل يوم لين تحذفها.', 'habit'));
@@ -845,6 +847,7 @@ $('view').addEventListener('click', e => {
   else if (b.id === 'install') { installer?.prompt(); installer = null; render(); }
   else if (s.day) { sel = s.day; ym = sel.slice(0, 7); render(); }
   else if (s.see) { sel = s.see; ym = sel.slice(0, 7); location.hash = 'calendar'; }
+  else if (s.to) $(s.to)?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth', block: 'center' });
   else if (s.mv) go(+s.mv);
   else if (s.copy) copy(s.copy, 'انتسخ الإيميل، الصقه في بحث Gmail');
   else if (s.done) patch('replies', s.done, { done: true, doneAt: today() }, 'تمام، انتقل لـ"خلصت"');
