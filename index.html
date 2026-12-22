@@ -15,7 +15,7 @@ if (location.search === '?demo') {
   document.documentElement.dataset.demo = '';
   const m = document.createElement('script');
   m.type = 'importmap';
-  m.textContent = '{"imports":{"./store.js?v=25":"./demo.js?v=25"}}';
+  m.textContent = '{"imports":{"./store.js?v=26":"./demo.js?v=26"}}';
   document.head.append(m);
 }
 </script>
@@ -24,7 +24,7 @@ if (location.search === '?demo') {
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="apple-mobile-web-app-title" content="يومي">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;700&display=swap">
-<link rel="stylesheet" href="style.css?v=25">
+<link rel="stylesheet" href="style.css?v=26">
 </head>
 <body>
 <p id="boot">جاري الفتح…</p>
@@ -69,11 +69,14 @@ if (location.search === '?demo') {
   <dialog id="dlg" aria-labelledby="dt"><h3 id="dt"></h3><label id="sayl"><span>اكتبها بجملة، والخانات تتعبى لحالها</span><input id="say" type="text" autocomplete="off" placeholder="اكتب وش تبي تضيف ومتى"></label><div class="kinds" id="kinds"></div><form id="form" novalidate></form><datalist id="names"></datalist></dialog>
   <dialog id="think" aria-label="فكّر في الفكرة"></dialog>
   <dialog id="paper" aria-labelledby="pt"></dialog>
+  <div id="mini" role="region" aria-label="الأغنية الحالية" hidden></div>
+  <dialog id="player" aria-label="مشغل الأغاني"></dialog>
 </div>
 
 <input type="file" id="pick" accept=".json,application/json" aria-label="ملف النسخة الاحتياطية" hidden>
+<input type="file" id="tunes" accept="audio/*,.mp3,.m4a,.aac,.wav,.flac" multiple aria-label="ملفات الأغاني" hidden>
 <div id="print"></div>
 <div id="toast" role="status" hidden><span></span><button type="button" hidden>تراجع</button></div>
-<script type="module" src="app.js?v=25"></script>
+<script type="module" src="app.js?v=26"></script>
 </body>
 </html>

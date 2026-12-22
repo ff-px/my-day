@@ -1,13 +1,14 @@
 import config from './config.js?v=4';
-import { onUser, enter, reset, leave, resetEmail, setPass, dbFor, saving, passed, verify, forget, remind } from './store.js?v=25';
-import { merge, parse, needsOk } from './inbox.js?v=25';
-import { read } from './sentence.js?v=25';
-import { ratios, num } from './ratios.js?v=25';
-import { rewriteText, deckText, cvText, storyText, readRewrite } from './training.js?v=25';
-import { pack, unpack } from './backup.js?v=25';
-import { nudgeText, postDraft, postPrompt, finished, prepText, readPoints, askLink, askFits } from './words.js?v=25';
-import { islamic, matches, newsPrompt, isNews } from './occasions.js?v=25';
-import { plan, SPAN, works, address, unplug } from './alerts.js?v=25';
+import { onUser, enter, reset, leave, resetEmail, setPass, dbFor, saving, passed, verify, forget, remind } from './store.js?v=26';
+import { merge, parse, needsOk } from './inbox.js?v=26';
+import { read } from './sentence.js?v=26';
+import { ratios, num } from './ratios.js?v=26';
+import { rewriteText, deckText, cvText, storyText, readRewrite } from './training.js?v=26';
+import { pack, unpack } from './backup.js?v=26';
+import { nudgeText, postDraft, postPrompt, finished, prepText, readPoints, askLink, askFits } from './words.js?v=26';
+import { islamic, matches, newsPrompt, isNews } from './occasions.js?v=26';
+import * as M from './music.js?v=26';
+import { plan, SPAN, works, address, unplug } from './alerts.js?v=26';
 
 const $ = id => document.getElementById(id);
 const DEMO = 'demo' in document.documentElement.dataset; // نسخة التجربة ما تغير إعدادات الجهاز
@@ -15,7 +16,7 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0)
 
 /* ---------- الثوابت ---------- */
 // مرتبة بمجموعات: يومك، ثم شغلك، ثم دراستك، ثم الباقي. FIRST أول قسم في كل مجموعة
-const TABS = [['today', 'اليوم'], ['calendar', 'التقويم'], ['agenda', 'المواعيد'], ['replies', 'الردود'], ['projects', 'المشاريع'], ['ideas', 'الأفكار'], ['notes', 'الملاحظات'], ['links', 'الروابط'], ['exams', 'الاختبارات'], ['week', 'الجدول'], ['logs', 'سجل التدريب'], ['habits', 'العادات'], ['news', 'الأخبار'], ['people', 'الأشخاص'], ['review', 'مراجعة الأسبوع'], ['prefs', 'التخصيص']];
+const TABS = [['today', 'اليوم'], ['calendar', 'التقويم'], ['agenda', 'المواعيد'], ['replies', 'الردود'], ['projects', 'المشاريع'], ['ideas', 'الأفكار'], ['notes', 'الملاحظات'], ['links', 'الروابط'], ['exams', 'الاختبارات'], ['week', 'الجدول'], ['logs', 'سجل التدريب'], ['habits', 'العادات'], ['music', 'الأغاني'], ['news', 'الأخبار'], ['people', 'الأشخاص'], ['review', 'مراجعة الأسبوع'], ['prefs', 'التخصيص']];
 const FIRST = ['projects', 'exams', 'habits'];
 const GROUPS = { projects: 'شغلي', exams: 'الدراسة والتدريب', habits: 'متابعتي' };
 const MAIN = 4; // أول أربعة تطلع تحت في الجوال، والباقي في "المزيد"
@@ -24,10 +25,10 @@ const MON = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو',
 const KIND = { appt: 'موعد', exam: 'اختبار', other: 'شخصي' };
 const FIXED = { islam: ['مناسبة إسلامية', 'c-green'], match: ['مباراة', 'c-amber'] }; // يجيبها الموقع لحاله، وما تتعدل
 const REP = { none: 'ما يتكرر', weekly: 'كل أسبوع', monthly: 'كل شهر', yearly: 'كل سنة' };
-const TYPES = { appt: 'موعد', exam: 'اختبار', other: 'مناسبة شخصية', cls: 'حصة بالجدول', note: 'ملاحظة', link: 'رابط', person: 'شخص', reply: 'تذكير بالرد', wait: 'أنتظر ردهم', habit: 'عادة', log: 'يوم تدريب', project: 'مشروع', file: 'ملف', idea: 'فكرة', company: 'بطاقة شركة', cat: 'تصنيف' };
-const COL = { appt: 'events', exam: 'events', other: 'events', cls: 'classes', note: 'notes', link: 'links', person: 'people', reply: 'replies', wait: 'replies', habit: 'habits', log: 'logs', project: 'projects', file: 'files', idea: 'ideas', company: 'companies', cat: 'cats', report: 'prefs', formal: 'logs' };
-const TYPE_OF = { classes: 'cls', notes: 'note', links: 'link', people: 'person', habits: 'habit', logs: 'log', projects: 'project', files: 'file', ideas: 'idea', companies: 'company', cats: 'cat' };
-const NEW_ON = { exams: 'exam', week: 'cls', notes: 'note', links: 'link', people: 'person', replies: 'reply', habits: 'habit', logs: 'log', projects: 'project', ideas: 'idea', prefs: 'cat' };
+const TYPES = { appt: 'موعد', exam: 'اختبار', other: 'مناسبة شخصية', cls: 'حصة بالجدول', note: 'ملاحظة', link: 'رابط', person: 'شخص', reply: 'تذكير بالرد', wait: 'أنتظر ردهم', habit: 'عادة', log: 'يوم تدريب', project: 'مشروع', file: 'ملف', idea: 'فكرة', company: 'بطاقة شركة', cat: 'تصنيف', song: 'أغنية' };
+const COL = { appt: 'events', exam: 'events', other: 'events', cls: 'classes', note: 'notes', link: 'links', person: 'people', reply: 'replies', wait: 'replies', habit: 'habits', log: 'logs', project: 'projects', file: 'files', idea: 'ideas', company: 'companies', cat: 'cats', report: 'prefs', formal: 'logs', song: 'songs' };
+const TYPE_OF = { classes: 'cls', notes: 'note', links: 'link', people: 'person', habits: 'habit', logs: 'log', projects: 'project', files: 'file', ideas: 'idea', companies: 'company', cats: 'cat', songs: 'song' };
+const NEW_ON = { exams: 'exam', week: 'cls', notes: 'note', links: 'link', people: 'person', replies: 'reply', habits: 'habit', logs: 'log', projects: 'project', ideas: 'idea', prefs: 'cat', music: 'song' };
 const STATE = { active: 'شغال عليه', paused: 'موقف مؤقتًا', done: 'خلص' };
 // وضع القرار: كل سؤال زاوية، وكلها تتخطى
 const HATS = [
@@ -58,6 +59,8 @@ const FORM = {
   cls: [['title', 'المادة', 'text', 1], ['day', 'اليوم', { ...DAYS }], ['start', 'من الساعة', 'time', 1], ['end', 'إلى الساعة', 'time'], ['place', 'القاعة أو المكان', 'text']],
   note: [['title', 'العنوان', 'text'], ['body', 'الملاحظة', 'area', 1], ['project', 'المشروع', 'proj'], ['cat', 'التصنيف', 'cat'], ['pinned', 'ثبّتها فوق', 'chk']],
   link: [['title', 'الاسم', 'text', 1], ['url', 'الرابط', 'url', 1], ['group', 'التصنيف', 'text'], ['project', 'المشروع', 'proj']],
+  song: [['url', 'رابط الأغنية', 'url', 1], ['title', 'اسمها', 'text'], ['artist', 'الفنان', 'text']],
+  tune: [['title', 'اسمها', 'text', 1], ['artist', 'الفنان', 'text']],
   person: [['name', 'الاسم', 'text', 1], ['role', 'مين هو (صفته أو جهته)', 'text'], ['email', 'الإيميل', 'email'], ['phone', 'رقمه', 'tel'], ['social', 'حسابه (إنستقرام أو غيره)', 'text'], ['note', 'ملاحظات عنه', 'area']],
   reply: [['title', 'وش الموضوع', 'text', 1], ['from', 'ترد على مين', 'person'], ['email', 'إيميله', 'email'], ['due', 'ذكرني يوم', 'date', 1], ['note', 'ملخص الموضوع', 'area']],
   wait: [['title', 'وش تنتظر منهم', 'text', 1], ['from', 'من مين', 'person'], ['email', 'إيميله', 'email'], ['due', 'ذكرني أتابعهم يوم', 'date', 1], ['note', 'ملخص الموضوع', 'area']],
@@ -91,6 +94,16 @@ const ICON = {
   notes: 'M6 4h8.5L19 8.5V20H6zM14 4v5h5M9 13h7M9 16.5h5',
   links: 'M10 14a4 4 0 0 0 5.7 0l3-3A4 4 0 0 0 13 5.3l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3A4 4 0 0 0 11 18.7l1-1',
   news: 'M4 5h13v14H6a2 2 0 0 1-2-2zM17 9h3v8a2 2 0 0 1-2 2h-1M7.5 9h6M7.5 12.5h6M7.5 16h4',
+  music: 'M9.5 17.5V6l10-2v11.5M9.5 17.5a2.8 2.8 0 1 1-5.6 0 2.8 2.8 0 0 1 5.6 0M19.5 15.5a2.8 2.8 0 1 1-5.6 0 2.8 2.8 0 0 1 5.6 0',
+  play: 'M7.5 4.8v14.4L19.5 12z',
+  pause: 'M7.5 5v14M16.5 5v14',
+  next: 'M5 5.5v13l9.5-6.5zM18.5 5.5v13',
+  prev: 'M19 5.5v13L9.5 12zM5.5 5.5v13',
+  mix: 'M3.5 7H7l9 10h4.5M3.5 17H7l2.5-2.8M13 9.8 16 7h4.5M18 4.5 20.5 7 18 9.5M18 14.5l2.5 2.5L18 19.5',
+  again: 'M4.5 11V9.5a3 3 0 0 1 3-3h12M17 4l2.5 2.5L17 9M19.5 13v1.5a3 3 0 0 1-3 3h-12M7 20l-2.5-2.5L7 15',
+  list: 'M4 7h16M4 12h16M4 17h10',
+  down: 'M6 9.5l6 6 6-6',
+  upload: 'M12 15.5V4.5M7.5 9 12 4.5 16.5 9M5 15.5V19.5h14v-4',
   close: 'M7 7l10 10M17 7 7 17',
   more: 'M5 12h.01M12 12h.01M19 12h.01',
   dark: 'M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5',
@@ -114,7 +127,7 @@ const days = n => n === 1 ? 'يوم' : n === 2 ? 'يومين' : n <= 10 ? n + ' 
 const away = n => n === 0 ? 'اليوم' : n === 1 ? 'بكرة' : n > 0 ? 'بعد ' + days(n) : n === -1 ? 'أمس' : 'قبل ' + days(-n);
 
 /* ---------- البيانات ---------- */
-const data = { events: [], classes: [], notes: [], links: [], people: [], replies: [], habits: [], logs: [], projects: [], files: [], ideas: [], companies: [], cats: [], prefs: [] };
+const data = { events: [], classes: [], notes: [], links: [], people: [], replies: [], habits: [], logs: [], projects: [], files: [], ideas: [], companies: [], cats: [], prefs: [], songs: [] };
 let pending = []; // اللي جا من محادثة كلاود وينتظر موافقتك
 const got = {}, gone = {}; // gone: بنود جت من الإيميل وانحذفت، نتذكرها عشان ما ترجع
 let db = null, sel = today(), ym = sel.slice(0, 7);
@@ -175,7 +188,7 @@ const between = p => ({
 /* ---------- قطع الواجهة ---------- */
 const btn = (col, id, cls, html) => `<button type="button" class="${cls}" data-edit="${col}" data-id="${esc(id)}">${html}</button>`;
 const head = t => `<div class="head"><h2>${t}</h2></div>`;
-const EMPTY = { appt: 'agenda', exam: 'exams', cls: 'week', note: 'notes', link: 'links', person: 'people', reply: 'replies', wait: 'replies', habit: 'habits', log: 'logs', project: 'projects' };
+const EMPTY = { appt: 'agenda', exam: 'exams', cls: 'week', note: 'notes', link: 'links', person: 'people', reply: 'replies', wait: 'replies', habit: 'habits', log: 'logs', project: 'projects', song: 'music' };
 const empty = (t, k) => `<div class="empty">${icon(EMPTY[k])}<p>${t}</p><button type="button" class="go" data-new="${k}">${k === 'wait' ? 'سجّل رد تنتظره' : 'أضف ' + TYPES[k]}</button></div>`;
 const join = a => a.filter(Boolean).join('، ');
 // خانة يوم: في التقويم تختاره (day)، وفي شريط "اليوم" توديك له (see)
@@ -232,6 +245,16 @@ const personCard = (p, skip) => {
   if (p.social) rows.push(['حسابه', /^https:\/\//i.test(p.social) ? `<a href="${esc(p.social)}" target="_blank" rel="noopener" dir="ltr">${esc(p.social.replace(/^https:\/\/(www\.)?/i, ''))}</a>` : `<span dir="ltr">${esc(p.social)}</span>`]);
   const open = [...b.replies.map(openReply), ...b.events.filter(x => x.e.id !== skip).map(({ e, s }) => eventBtn(e, '', `<span class="tag ${tone(e)}">${away(diff(today(), s))}</span><span>${esc(e.title)}</span>`))];
   return `<article class="card"><div class="cardtop"><span class="face" aria-hidden="true">${esc([...String(p.name || '؟').trim()][0])}</span><div><h3>${esc(p.name)}</h3><small>${esc(p.role || '')}</small></div>${btn('people', p.id, 'edit', 'تعديل')}</div>${rows.length ? `<dl class="contact">${rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>` : ''}${p.note ? `<p>${rich(p.note)}</p>` : ''}${open.length ? `<div class="between">${open.join('')}</div>` : ''}</article>`;
+};
+
+/* الأغاني: ملفات الجهاز ثم الروابط، بترتيب الإضافة */
+const songs = () => [...M.tunes, ...[...data.songs].sort((a, b) => String(a.created || '').localeCompare(String(b.created || '')))];
+const plays = t => t.local || M.source(t.url).kind === 'audio'; // تشتغل من الموقع نفسه، مو بمشغل تطبيق ثاني
+const artOf = t => /^(https:\/\/|data:image\/)/.test(t?.art || '') ? `<img src="${esc(t.art)}" alt="" loading="lazy">` : icon('music');
+const songRow = t => {
+  const s = t.local ? null : M.source(t.url), st = M.state(), on = st.now?.id === t.id;
+  const body = `<span class="art">${artOf(t)}</span><span><strong><bdi>${esc(t.title)}</bdi></strong><small>${esc(join([t.artist, s?.name]))}</small></span>`;
+  return `<li${on ? ' class="on"' : ''}>${s?.kind === 'out' && web(t.url) ? `<a href="${esc(t.url)}" target="_blank" rel="noopener">${body}</a>` : `<button type="button" data-song="${esc(t.id)}"${on ? ' aria-current="true"' : ''}>${body}</button>`}${btn(t.local ? 'tunes' : 'songs', t.id, 'edit', 'تعديل')}</li>`;
 };
 
 /* المشاريع والملفات */
@@ -484,6 +507,14 @@ ${list.some(l => l.formal) ? `<div class="kinds switch" role="group" aria-label=
     const n = [...data.notes].sort((a, b) => !!b.pinned - !!a.pinned || String(b.updated || '').localeCompare(String(a.updated || '')));
     return head('ملاحظاتي') + (n.length ? `<div class="cards">${n.map(noteCard).join('')}</div>` : empty('ما كتبت ملاحظات للحين.', 'note'));
   },
+  music() {
+    const all = songs(), own = all.filter(plays), apps = all.filter(t => !plays(t));
+    return head('الأغاني') + `<div class="feed"><button type="button" class="go" id="upload">${icon('upload')}ارفع من جهازك</button><form class="inline" data-form="song"><label for="newsong">رابط أغنية</label><input id="newsong" type="text" inputmode="url" dir="ltr" autocomplete="off" enterkeyhint="go" placeholder="https://"><button class="sq">أضف الرابط</button></form></div>
+<p class="calm">الملفات تنحفظ في هذا الجهاز فقط، والروابط تطلع لك في كل أجهزتك.</p>`
+      + (own.length ? `<div class="head sec"><h2>أغانيك</h2><button type="button" class="go" id="playall">شغّل الكل</button></div><ul class="songs">${own.map(songRow).join('')}</ul>` : '')
+      + (apps.length ? `<div class="head sec"><h2>من التطبيقات</h2></div><ul class="songs">${apps.map(songRow).join('')}</ul>` : '')
+      + (all.length ? '' : `<div class="empty">${icon('music')}<p>ما أضفت أغاني للحين. ارفع ملف من جهازك، أو الصق رابط من YouTube أو Spotify أو Apple Music أو SoundCloud.</p></div>`);
+  },
   links() {
     const own = data.links.filter(l => !isNews(l));
     if (!own.length) return head('روابط تهمني') + empty('ما حفظت روابط للحين.', 'link');
@@ -559,11 +590,12 @@ ${p ? box('المشروع', `<div class="cards">${projectCard(p)}</div>`) : ''}$
 }
 
 function find(q) {
-  const hit = o => norm(Object.entries(o).filter(([k]) => !['id', 'url', 'received', 'cat', 'done', 'doneAt', 'color', 'src', 'project', 'folder', 'versions', 'steps', 'state', 'updated', 'created', 'think', 'verdict', 'formal', 'plan0', 'post', 'nudged', 'points'].includes(k) || (k === 'url' && !o.mail)).map(x => x[1]).join(' ') + ' ' + (catOf(o)?.name || '') + ' ' + [...stepsOf(o), ...pointsOf(o)].map(x => x.t).join(' ') + ' ' + Object.values(o.think || {}).join(' ')).includes(norm(q));
+  const hit = o => norm(Object.entries(o).filter(([k]) => !['id', 'url', 'received', 'cat', 'done', 'doneAt', 'color', 'src', 'project', 'folder', 'versions', 'steps', 'state', 'updated', 'created', 'think', 'verdict', 'formal', 'plan0', 'post', 'nudged', 'points', 'art', 'local', 'added'].includes(k) || (k === 'url' && !o.mail)).map(x => x[1]).join(' ') + ' ' + (catOf(o)?.name || '') + ' ' + [...stepsOf(o), ...pointsOf(o)].map(x => x.t).join(' ') + ' ' + Object.values(o.think || {}).join(' ')).includes(norm(q));
   const r = Object.fromEntries(Object.entries(data).filter(([c]) => c !== 'cats' && c !== 'prefs').map(([c, l]) => [c, l.filter(hit)]));
+  r.songs = songs().filter(hit);
   const part = (t, l, card) => l.length ? `<h3 class="group">${t}</h3><div class="cards">${l.map(card).join('')}</div>` : '';
   const rows = [...r.events, ...fixed().filter(e => nextOf(e) && hit(e))].map(e => eventRow(e, e.date ? dlong(nextOf(e) || e.date) : '')).join('') + r.classes.map(classRow).join('') + r.replies.map(x => replyRow(x)).join('');
-  return head('نتائج البحث') + (rows ? `<ul class="list">${rows}</ul>` : '') + part('مشاريع', r.projects, projectCard) + part('ملفات', r.files, fileCard) + part('شركات', r.companies, companyCard) + part('أفكار', r.ideas, ideaCard) + part('أشخاص', r.people, p => personCard(p)) + part('ملاحظات', r.notes, noteCard) + part('سجل التدريب', r.logs, logCard) + part('عادات', r.habits, habitCard) + part('روابط', r.links, linkCard) + (rows || Object.values(r).some(l => l.length) ? '' : '<div class="empty">ما لقيت شي بهذي الكلمة.</div>');
+  return head('نتائج البحث') + (rows ? `<ul class="list">${rows}</ul>` : '') + part('مشاريع', r.projects, projectCard) + part('ملفات', r.files, fileCard) + part('شركات', r.companies, companyCard) + part('أفكار', r.ideas, ideaCard) + part('أشخاص', r.people, p => personCard(p)) + part('ملاحظات', r.notes, noteCard) + part('سجل التدريب', r.logs, logCard) + part('عادات', r.habits, habitCard) + part('روابط', r.links, linkCard) + (r.songs.length ? `<h3 class="group">أغاني</h3><ul class="songs">${r.songs.map(songRow).join('')}</ul>` : '') + (rows || Object.values(r).some(l => l.length) ? '' : '<div class="empty">ما لقيت شي بهذي الكلمة.</div>');
 }
 
 /* ---------- الرسم والتنقل ---------- */
@@ -670,11 +702,11 @@ function fields(type, v) {
 // more: idea = الفكرة اللي تتحول، box = بند ينتظر موافقتك
 function open(type, id, v, more = {}) {
   cur = { ...more, type, id };
-  const report = type === 'report', formal = type === 'formal', edit = id && !cur.box;
-  $('dt').textContent = report ? 'بيانات التقرير' : formal ? 'الصياغة الرسمية' : (edit ? 'تعديل ' : 'إضافة ') + TYPES[type];
-  $('sayl').hidden = !!id || formal || type === 'company';
+  const report = type === 'report', formal = type === 'formal', tune = type === 'tune', edit = id && !cur.box;
+  $('dt').textContent = report ? 'بيانات التقرير' : formal ? 'الصياغة الرسمية' : (edit ? 'تعديل ' : 'إضافة ') + (tune ? 'أغنية' : TYPES[type]);
+  $('sayl').hidden = !!id || formal || type === 'company' || type === 'song';
   if (!$('dlg').open) $('say').value = '';
-  const kinds = report || formal ? [] : Object.keys(TYPES).filter(k => !id || COL[k] === COL[type]);
+  const kinds = report || formal || tune ? [] : Object.keys(TYPES).filter(k => !id || COL[k] === COL[type]);
   $('kinds').innerHTML = kinds.length > 4 ? `<label><span>وش تضيف؟</span><select id="kind">${kinds.map(k => `<option value="${k}"${k === type ? ' selected' : ''}>${TYPES[k]}</option>`).join('')}</select></label>` : kinds.length > 1 ? kinds.map(k => `<button type="button" data-k="${k}" aria-pressed="${k === type}">${TYPES[k]}</button>`).join('') : '';
   $('form').innerHTML = (type === 'project' && !id ? planPick(v) : '') + fields(type, v) + (type === 'project' && !id ? field(['plan', 'الخطوات، كل خطوة في سطر', 'area'], v.plan ?? '') : '') + `<p class="err" id="ferr" role="alert" hidden></p><div class="acts"><button class="go" id="save">${report ? 'احفظ واطبع' : 'حفظ'}</button><button type="button" class="sq" id="close">إلغاء</button>${edit && !report && !formal ? '<button type="button" class="del" id="del">حذف</button>' : ''}</div>`;
   if (!$('dlg').open) $('dlg').showModal();
@@ -702,11 +734,12 @@ function switchKind(k) {
 async function save() {
   if (busy) return;
   if (cur.type === 'formal') return saveFormal();
+  if (cur.type === 'tune') return saveTune();
   const { type, id } = cur, col = COL[type], v = values(), miss = FORM[type].find(f => f[3] && !v[f[0]]);
   if (miss) { ferr('عبّ خانة: ' + miss[1]); return $('f-' + miss[0]).focus(); }
   if (v.end && !(v.time || v.start)) return ferr('حدد وقت البداية أول.');
   if (type === 'cls' && v.end && v.end <= v.start) return ferr('وقت النهاية لازم يكون بعد البداية.');
-  if (type === 'link' || type === 'file' || v.folder) {
+  if (['link', 'file', 'song'].includes(type) || v.folder) {
     const f = v.folder ? 'folder' : 'url';
     v[f] = v[f].replace(/^http:\/\//i, 'https://');
     if (!/^https:\/\//i.test(v[f])) v[f] = 'https://' + v[f];
@@ -737,6 +770,11 @@ async function save() {
     if (was.url && was.url !== v.url) v.versions = [{ url: was.url, at: was.updated || '' }, ...(was.versions || [])].slice(0, 20);
   }
   if (type === 'project' && !id) { v.steps = v.plan.split('\n').map(x => x.trim().slice(0, 200)).filter(Boolean).slice(0, 60).map(t => ({ t, done: false })); delete v.plan; if (cur.plan0) v.plan0 = cur.plan0; }
+  if (type === 'song') {
+    const was = id ? bare(col, id) : {};
+    if (!v.title || was.url !== v.url) { const x = await M.about(v.url); v.title ||= x.title; v.artist ||= x.artist; v.art = x.art; }
+    if (!id) v.created = new Date().toISOString();
+  }
   if (type === 'idea' && !id) v.created = new Date().toISOString();
   const { idea, box } = cur, held = box && pending.find(x => x.box === box);
   try {
@@ -751,13 +789,29 @@ async function save() {
 }
 // اللي جا من الصندوق ما ينحذف تمامًا، عشان لو وصل مرة ثانية ما يرجع لك
 const drop = (col, id) => { const old = bare(col, id), ref = db.doc(col + '/' + id); return old.mail ? ref.set({ ...old, gone: true }) : ref.delete(); };
+async function saveTune() {
+  const v = values();
+  if (!v.title) { ferr('عبّ خانة: اسمها'); return $('f-title').focus(); }
+  busy = true;
+  try { await M.editTune(cur.id, v); $('dlg').close(); toast('انحفظ'); } catch { ferr('ما انحفظ. جرّب مرة ثانية.'); } finally { busy = false; }
+}
+async function delTune() {
+  // الملف نفسه ينحذف من الجهاز وما له تراجع، فنتأكد قبل
+  const b = $('del');
+  if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'أكيد؟ اضغط مرة ثانية'; return; }
+  busy = true;
+  try { await M.dropTune(cur.id); $('dlg').close(); toast('انحذفت من هذا الجهاز'); } catch { ferr('ما انحذفت. جرّب مرة ثانية.'); } finally { busy = false; }
+}
 async function del() {
-  if (busy || !db) return;
+  if (busy) return;
+  if (cur.type === 'tune') return delTune();
+  if (!db) return;
   const { type, id } = cur, ref = db.doc(COL[type] + '/' + id), old = bare(COL[type], id);
   busy = true;
   try {
     await drop(COL[type], id);
     $('dlg').close();
+    if (type === 'song') M.gone(id);
     if (type === 'project' && sub() === id) location.hash = 'projects';
     if (tab() === 'meet' && sub() === id) location.hash = 'agenda';
     toast('انحذف', () => ref.set(old).catch(e => toast(why(e))));
@@ -1034,6 +1088,99 @@ $('view').addEventListener('paste', e => {
   toast(`انضافت ${l.length} ${l.length > 10 ? 'نقطة' : 'نقاط'}`);
 });
 
+/* ---------- مشغل الأغاني ---------- */
+let guestSong = null, seeking = false, listed = false, lock = null; // guestSong: أغنية مفتوحة بمشغل تطبيقها
+const clock = s => Math.floor(s / 60) + ':' + pad(Math.floor(s % 60));
+async function addSong(text) {
+  const url = /^https?:\/\//i.test(text) ? text.replace(/^http:/i, 'https:') : 'https://' + text;
+  if (!/^https:\/\/[^\s/]+\.[^\s]+$/.test(url) || !URL.canParse(url)) { $('newsong').value = text; return toast('الرابط مو صحيح. انسخه من زر المشاركة في التطبيق.'); }
+  toast('نجيب اسم الأغنية…');
+  const x = await M.about(url);
+  if (!db) return;
+  try { await db.collection('songs').doc().set({ url, ...x, created: new Date().toISOString() }); toast('انضافت: ' + x.title); } catch (e) { if ($('newsong')) $('newsong').value = text; toast(why(e)); }
+}
+async function addTunes(list) {
+  toast('نحفظ الأغاني…');
+  const r = await M.addFiles(list), n = r.ok === 1 ? 'أغنية' : r.ok === 2 ? 'أغنيتين' : r.ok + (r.ok <= 10 ? ' أغاني' : ' أغنية');
+  toast(join([r.ok && 'انضافت ' + n, r.full && 'امتلت مساحة الموقع في الجهاز، والباقي ما انضاف', r.bad && (r.bad === 1 ? 'فيه ملف ما ينفع يشتغل' : 'فيه ملفات ما تنفع تشتغل')]) || 'ما انضاف شي');
+}
+function playSong(id) {
+  const t = songs().find(x => x.id === id);
+  if (!t) return;
+  if (plays(t)) { if (M.state().now?.id !== id) M.play(songs(), id); } else { M.stop(); guestSong = t; }
+  openPlayer();
+}
+const near = n => { const l = songs().filter(t => !t.local && M.source(t.url).kind === 'embed'), i = l.findIndex(t => t.id === guestSong?.id); guestSong = l[(i + n + l.length) % l.length]; openPlayer(); };
+const key = (act, name, ic, more = '') => `<button type="button" data-pl="${act}" aria-label="${name}"${more}>${icon(ic)}</button>`;
+function openPlayer() {
+  const g = guestSong, t = g || M.state().now;
+  if (!t) return;
+  const s = g && M.source(g.url);
+  if (!g) { listed = false; }
+  $('player').className = g ? 'guest' : '';
+  $('player').innerHTML = `<div class="wash" id="plwash" aria-hidden="true"></div>
+<header>${key('close', 'صغّر المشغل', 'down')}<span>${g ? esc(s.name) : 'يشتغل الحين'}</span>${g ? '<i></i>' : key('list', 'قائمة التشغيل', 'list', ' aria-pressed="false"')}</header>
+<div class="stage">${g ? `<iframe class="${s.app}${s.tall ? ' tall' : ''}" src="${esc(s.src)}" title="${esc(g.title)}" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin"></iframe>` : '<div class="art" id="plart"></div><ol class="songs" id="pllist" hidden></ol>'}</div>
+<div class="deck"><div class="what"><h2 id="pltitle"></h2><p id="plartist"></p></div>
+${g ? '' : `<div class="seek" dir="ltr"><input type="range" id="plseek" min="0" max="1000" value="0" step="1" aria-label="مكانك في الأغنية"><span id="plat">0:00</span><span id="pllong"></span></div>`}
+<div class="keys" dir="ltr">${g ? key('gprev', 'اللي قبلها', 'prev') + `<a class="sq" href="${esc(g.url)}" target="_blank" rel="noopener" dir="rtl">افتح في ${esc(s.name)}</a>` + key('gnext', 'اللي بعدها', 'next') : key('mix', 'تشغيل عشوائي', 'mix') + key('prev', 'اللي قبلها', 'prev') + key('toggle', 'تشغيل', 'play', ' class="main"') + key('next', 'اللي بعدها', 'next') + key('again', 'تكرار', 'again')}</div>
+${g ? '<p class="calm">تشتغل بمشغل التطبيق، وتوقف إذا سكرت الشاشة هذي.</p>' : ''}</div>`;
+  paintPlayer();
+  if (!$('player').open) $('player').showModal();
+  awake();
+}
+let drawn = '';
+function paintPlayer(e) {
+  const st = M.state(), t = guestSong || st.now, open = $('player').open;
+  if (e?.type !== 'timeupdate') {
+    $('mini').hidden = !st.now;
+    document.documentElement.toggleAttribute('data-music', !!st.now);
+    $('mini').innerHTML = st.now ? `<button type="button" class="on" data-pl="open" aria-label="افتح المشغل"><span class="art">${artOf(st.now)}</span><span><strong><bdi>${esc(st.now.title)}</bdi></strong><small>${esc(st.now.artist || '')}</small></span></button>${key('toggle', st.playing ? 'إيقاف مؤقت' : 'تشغيل', st.playing ? 'pause' : 'play')}${key('stop', 'سكّر المشغل', 'close')}` : '';
+    const row = [st.now?.id, tab()].join();
+    if (row !== drawn) { drawn = row; if (tab() === 'music') render(); }
+  }
+  if (!t) { if (open) $('player').close(); return; }
+  if (!$('pltitle')) return;
+  if (e?.type !== 'timeupdate') {
+    $('pltitle').innerHTML = `<bdi>${esc(t.title)}</bdi>`; $('plartist').textContent = t.artist || '';
+    $('plwash').innerHTML = t.art ? artOf(t) : '';
+    if (guestSong) return;
+    $('plart').innerHTML = artOf(t);
+    const b = $('player').querySelector('.main');
+    b.innerHTML = icon(st.playing ? 'pause' : 'play'); b.setAttribute('aria-label', st.playing ? 'إيقاف مؤقت' : 'تشغيل');
+    const set = (k, on, name) => { const x = $('player').querySelector(`[data-pl=${k}]`); x.setAttribute('aria-pressed', on); if (name) x.setAttribute('aria-label', name); };
+    set('mix', st.mixed); set('list', listed);
+    set('again', st.repeat !== 'off', { all: 'تكرار القائمة', one: 'تكرار الأغنية', off: 'بدون تكرار' }[st.repeat]);
+    $('player').querySelector('[data-pl=again]').classList.toggle('one', st.repeat === 'one');
+    $('pllist').hidden = !listed; $('plart').hidden = listed;
+    $('pllist').innerHTML = listed ? st.queue.map(q => `<li${q.id === t.id ? ' class="on"' : ''}><button type="button" data-jump="${esc(q.id)}"${q.id === t.id ? ' aria-current="true"' : ''}><span class="art">${artOf(q)}</span><span><strong><bdi>${esc(q.title)}</bdi></strong><small>${esc(q.artist || '')}</small></span></button></li>`).join('') : '';
+  }
+  if (guestSong) return;
+  if (!seeking) { const p = st.long ? st.at / st.long : 0; $('plseek').value = Math.round(p * 1000); $('plseek').style.setProperty('--p', p * 100 + '%'); $('plat').textContent = clock(st.at); $('plseek').setAttribute('aria-valuetext', clock(st.at)); }
+  $('pllong').textContent = st.long ? clock(st.long) : '';
+}
+// الشاشة ما تنطفي والمشغل مفتوح قدامك
+async function awake() {
+  try { if ($('player').open && !document.hidden && !lock) { lock = await navigator.wakeLock.request('screen'); lock.addEventListener('release', () => { lock = null; }); if (!$('player').open) lock?.release(); } } catch { lock = null; }
+}
+document.addEventListener('visibilitychange', awake);
+M.listen(paintPlayer, t => toast(`ما اشتغلت: ${t.title}. ${t.local ? 'الملف ممكن يكون خربان أو محمي.' : 'تأكد من الرابط.'}`));
+$('player').addEventListener('close', () => { guestSong = null; $('player').innerHTML = ''; lock?.release(); });
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-pl],[data-jump]'), k = b?.dataset.pl;
+  if (!b) return;
+  if (b.dataset.jump) M.jump(b.dataset.jump);
+  else if (k === 'close') $('player').close();
+  else if (k === 'open') openPlayer();
+  else if (k === 'list') { listed = !listed; paintPlayer(); if (listed) $('pllist').querySelector('.on')?.scrollIntoView({ block: 'center' }); }
+  else if (k === 'gprev') near(-1);
+  else if (k === 'gnext') near(1);
+  else ({ toggle: M.toggle, next: M.next, prev: M.prev, mix: M.mix, again: M.again, stop: M.stop })[k]();
+});
+$('player').addEventListener('input', e => { if (e.target.id !== 'plseek') return; seeking = true; const x = e.target.value / 1000; e.target.style.setProperty('--p', x * 100 + '%'); $('plat').textContent = clock(x * M.state().long); });
+$('player').addEventListener('change', e => { if (e.target.id === 'plseek') { seeking = false; M.seek(e.target.value / 1000 * M.state().long); } });
+$('tunes').addEventListener('change', e => { const l = [...e.target.files]; e.target.value = ''; if (l.length) addTunes(l); });
+
 /* ---------- وضع القرار ---------- */
 // الفكرة تصير مشروع: إجاباتك تنتقل معها، وأول خطوة كتبتها تصير أول خطوة فيه
 function ideaToProject(i) {
@@ -1176,6 +1323,9 @@ $('view').addEventListener('click', e => {
   else if (b.id === 'alerton') plugIn();
   else if (b.id === 'alertoff') plugOut().then(() => { render(); toast('وقفت التذكيرات على هذا الجهاز.'); });
   else if (b.id === 'alerttest') plugTest();
+  else if (b.id === 'upload') $('tunes').click();
+  else if (b.id === 'playall') { M.play(songs()); openPlayer(); }
+  else if (s.song) playSong(s.song);
   else if (b.id === 'backup') backup();
   else if (b.id === 'restore') $('pick').click();
   else if (b.id === 'bring') bring();
@@ -1210,6 +1360,7 @@ $('view').addEventListener('click', e => {
   else if (s.fix) { const x = pending.find(o => o.box === s.fix); if (x) open(typeOf(x.type, x.next), x.id, x.next, { box: x.box }); }
   else if (s.back) { back = Math.min(0, back + +s.back); render(); }
   else if (b.id === 'report') { const { id: _, ...v } = data.prefs.find(x => x.id === 'report') || {}; open('report', 'report', v); }
+  else if (s.edit === 'tunes') { const o = M.tunes.find(x => x.id === s.id); if (o) open('tune', o.id, o); }
   else if (s.edit) { const o = data[s.edit].find(x => x.id === s.id); if (o) open(s.edit === 'events' ? kindOf(o) : s.edit === 'replies' ? (o.wait ? 'wait' : 'reply') : TYPE_OF[s.edit], o.id, o); }
 });
 $('view').addEventListener('submit', e => {
@@ -1221,6 +1372,7 @@ $('view').addEventListener('submit', e => {
   if (!db) return toast('الموقع مو متصل بالحفظ حاليًا. انتظر ثواني وجرّب.');
   x.value = '';
   if (f.dataset.form === 'news') return ask(newsPrompt(text));
+  if (f.dataset.form === 'song') return addSong(text);
   if (f.dataset.form === 'quick') { add('appt'); $('say').value = text; fromText(text); }
   else if (f.dataset.form === 'idea') db.collection('ideas').doc().set({ body: text, created: new Date().toISOString() }).then(() => toast('انحفظت الفكرة'), er => { $('newidea').value = text; toast(why(er)); });
   else if (f.dataset.form === 'point') addPoints(sub(), [text]);
@@ -1242,8 +1394,8 @@ const draft = () => JSON.stringify([$('say').value, values()]);
 addEventListener('hashchange', () => {
   if (location.hash.startsWith('#take/')) { taken = sub(); history.replaceState(null, '', location.pathname + location.search + '#today'); render(); return take(); }
   if (stay) { stay = false; return; }
-  const d = ['think', 'paper', 'dlg'].map($).find(x => x.open);
-  if (d) { stay = true; history.forward(); if (d === $('paper') || d === $('dlg') && draft() === was) d.close(); return; }
+  const d = ['think', 'paper', 'dlg', 'player'].map($).find(x => x.open);
+  if (d) { stay = true; history.forward(); if (d === $('paper') || d === $('player') || d === $('dlg') && draft() === was) d.close(); return; }
   if ($('more').open) $('more').close();
   move(render); scrollTo(0, 0);
 });
@@ -1404,9 +1556,9 @@ function stop() {
   subs.forEach(f => f());
   subs = []; db = null; pending = []; boxed = [];
   for (const c in data) { data[c] = []; delete got[c]; delete gone[c]; }
-  opened = null; mychat = false;
+  opened = null; mychat = false; M.closeTunes();
   $('q').value = asking = '';
-  for (const id of ['dlg', 'more', 'think', 'paper']) if ($(id).open) $(id).close();
+  for (const id of ['dlg', 'more', 'think', 'paper', 'player']) if ($(id).open) $(id).close();
   $('toast').hidden = true;
   clearInterval(ticking);
   status(); render(); // ما تبقى بيانات في الصفحة بعد الخروج
@@ -1436,6 +1588,7 @@ function start(user) {
   clearInterval(ticking);
   show('app'); render(); loadFeed(); whose(user);
   db = dbFor(user.uid);
+  M.openTunes(user.uid, render, DEMO).then(use => { if (now === turn) use?.(); }, e => console.warn(e));
   const slow = setTimeout(() => status('التحميل ماخذ وقت. تأكد من الاتصال.'), 10000), all = Object.keys(data);
   const lost = e => {
     if (now !== turn) return;
@@ -1467,7 +1620,7 @@ paintTheme();
 /* ---------- التحديث التلقائي ---------- */
 // الجوال يخلي الموقع مفتوح بنسخته القديمة. فكل ما فتحته أو رجعت له نسأل عن آخر نسخة، ونفتحها إذا ما كنت تكتب.
 const VERSION = Number(new URL(import.meta.url).searchParams.get('v')), FRESH = 'my-day-fresh';
-const writing = () => busy || oob || saving() || document.querySelector('dialog[open]') || [...document.querySelectorAll('input:not([type=checkbox], [type=radio]), textarea')].some(x => x.offsetParent && !x.closest('dialog') && x.value !== x.defaultValue);
+const writing = () => busy || M.state().playing || oob || saving() || document.querySelector('dialog[open]') || [...document.querySelectorAll('input:not([type=checkbox], [type=radio]), textarea')].some(x => x.offsetParent && !x.closest('dialog') && x.value !== x.defaultValue);
 let asked = 0;
 async function refresh() {
   if (document.hidden || Date.now() - asked < 60000) return;
