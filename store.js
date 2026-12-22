@@ -1,5 +1,5 @@
 import * as F from './firebase.js?v=4';
-import config from './config.js?v=3';
+import config from './config.js?v=4';
 
 const app = F.initializeApp(config), auth = F.getAuth(app), fs = F.getFirestore(app);
 auth.languageCode = 'ar';

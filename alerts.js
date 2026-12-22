@@ -19,8 +19,8 @@ export { SPAN };
 export const works = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
 // رقم هذا الجهاز عند خدمة الإشعارات. الملف كبير، فما ينزل إلا إذا فعّلت التنبيهات
 export async function address() {
-  const [sdk, { default: config }, reg] = await Promise.all([import('./messaging.js?v=1'), import('./config.js?v=3'), navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready)]);
-  const { emulator, gate, remind, ...app } = config;
+  const [sdk, { default: config }, reg] = await Promise.all([import('./messaging.js?v=1'), import('./config.js?v=4'), navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready)]);
+  const { emulator, gate, remind, chat, ...app } = config;
   return sdk.getToken(sdk.getMessaging(sdk.initializeApp(app, 'alerts')), { serviceWorkerRegistration: reg });
 }
 // يوقف الإشعارات على هذا الجهاز حتى لو السكربت ما رد

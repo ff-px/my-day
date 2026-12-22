@@ -8,5 +8,7 @@ export default {
   // السكربت اللي يرسل رمز التحقق على الإيميل (gate.gs)
   gate: 'https://script.google.com/macros/s/AKfycbxX2CQ1m9F3QCZ06a7U--ZGZik_J9X8kiDC3eEUi-5uSOOV0CoYqqUIC0y05hbL1_kf/exec',
   // السكربت اللي يرسل تذكيرات المواعيد للجوال (remind.gs)
-  remind: 'https://script.google.com/macros/s/AKfycbzRSvRGsEolMK-C_XSIPq6spgrHimRaLJhrgU1atufz08jeTua-Qa7QArkmVMRTa3g7/exec'
+  remind: 'https://script.google.com/macros/s/AKfycbzRSvRGsEolMK-C_XSIPq6spgrHimRaLJhrgU1atufz08jeTua-Qa7QArkmVMRTa3g7/exec',
+  // محادثة يومي: صفحة خاصة في claude.ai ما تفتح إلا لصاحبها. وزرها يطلع في حساب واحد بس، وهذي بصمة رقمه (SHA-256)
+  chat: { url: 'https://claude.ai/artifact/NyfQ1mKbhBjfDuz4KBpSSC', who: '48843171c3eca212af15c5beef8d835ce4454c8e4b9500cb13ed5cba59902ace' }
 };

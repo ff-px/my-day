@@ -36,10 +36,13 @@ export function islamic(from, count, fix = {}) {
 }
 
 /* المباريات: من nassr.json، والوقت بتوقيت السعودية */
-export const TEAM = 'النصر', NEWS = 'أخبار النصر';
+const TEAM = 'النصر';
 export const matches = list => (Array.isArray(list) ? list : []).filter(x => /^\d{4}-\d\d-\d\d$/.test(x?.date) && x.vs).map(x => {
   // الموقع يعرض الأوقات بتوقيت الجهاز، فنحولها لو كنت برا السعودية
   const t = /^\d\d:\d\d$/.test(x.time || '') ? new Date(`${x.date}T${x.time}:00+03:00`) : null;
   return { id: `nassr-${x.id}`, kind: 'match', fixed: true, title: x.home ? `${TEAM} و${x.vs}` : `${x.vs} و${TEAM}`, cup: x.cup, home: !!x.home, place: x.place || '', note: '', date: t ? iso(t) : x.date, time: t ? pad(t.getHours()) + ':' + pad(t.getMinutes()) : '' };
 });
-export const newsPrompt = 'ابحث لي عن آخر أخبار نادي النصر السعودي من مصادر موثوقة، وأعطني أهم 5 أخبار من آخر أسبوع. لكل خبر: عنوان قصير، وملخص في سطر، والتاريخ، ورابط المصدر. وميّز الخبر المؤكد عن الإشاعة.';
+
+/* الأخبار: روابط محفوظة في مجموعة اسمها يبدأ بـ "أخبار" */
+export const isNews = l => /^أخبار/.test(String(l.group || '').trim());
+export const newsPrompt = topic => `ابحث لي عن آخر الأخبار عن: ${topic}\nمن مصادر موثوقة، وأعطني أهم 5 أخبار. لكل خبر: عنوان قصير، وملخص في سطر، والتاريخ، ورابط المصدر. وميّز الخبر المؤكد عن الإشاعة.`;
