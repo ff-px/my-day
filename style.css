@@ -255,6 +255,14 @@ a.yes{display:inline-grid;place-items:center;min-height:44px;text-decoration:non
 .tools{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:20px}
 .tools section{background:var(--panel);border-radius:18px;padding:16px 18px}
 .tools .sq{background:var(--raise)}
+.kit{margin:14px 0 8px}
+.kit summary{padding-inline:0}
+.kit>.acts{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 14px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:8px}
+.stats>*{display:grid;align-content:center;text-align:start;gap:2px;min-height:84px;padding:12px 16px;border-radius:16px;background:var(--panel)}
+.stats b{font-size:30px;line-height:1.1;font-weight:700}
+.stats .bad{background:var(--rosebg);color:var(--rose)}
+.stats .bad small{color:inherit}
 .switch{margin:0 0 4px}
 
 /* وضع القرار */
