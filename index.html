@@ -16,7 +16,7 @@ try { const t = localStorage.getItem('theme'); if (t) document.documentElement.d
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="apple-mobile-web-app-title" content="يومي">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;700&display=swap">
-<link rel="stylesheet" href="style.css?v=13">
+<link rel="stylesheet" href="style.css?v=14">
 </head>
 <body>
 <p id="boot">جاري الفتح…</p>
@@ -27,7 +27,7 @@ try { const t = localStorage.getItem('theme'); if (t) document.documentElement.d
     <h2 id="gt"></h2>
     <form id="gf">
       <label id="gel"><span>الإيميل</span><input id="ge" type="email" autocomplete="username" dir="ltr" required></label>
-      <label id="gpl"><span id="gpt">الرمز</span><input id="gp" type="password" inputmode="numeric" dir="ltr" autocomplete="current-password"></label>
+      <label id="gpl"><span id="gpt">الرمز</span><input id="gp" type="password" dir="ltr" autocapitalize="off" autocomplete="current-password"></label>
       <label class="chk" id="gsl"><input id="gs" type="checkbox"><span>خلني داخل على هذا الجهاز</span></label>
       <p id="msg" role="alert"></p>
       <button class="go" id="gb"></button>
@@ -60,6 +60,6 @@ try { const t = localStorage.getItem('theme'); if (t) document.documentElement.d
 
 <div id="print"></div>
 <div id="toast" role="status" hidden><span></span><button type="button" hidden>تراجع</button></div>
-<script type="module" src="app.js?v=13"></script>
+<script type="module" src="app.js?v=14"></script>
 </body>
 </html>

@@ -1,8 +1,8 @@
-import { onUser, enter, reset, leave, resetEmail, setPass, dbFor, saving } from './store.js?v=13';
-import { merge, parse, needsOk } from './inbox.js?v=13';
-import { read } from './sentence.js?v=13';
-import { ratios, num } from './ratios.js?v=13';
-import { rewriteText, deckText, readRewrite } from './training.js?v=13';
+import { onUser, enter, reset, leave, resetEmail, setPass, dbFor, saving } from './store.js?v=14';
+import { merge, parse, needsOk } from './inbox.js?v=14';
+import { read } from './sentence.js?v=14';
+import { ratios, num } from './ratios.js?v=14';
+import { rewriteText, deckText, readRewrite } from './training.js?v=14';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
@@ -934,14 +934,14 @@ $('gf').addEventListener('submit', async e => {
   e.preventDefault();
   const email = $('ge').value.trim(), raw = $('gp').value, stay = $('gs').checked;
   const pass = raw.replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
-  if (mode === 'set' && !/^\d{4,}$/.test(pass)) return say('الرمز لازم يكون 4 أرقام أو أكثر.', 1);
+  if (mode === 'set' && pass.length < 4) return say('الرمز لازم يكون 4 خانات أو أكثر.', 1);
   if (mode === 'in' && !pass) return say('اكتب الرمز.', 1);
   $('gb').disabled = true;
   say('لحظة…');
   try {
     if (mode === 'forgot') {
       await reset(email);
-      return say('إذا الإيميل مسجل، بيوصلك رابط. اختر منه رمز جديد من 6 أرقام أو أكثر. شيّك على البريد غير المرغوب.');
+      return say('إذا الإيميل مسجل، بيوصلك رابط. اختر منه رمز جديد من 6 خانات أو أكثر، وتقدر تحط فيه حروف ورموز. شيّك على البريد غير المرغوب.');
     }
     if (mode === 'set') {
       await setPass(oob, pass);
