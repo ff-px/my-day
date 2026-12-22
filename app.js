@@ -1,8 +1,8 @@
-import { onUser, enter, reset, leave, resetEmail, setPass, dbFor } from './store.js?v=12';
-import { merge, parse, needsOk } from './inbox.js?v=12';
-import { read } from './sentence.js?v=12';
-import { ratios, num } from './ratios.js?v=12';
-import { rewriteText, deckText, readRewrite } from './training.js?v=12';
+import { onUser, enter, reset, leave, resetEmail, setPass, dbFor, saving } from './store.js?v=13';
+import { merge, parse, needsOk } from './inbox.js?v=13';
+import { read } from './sentence.js?v=13';
+import { ratios, num } from './ratios.js?v=13';
+import { rewriteText, deckText, readRewrite } from './training.js?v=13';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
@@ -999,3 +999,28 @@ onUser(user => {
 
 $('out').innerHTML = icon('out') + '<span>خروج</span>';
 paintTheme();
+
+/* ---------- التحديث التلقائي ---------- */
+// الجوال يخلي الموقع مفتوح بنسخته القديمة. فكل ما فتحته أو رجعت له نسأل عن آخر نسخة، ونفتحها إذا ما كنت تكتب.
+const VERSION = Number(new URL(import.meta.url).searchParams.get('v')), FRESH = 'my-day-fresh';
+const writing = () => busy || oob || saving() || document.querySelector('dialog[open]') || [...document.querySelectorAll('input:not([type=checkbox], [type=radio]), textarea')].some(x => x.offsetParent && !x.closest('dialog') && x.value !== x.defaultValue);
+let asked = 0;
+async function refresh() {
+  if (document.hidden || Date.now() - asked < 60000) return;
+  asked = Date.now();
+  try {
+    // reload يبدل النسخة المحفوظة عند المتصفح، وإلا يرجع يفتح القديمة
+    const r = await fetch(location.pathname, { cache: 'reload' });
+    if (!r.ok || !(Number((await r.text()).match(/app\.js\?v=(\d+)/)?.[1]) > VERSION)) return;
+  } catch { return; }
+  // تكتب أو تحفظ الحين؟ نسأل مرة ثانية أول ما ترجع للموقع
+  if (writing()) return void (asked = 0);
+  // محاولة وحدة كل 5 دقايق، عشان ما يدخل في إعادة فتح متكررة
+  if (Date.now() - Number(sessionStorage.getItem(FRESH) || 0) < 300000) return;
+  sessionStorage.setItem(FRESH, Date.now());
+  location.reload();
+}
+document.addEventListener('visibilitychange', refresh);
+addEventListener('pageshow', refresh);
+addEventListener('focus', refresh);
+refresh();
