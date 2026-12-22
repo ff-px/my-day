@@ -1,8 +1,8 @@
-import { onUser, enter, reset, leave, resetEmail, setPass, dbFor } from './store.js?v=11';
-import { merge, parse, needsOk } from './inbox.js?v=11';
-import { read } from './sentence.js?v=11';
-import { ratios, num } from './ratios.js?v=11';
-import { rewriteText, deckText, readRewrite } from './training.js?v=11';
+import { onUser, enter, reset, leave, resetEmail, setPass, dbFor } from './store.js?v=12';
+import { merge, parse, needsOk } from './inbox.js?v=12';
+import { read } from './sentence.js?v=12';
+import { ratios, num } from './ratios.js?v=12';
+import { rewriteText, deckText, readRewrite } from './training.js?v=12';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
@@ -285,7 +285,7 @@ function examBox() {
   return `<section class="box season"><div class="head"><h2>موسم الاختبارات</h2><small>${over ? `خلصت ${over} من ${season.length}` : `باقي لك ${left.length === 1 ? 'اختبار واحد' : left.length === 2 ? 'اختبارين' : left.length + (left.length <= 10 ? ' اختبارات' : ' اختبار')}`}</small></div>${over ? `<div class="prog" role="img" aria-label="خلصت ${over} من ${season.length}"><i style="width:${over / season.length * 100}%"></i></div>` : ''}
 <ol class="count-list">${left.map(e => { const n = diff(today(), e.date); return `<li>${btn('events', e.id, '', `<b${n < 2 ? ' class="soon"' : ''}>${n < 2 ? away(n) : `${n}<small>${n <= 10 ? 'أيام' : 'يوم'}</small>`}</b><span><strong>${esc(e.title)}</strong><small>${DAYS[D(e.date).getDay()]} ${dshort(e.date)}</small><small>${esc(join([span(e.time, e.end), e.place]))}</small></span>`)}</li>`; }).join('')}</ol></section>`;
 }
-const quickBar = () => `<form class="inline" data-form="quick"><label for="quick">أضف بجملة</label><input id="quick" type="text" autocomplete="off" enterkeyhint="go" placeholder="أسنان الخميس 5 العصر في عيادة النور"><button class="go">أضف</button></form>`;
+const quickBar = () => `<form class="inline" data-form="quick"><label for="quick">أضف بجملة</label><input id="quick" type="text" autocomplete="off" enterkeyhint="go" placeholder="اكتب الموعد ويومه ووقته"><button class="go">أضف</button></form>`;
 
 function hero() {
   const d = new Date(), next = coming()[0], w = waiting(), exam = coming().find(x => x.e.kind === 'exam');
@@ -459,7 +459,7 @@ function project(p) {
   const sec = (title, type, body) => `<section class="box"><div class="head"><h2>${title}</h2><button type="button" class="sq" data-new="${type}" data-project="${id}">أضف ${TYPES[type]}</button></div>${body}</section>`;
   return `<a class="lnk up" href="#projects">كل المشاريع</a><div class="head"><h2>${esc(p.title)}</h2>${btn('projects', p.id, 'sq', 'تعديل')}<button type="button" class="sq" data-claude="${id}">انسخ لكلاود</button>${firms.length || p.plan0 === 'value' ? '' : `<button type="button" class="sq" data-new="company" data-project="${id}">أضف بطاقة شركة</button>`}</div>
 <p class="hint">${[catTag(p), p.state && p.state !== 'active' ? STATE[p.state] : '', p.due ? dlong(p.due) + '، ' + dueNote(p) : '', p.people ? 'مع ' + esc(p.people) : ''].filter(Boolean).join('، ')}</p>${p.about ? `<p class="about">${rich(p.about)}</p>` : ''}
-<div class="cols"><div><section class="box"><h2>الخطوات</h2>${bar(p)}${all.length ? '' : `<div class="plans"><span>ابدأ بقالب</span>${Object.entries(PLANS).map(([k, x]) => `<button type="button" data-fill="${k}" data-pid="${id}">${x[0]}</button>`).join('')}</div>`}<ul class="steps">${all.map((x, i) => `<li><button type="button" class="tick c-green" data-step="${i}" data-pid="${id}" aria-pressed="${!!x.done}" aria-label="${esc(x.t)}">${x.done ? icon('habits') : ''}</button><span${x.done ? ' class="did"' : ''}>${esc(x.t)}</span><button type="button" class="edit" data-unstep="${i}" data-pid="${id}" aria-label="احذف خطوة ${esc(x.t)}">حذف</button></li>`).join('')}</ul><form class="inline" data-form="step" data-pid="${id}"><label for="newstep">خطوة جديدة</label><input id="newstep" type="text" autocomplete="off" enterkeyhint="done" placeholder="مثال: أجمع القوائم المالية"><button class="sq">أضف</button></form></section>
+<div class="cols"><div><section class="box"><h2>الخطوات</h2>${bar(p)}${all.length ? '' : `<div class="plans"><span>ابدأ بقالب</span>${Object.entries(PLANS).map(([k, x]) => `<button type="button" data-fill="${k}" data-pid="${id}">${x[0]}</button>`).join('')}</div>`}<ul class="steps">${all.map((x, i) => `<li><button type="button" class="tick c-green" data-step="${i}" data-pid="${id}" aria-pressed="${!!x.done}" aria-label="${esc(x.t)}">${x.done ? icon('habits') : ''}</button><span${x.done ? ' class="did"' : ''}>${esc(x.t)}</span><button type="button" class="edit" data-unstep="${i}" data-pid="${id}" aria-label="احذف خطوة ${esc(x.t)}">حذف</button></li>`).join('')}</ul><form class="inline" data-form="step" data-pid="${id}"><label for="newstep">خطوة جديدة</label><input id="newstep" type="text" autocomplete="off" enterkeyhint="done" placeholder="اكتب الخطوة هنا"><button class="sq">أضف</button></form></section>
 ${firms.length || p.plan0 === 'value' ? sec('الشركات', 'company', firms.length ? `<div class="cards firms">${firms.map(companyCard).join('')}</div>` : '<p class="calm">اكتب أرقام قوائم الشركة، والموقع يحسب نسبها ويوضح معناها.</p>') : ''}
 ${sec('الملفات', 'file', (web(p.folder) ? `<p class="calm"><a href="${esc(p.folder)}" target="_blank" rel="noopener">افتح مجلد المشروع في Drive</a></p>` : '') + (docs.length ? files(docs) : '<p class="calm">ملفات المشروع تطلع هنا، ومنها اللي نشتغل عليه في كلاود.</p>'))}</div>
 <div>${sec('المواعيد', 'appt', ev.length ? `<ul class="list">${ev.map(({ e, s }) => eventRow(e, dshort(s))).join('')}</ul>` : '<p class="calm">ما فيه مواعيد جاية لهذا المشروع.</p>')}${past('مواعيد فاتت', old, e => eventRow(e, dshort(e.date)))}${sec('الملاحظات', 'note', notes.length ? `<div class="cards">${notes.map(noteCard).join('')}</div>` : '')}${sec('الروابط', 'link', links.length ? `<div class="cards">${links.map(linkCard).join('')}</div>` : '')}</div></div>`;
