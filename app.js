@@ -1,6 +1,8 @@
-import { onUser, enter, reset, leave, resetEmail, setPass, dbFor } from './store.js?v=10';
-import { merge, parse, needsOk } from './inbox.js?v=10';
-import { read } from './sentence.js?v=10';
+import { onUser, enter, reset, leave, resetEmail, setPass, dbFor } from './store.js?v=11';
+import { merge, parse, needsOk } from './inbox.js?v=11';
+import { read } from './sentence.js?v=11';
+import { ratios, num } from './ratios.js?v=11';
+import { rewriteText, deckText, readRewrite } from './training.js?v=11';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
@@ -14,9 +16,9 @@ const DAYS = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربع�
 const MON = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
 const KIND = { appt: 'موعد', exam: 'اختبار', other: 'شخصي' };
 const REP = { none: 'ما يتكرر', weekly: 'كل أسبوع', monthly: 'كل شهر', yearly: 'كل سنة' };
-const TYPES = { appt: 'موعد', exam: 'اختبار', other: 'مناسبة شخصية', cls: 'حصة بالجدول', note: 'ملاحظة', link: 'رابط', person: 'شخص', reply: 'تذكير بالرد', wait: 'أنتظر ردهم', habit: 'عادة', log: 'يوم تدريب', project: 'مشروع', file: 'ملف', idea: 'فكرة', cat: 'تصنيف' };
-const COL = { appt: 'events', exam: 'events', other: 'events', cls: 'classes', note: 'notes', link: 'links', person: 'people', reply: 'replies', wait: 'replies', habit: 'habits', log: 'logs', project: 'projects', file: 'files', idea: 'ideas', cat: 'cats', report: 'prefs' };
-const TYPE_OF = { classes: 'cls', notes: 'note', links: 'link', people: 'person', habits: 'habit', logs: 'log', projects: 'project', files: 'file', ideas: 'idea', cats: 'cat' };
+const TYPES = { appt: 'موعد', exam: 'اختبار', other: 'مناسبة شخصية', cls: 'حصة بالجدول', note: 'ملاحظة', link: 'رابط', person: 'شخص', reply: 'تذكير بالرد', wait: 'أنتظر ردهم', habit: 'عادة', log: 'يوم تدريب', project: 'مشروع', file: 'ملف', idea: 'فكرة', company: 'بطاقة شركة', cat: 'تصنيف' };
+const COL = { appt: 'events', exam: 'events', other: 'events', cls: 'classes', note: 'notes', link: 'links', person: 'people', reply: 'replies', wait: 'replies', habit: 'habits', log: 'logs', project: 'projects', file: 'files', idea: 'ideas', company: 'companies', cat: 'cats', report: 'prefs', formal: 'logs' };
+const TYPE_OF = { classes: 'cls', notes: 'note', links: 'link', people: 'person', habits: 'habit', logs: 'log', projects: 'project', files: 'file', ideas: 'idea', companies: 'company', cats: 'cat' };
 const NEW_ON = { exams: 'exam', week: 'cls', notes: 'note', links: 'link', people: 'person', replies: 'reply', habits: 'habit', logs: 'log', projects: 'project', ideas: 'idea', prefs: 'cat' };
 const STATE = { active: 'شغال عليه', paused: 'موقف مؤقتًا', done: 'خلص' };
 // وضع القرار: كل سؤال زاوية، وكلها تتخطى
@@ -29,6 +31,12 @@ const HATS = [
   ['next', 'أول خطوة', 'وش أول خطوة تقدر تسويها هالأسبوع؟']
 ];
 const VERDICT = { later: ['مؤجلة', 'c-amber'], no: ['صرفت النظر', 'c-gray'] };
+// قوالب المشاريع: خطوات جاهزة تعدلها مثل ما تبي
+const PLANS = {
+  value: ['تقييم شركة', ['أحدد الغرض من التقييم', 'أجمع القوائم المالية لآخر 5 سنوات', 'أحلل القطاع والمنافسين', 'أبني التوقعات', 'أحسب WACC والقيمة بطريقة DCF', 'أقارن بمضاعفات شركات مشابهة', 'أختبر الحساسية', 'أكتب التوصية']],
+  contest: ['مسابقة', ['أقرأ الشروط ومعايير التحكيم', 'أحدد السؤال الرئيسي', 'أقسم المشكلة إلى أجزاء', 'أوزع المهام على الفريق', 'أجمع البيانات وأحللها', 'أكتب التوصية', 'أجهز العرض', 'أراجع الثغرات وأتدرب على الأسئلة']],
+  report: ['تقرير', ['أحدد المطلوب', 'أجمع المصادر', 'أرتب العناوين', 'أكتب المسودة', 'أراجع الأرقام والمراجع', 'أدقق اللغة', 'أسلّم التقرير']]
+};
 const FSTATE = { draft: 'ما اكتمل', done: 'مكتمل' };
 const COLORS = { orange: 'برتقالي', blue: 'أزرق', green: 'أخضر', purple: 'بنفسجي', rose: 'وردي', teal: 'فيروزي', amber: 'أصفر', gray: 'رمادي' };
 const ACCENTS = ['orange', 'blue', 'green', 'purple', 'rose', 'teal'];
@@ -47,10 +55,13 @@ const FORM = {
   habit: [['title', 'العادة', 'text', 1], ['goal', 'كم مرة', GOAL], ['color', 'اللون', 'color']],
   log: [['date', 'اليوم', 'date', 1], ['hours', 'كم ساعة', 'number'], ['dept', 'القسم أو المشرف', 'text'], ['did', 'وش سويت', 'area', 1], ['learned', 'وش تعلمت', 'area']],
   project: [['title', 'اسم المشروع', 'text', 1], ['about', 'وش المطلوب منه', 'area'], ['due', 'موعد التسليم', 'date'], ['state', 'الحالة', STATE], ['people', 'مين معك فيه', 'text'], ['folder', 'رابط مجلده في Drive', 'url'], ['cat', 'التصنيف', 'cat']],
+  company: [['name', 'اسم الشركة', 'text', 1], ['project', 'المشروع', 'proj'], ['y0', 'السنة السابقة', 'number', 1], ['y1', 'السنة الأخيرة', 'number', 1],
+    ...[['rev', 'الإيرادات'], ['net', 'صافي الربح'], ['ca', 'الأصول المتداولة'], ['cl', 'الالتزامات المتداولة'], ['eq', 'حقوق الملكية'], ['debt', 'إجمالي الدين']].flatMap(([k, t]) => [[k + '0', t + '، السابقة', 'money'], [k + '1', t + '، الأخيرة', 'money']]), ['note', 'ملاحظاتك', 'area']],
   file: [['name', 'اسم الملف', 'text', 1], ['url', 'رابطه (Drive أو غيره)', 'url', 1], ['project', 'المشروع', 'proj'], ['state', 'الحالة', FSTATE], ['note', 'وش باقي فيه', 'area']],
   idea: [['body', 'الفكرة', 'area', 1]],
   cat: [['name', 'اسم التصنيف', 'text', 1], ['color', 'اللون', 'color']],
-  report: [['name', 'اسمك', 'text', 1], ['org', 'جهة التدريب', 'text', 1], ['dept', 'القسم', 'text'], ['boss', 'المشرف', 'text']]
+  report: [['name', 'اسمك', 'text', 1], ['org', 'جهة التدريب', 'text', 1], ['dept', 'القسم', 'text'], ['boss', 'المشرف', 'text'], ['style', 'وش يطلع في التقرير', { mine: 'كلامي مثل ما كتبته', formal: 'الصياغة الرسمية' }]],
+  formal: [['text', 'الصق الصياغة هنا', 'area', 1]]
 };
 const ICON = {
   today: 'M4 11.5 12 4.5l8 7V20h-5.5v-5.5h-5V20H4z',
@@ -91,7 +102,7 @@ const days = n => n === 1 ? 'يوم' : n === 2 ? 'يومين' : n <= 10 ? n + ' 
 const away = n => n === 0 ? 'اليوم' : n === 1 ? 'بكرة' : n > 0 ? 'بعد ' + days(n) : n === -1 ? 'أمس' : 'قبل ' + days(-n);
 
 /* ---------- البيانات ---------- */
-const data = { events: [], classes: [], notes: [], links: [], people: [], replies: [], habits: [], logs: [], projects: [], files: [], ideas: [], cats: [], prefs: [] };
+const data = { events: [], classes: [], notes: [], links: [], people: [], replies: [], habits: [], logs: [], projects: [], files: [], ideas: [], companies: [], cats: [], prefs: [] };
 let pending = []; // اللي جا من محادثة كلاود وينتظر موافقتك
 const got = {}, gone = {}; // gone: بنود جت من الإيميل وانحذفت، نتذكرها عشان ما ترجع
 let db = null, sel = today(), ym = sel.slice(0, 7);
@@ -206,6 +217,13 @@ const fileCard = f => {
 };
 const files = l => `<div class="cards">${[...l].sort((a, b) => String(b.updated || '').localeCompare(String(a.updated || ''))).map(fileCard).join('')}</div>`;
 const answers = i => HATS.filter(([k]) => i.think?.[k]);
+const money = n => n === '' || n == null ? '' : Number(n).toLocaleString('en-US');
+const ltr = x => `<bdi dir="ltr">${x}</bdi>`; // عشان علامة الناقص تطلع قبل الرقم
+const companyCard = c => {
+  const rows = ratios(c), raw = [['الإيرادات', 'rev'], ['صافي الربح', 'net'], ['الأصول المتداولة', 'ca'], ['الالتزامات المتداولة', 'cl'], ['حقوق الملكية', 'eq'], ['إجمالي الدين', 'debt']];
+  const table = (first, body, last) => `<table class="ratios"><thead><tr><th>${first}</th><th>${esc(c.y0)}</th><th>${esc(c.y1)}</th>${last ? `<th>${last}</th>` : ''}</tr></thead><tbody>${body}</tbody></table>`;
+  return `<article class="card"><div class="cardtop"><div><h3>${esc(c.name)}</h3></div>${btn('companies', c.id, 'edit', 'تعديل')}</div>${rows.length ? table('النسبة', rows.map(x => `<tr><th>${x.name}</th><td>${ltr(x.a)}</td><td>${ltr(x.b)}</td><td class="${x.good === true ? 'good' : x.good === false ? 'late' : ''}">${x.say}</td></tr>`).join(''), 'وش يعني') : '<p class="calm">اكتب أرقام القوائم من "تعديل"، والنسب تنحسب لحالها.</p>'}${c.note ? `<p>${rich(c.note)}</p>` : ''}<details><summary>الأرقام وطريقة الحساب</summary>${table('الرقم', raw.map(([t, k]) => `<tr><th>${t}</th><td>${ltr(money(c[k + '0']))}</td><td>${ltr(money(c[k + '1']))}</td></tr>`).join(''))}${rows.map(x => `<small class="how">${x.name} = ${x.how}</small>`).join('')}</details></article>`;
+};
 const ideaCard = i => `<article class="card"><div class="cardtop"><div>${VERDICT[i.verdict] ? `<span class="tag ${VERDICT[i.verdict][1]}">${VERDICT[i.verdict][0]}</span> ` : ''}<small>${esc(when(i.created || i.received))}</small></div>${btn('ideas', i.id, 'edit', 'تعديل')}</div><p>${rich(i.body)}</p>${answers(i).length ? `<details class="thought"><summary>إجاباتك (${answers(i).length} من ${HATS.length})</summary><dl>${answers(i).map(([k, t]) => `<dt>${t}</dt><dd>${rich(i.think[k])}</dd>`).join('')}</dl></details>` : ''}<div class="acts turn"><button type="button" class="yes" data-think="${esc(i.id)}">${answers(i).length ? 'كمّل التفكير فيها' : 'فكّر فيها قبل تبدأ'}</button></div><div class="acts turn"><small>حوّلها إلى</small>${[['project', 'مشروع'], ['appt', 'موعد'], ['note', 'ملاحظة']].map(([k, t]) => `<button type="button" class="sq" data-turn="${k}" data-id="${esc(i.id)}">${t}</button>`).join('')}</div></article>`;
 // نص المشروع كامل عشان تلصقه في محادثة كلاود ويكمل من وين وقفت
 const projectText = p => [`مشروع: ${p.title}`, p.about && 'المطلوب: ' + p.about, p.due && 'التسليم: ' + p.due, p.people && 'معي فيه: ' + p.people, stepsOf(p).length && 'الخطوات:\n' + stepsOf(p).map(x => (x.done ? '[تم] ' : '[باقي] ') + x.t).join('\n'), inProject('files', p.id).length && 'الملفات:\n' + inProject('files', p.id).map(f => `${f.name} (${FSTATE[f.state] || FSTATE.draft})${f.note ? '، ' + f.note : ''}\n${f.url}`).join('\n')].filter(Boolean).join('\n');
@@ -245,7 +263,9 @@ const habitCard = h => {
   const start = weekStart(today());
   return `<article class="card"><div class="cardtop"><div><h3>${esc(h.title)}</h3><small>هالأسبوع ${inWeek(h, start)} من ${+h.goal || 7}${streak(h) ? '، ' + streak(h) : ''}</small></div>${btn('habits', h.id, 'edit', 'تعديل')}</div><div class="ticks">${DAYS.map((d, i) => { const s = plus(start, i); return `<span${s > today() ? ' class="off"' : ''}><small>${d.replace('ال', '')}</small>${tick(h, s, D(s).getDate())}</span>`; }).join('')}</div></article>`;
 };
-const logCard = l => `<article class="card"><div class="cardtop"><div><h3>${dlong(l.date)}</h3><small>${esc(join([l.dept, +l.hours ? hours(+l.hours) : '']))}</small></div>${btn('logs', l.id, 'edit', 'تعديل')}</div><p>${rich(l.did)}</p>${l.learned ? `<p><strong>تعلمت:</strong> ${rich(l.learned)}</p>` : ''}</article>`;
+let showFormal = false; // وش يعرض السجل: كلامك أو الصياغة. كلامك ما يتغير أبدًا
+const stale = l => !!l.formal && l.formal.of !== [l.did, l.learned || ''].join('\n');
+const logCard = l => `<article class="card"><div class="cardtop"><div><h3>${dlong(l.date)}</h3><small>${esc(join([l.dept, +l.hours ? hours(+l.hours) : '']))}</small></div>${btn('logs', l.id, 'edit', 'تعديل')}</div>${showFormal && l.formal ? `<p>${rich(l.formal.did)}</p>${l.formal.learned ? `<p><strong>تعلمت:</strong> ${rich(l.formal.learned)}</p>` : ''}${stale(l) ? '<small class="late">غيّرت كلامك بعد هذي الصياغة</small>' : ''}` : `<p>${rich(l.did)}</p>${l.learned ? `<p><strong>تعلمت:</strong> ${rich(l.learned)}</p>` : ''}${showFormal ? '<small>ما له صياغة رسمية للحين، وهذا كلامك</small>' : ''}`}</article>`;
 const hours = n => n === 1 ? 'ساعة' : n === 2 ? 'ساعتين' : n % 1 || n > 10 ? n + ' ساعة' : n + ' ساعات';
 const logText = () => [...data.logs].sort((a, b) => String(a.date).localeCompare(String(b.date))).map(l => [join([dlong(l.date), l.dept, +l.hours ? hours(+l.hours) : '']), l.did, l.learned ? 'تعلمت: ' + l.learned : ''].filter(Boolean).join('\n')).join('\n\n');
 
@@ -303,10 +323,10 @@ const V = {
     const p = id && data.projects.find(x => x.id === id);
     if (p) return project(p);
     if (id && got.projects) return head('المشاريع') + '<div class="empty"><p>هذا المشروع محذوف.</p><a href="#projects">ارجع لمشاريعك</a></div>';
-    const now = active(), rest = data.projects.filter(x => !now.includes(x)), loose = data.files.filter(f => !projOf(f));
+    const now = active(), rest = data.projects.filter(x => !now.includes(x)), loose = data.files.filter(f => !projOf(f)), firms = data.companies.filter(c => !projOf(c));
     return head('المشاريع') + (now.length ? `<div class="cards">${now.map(projectCard).join('')}</div>` : empty('اجمع كل شي يخص المشروع في مكان واحد: خطواته وملفاته ومواعيده.', 'project'))
       + (rest.length ? `<details><summary>خلصت أو موقفة (${rest.length})</summary><div class="cards">${rest.map(projectCard).join('')}</div></details>` : '')
-      + `<div class="head sec"><h2>ملفات بدون مشروع</h2><button type="button" class="sq" data-new="file">أضف ملف</button></div>` + (loose.length ? files(loose) : '<p class="calm">أي ملف ما ربطته بمشروع يطلع هنا.</p>');
+      + `<div class="head sec"><h2>ملفات بدون مشروع</h2><button type="button" class="sq" data-new="file">أضف ملف</button></div>` + (loose.length ? files(loose) : '<p class="calm">أي ملف ما ربطته بمشروع يطلع هنا.</p>') + (firms.length ? `<div class="head sec"><h2>شركات بدون مشروع</h2></div><div class="cards firms">${firms.map(companyCard).join('')}</div>` : '');
   },
   ideas() {
     const l = [...data.ideas].sort((a, b) => (a.verdict === 'no') - (b.verdict === 'no') || String(b.created || b.received || '').localeCompare(String(a.created || a.received || '')));
@@ -340,7 +360,7 @@ const V = {
     }
     const logs = data.logs.filter(l => inside(l.date)), h = logs.reduce((n, l) => n + (+l.hours || 0), 0);
     const habits = data.habits.map(x => { const n = inWeek(x, a), g = +x.goal || 7; return `<li><div class="row"><small>${n} من ${g}</small><span><strong>${esc(x.title)}</strong><div class="prog" role="img" aria-label="${n} من ${g}"><i style="width:${Math.min(1, n / g) * 100}%"></i></div></span></div></li>`; }).join('');
-    return `<div class="head"><h2>${back === 0 ? 'هالأسبوع' : back === -1 ? 'الأسبوع الماضي' : 'أسبوع ' + dshort(a)}</h2><button type="button" class="sq" data-back="-1">اللي قبله</button>${back ? '<button type="button" class="sq" data-back="1">اللي بعده</button>' : ''}</div><p class="hint">من ${dlong(a)} إلى ${dlong(z)}</p><div class="cols"><div>${box('وش خلصت', did, 'ما انسجل شي خلص هالأسبوع.')}${back ? '' : box('وش جايك خلال 7 أيام', next, 'ما عندك شي الأسبوع الجاي.')}</div><div>${late.length || !back ? box('وش تأخر', late, 'ما عندك شي متأخر.') : ''}${habits ? `<section class="box"><h2>عاداتك</h2><ul class="list">${habits}</ul></section>` : ''}${logs.length ? `<section class="box"><h2>التدريب</h2><p class="calm">سجلت ${days(new Set(logs.map(l => l.date)).size)}${h ? '، مجموعها ' + hours(h) : ''}.</p></section>` : ''}</div></div>`;
+    return `<div class="head"><h2>${back === 0 ? 'هالأسبوع' : back === -1 ? 'الأسبوع الماضي' : 'أسبوع ' + dshort(a)}</h2><button type="button" class="sq" data-back="-1">اللي قبله</button>${back ? '<button type="button" class="sq" data-back="1">اللي بعده</button>' : ''}</div><p class="hint">من ${dlong(a)} إلى ${dlong(z)}</p><div class="cols"><div>${box('وش خلصت', did, 'ما انسجل شي خلص هالأسبوع.')}${back ? '' : box('وش جايك خلال 7 أيام', next, 'ما عندك شي الأسبوع الجاي.')}</div><div>${late.length || !back ? box('وش تأخر', late, 'ما عندك شي متأخر.') : ''}${habits ? `<section class="box"><h2>عاداتك</h2><ul class="list">${habits}</ul></section>` : ''}${logs.length ? `<section class="box"><h2>التدريب</h2><p class="calm">سجلت ${days(new Set(logs.map(l => l.date)).size)}${h ? '، مجموعها ' + hours(h) : ''}.</p></section>` : ''}</div></div>${trends()}`;
   },
   habits() {
     return head('عاداتي') + (data.habits.length ? `<p class="hint">كل عادة تضيفها تظهر لك كل يوم لين تحذفها من "تعديل".</p><div class="cards wide">${data.habits.map(habitCard).join('')}</div>` : empty('أضف العادة مرة وحدة، وتظهر لك كل يوم لين تحذفها.', 'habit'));
@@ -349,7 +369,9 @@ const V = {
     if (!data.logs.length) return head('سجل التدريب') + empty('اكتب كل يوم وش سويت ووش تعلمت، وتلقاه جاهز وقت التقرير.', 'log');
     const list = [...data.logs].sort((a, b) => String(b.date).localeCompare(String(a.date))), total = list.reduce((n, l) => n + (+l.hours || 0), 0), weeks = {};
     list.forEach(l => (weeks[weekStart(l.date)] ??= []).push(l));
-    return `<div class="head"><h2>سجل التدريب</h2><small>${days(new Set(list.map(l => l.date)).size).replace(/^يوم$/, 'يوم واحد')}${total ? '، ' + hours(total) : ''}</small><button type="button" class="sq" id="copylog">انسخ النص</button><button type="button" class="go" id="report">تقرير للطباعة</button></div>` + Object.entries(weeks).map(([w, l]) => `<h3 class="group">أسبوع ${dshort(w)}</h3><div class="cards wide">${l.map(logCard).join('')}</div>`).join('');
+    return `<div class="head"><h2>سجل التدريب</h2><small>${days(new Set(list.map(l => l.date)).size).replace(/^يوم$/, 'يوم واحد')}${total ? '، ' + hours(total) : ''}</small><button type="button" class="sq" id="copylog">انسخ النص</button><button type="button" class="go" id="report">تقرير للطباعة</button></div>
+<div class="tools"><section><h3>الصياغة الرسمية</h3><p class="calm">تنحفظ جنب كلامك، وكلامك يبقى مثل ما كتبته.</p><div class="acts"><button type="button" class="sq" id="copyformal">1. انسخ لكلاود</button><button type="button" class="sq" id="pasteformal">2. الصق الصياغة</button></div></section><section><h3>العرض الختامي</h3><p class="calm">كلاود يسوي منه عرض PowerPoint لحاله، بدون ما يغير سجلك.</p><div class="acts"><button type="button" class="sq" id="copydeck">انسخ لكلاود</button></div></section></div>
+${list.some(l => l.formal) ? `<div class="kinds switch" role="group" aria-label="وش تعرض"><button type="button" data-words="mine" aria-pressed="${!showFormal}">كلامي</button><button type="button" data-words="formal" aria-pressed="${showFormal}">الصياغة الرسمية</button></div>` : ''}` + Object.entries(weeks).map(([w, l]) => `<h3 class="group">أسبوع ${dshort(w)}</h3><div class="cards wide">${l.map(logCard).join('')}</div>`).join('');
   },
   prefs() {
     const now = accent();
@@ -415,23 +437,40 @@ const V = {
   }
 };
 
+// أعمدة أسبوعية: [تسمية تحت العمود، القيمة، وصف كامل]
+const columns = (label, l, tone, top) => { const max = Math.max(top || 0, ...l.map(x => x[1]), 1); return `<div class="chart ${tone}" role="img" aria-label="${esc(label + ': ' + l.map(x => x[2]).join('، '))}">${top ? `<i class="goal" style="bottom:calc(22px + (100% - 44px)*${top / max})"></i>` : ''}${l.map(([t, n, full]) => `<div title="${esc(full)}"><b>${n || ''}</b><i style="height:calc((100% - 44px)*${n / max})"></i><small>${t}</small></div>`).join('')}</div>`; };
+function trends() {
+  const sum = {}, now = weekStart(today());
+  data.logs.forEach(l => { if (l.date && +l.hours) { const w = weekStart(l.date); sum[w] = (sum[w] || 0) + +l.hours; } });
+  const first = data.logs.map(l => l.date).filter(Boolean).sort()[0], train = [];
+  if (first && Object.keys(sum).length) for (let w = weekStart(first), i = 1, end = Object.keys(sum).sort().at(-1); w <= end; w = plus(w, 7), i++) train.push([i, Math.round((sum[w] || 0) * 10) / 10, `الأسبوع ${i} (${dshort(w)}) ${hours(sum[w] || 0)}`]);
+  const habits = data.habits.map(h => {
+    const start = [...(h.done || [])].sort()[0], l = [], goal = +h.goal || 7;
+    if (!start) return '';
+    for (let i = 7; i >= 0; i--) { const w = plus(now, -7 * i); if (w >= weekStart(start)) { const n = inWeek(h, w); l.push([D(w).getDate() + '/' + (D(w).getMonth() + 1), n, `أسبوع ${dshort(w)} ${n} من ${goal}`]); } }
+    return `<section class="card"><h3>${esc(h.title)}</h3><small>الخط هو هدفك: ${GOAL[goal]}</small>${columns(h.title, l, tint(h.color), goal)}</section>`;
+  }).join('');
+  if (!train.length && !habits) return '';
+  return `<div class="head sec"><h2>على مدى الأسابيع</h2></div>${train.length ? `<section class="card wide-chart"><h3>ساعات تدريبك كل أسبوع</h3><small>${train.length > 12 ? 'آخر 12 أسبوع، ' : ''}الرقم تحت العمود هو رقم الأسبوع</small>${columns('ساعات التدريب', train.slice(-12), 'mark')}</section>` : ''}${habits ? `<div class="cards charts">${habits}</div>` : ''}`;
+}
 let back = 0; // أي أسبوع في المراجعة: 0 هالأسبوع، -1 الماضي
 function project(p) {
-  const all = stepsOf(p), ev = coming().filter(x => x.e.project === p.id), old = inProject('events', p.id).filter(e => !nextOf(e)), notes = inProject('notes', p.id), links = inProject('links', p.id), docs = inProject('files', p.id), id = esc(p.id);
+  const all = stepsOf(p), ev = coming().filter(x => x.e.project === p.id), old = inProject('events', p.id).filter(e => !nextOf(e)), notes = inProject('notes', p.id), links = inProject('links', p.id), docs = inProject('files', p.id), firms = inProject('companies', p.id), id = esc(p.id);
   const sec = (title, type, body) => `<section class="box"><div class="head"><h2>${title}</h2><button type="button" class="sq" data-new="${type}" data-project="${id}">أضف ${TYPES[type]}</button></div>${body}</section>`;
-  return `<a class="lnk up" href="#projects">كل المشاريع</a><div class="head"><h2>${esc(p.title)}</h2>${btn('projects', p.id, 'sq', 'تعديل')}<button type="button" class="sq" data-claude="${id}">انسخ لكلاود</button></div>
+  return `<a class="lnk up" href="#projects">كل المشاريع</a><div class="head"><h2>${esc(p.title)}</h2>${btn('projects', p.id, 'sq', 'تعديل')}<button type="button" class="sq" data-claude="${id}">انسخ لكلاود</button>${firms.length || p.plan0 === 'value' ? '' : `<button type="button" class="sq" data-new="company" data-project="${id}">أضف بطاقة شركة</button>`}</div>
 <p class="hint">${[catTag(p), p.state && p.state !== 'active' ? STATE[p.state] : '', p.due ? dlong(p.due) + '، ' + dueNote(p) : '', p.people ? 'مع ' + esc(p.people) : ''].filter(Boolean).join('، ')}</p>${p.about ? `<p class="about">${rich(p.about)}</p>` : ''}
-<div class="cols"><div><section class="box"><h2>الخطوات</h2>${bar(p)}<ul class="steps">${all.map((x, i) => `<li><button type="button" class="tick c-green" data-step="${i}" data-pid="${id}" aria-pressed="${!!x.done}" aria-label="${esc(x.t)}">${x.done ? icon('habits') : ''}</button><span${x.done ? ' class="did"' : ''}>${esc(x.t)}</span><button type="button" class="edit" data-unstep="${i}" data-pid="${id}" aria-label="احذف خطوة ${esc(x.t)}">حذف</button></li>`).join('')}</ul><form class="inline" data-form="step" data-pid="${id}"><label for="newstep">خطوة جديدة</label><input id="newstep" type="text" autocomplete="off" enterkeyhint="done" placeholder="مثال: أجمع القوائم المالية"><button class="sq">أضف</button></form></section>
+<div class="cols"><div><section class="box"><h2>الخطوات</h2>${bar(p)}${all.length ? '' : `<div class="plans"><span>ابدأ بقالب</span>${Object.entries(PLANS).map(([k, x]) => `<button type="button" data-fill="${k}" data-pid="${id}">${x[0]}</button>`).join('')}</div>`}<ul class="steps">${all.map((x, i) => `<li><button type="button" class="tick c-green" data-step="${i}" data-pid="${id}" aria-pressed="${!!x.done}" aria-label="${esc(x.t)}">${x.done ? icon('habits') : ''}</button><span${x.done ? ' class="did"' : ''}>${esc(x.t)}</span><button type="button" class="edit" data-unstep="${i}" data-pid="${id}" aria-label="احذف خطوة ${esc(x.t)}">حذف</button></li>`).join('')}</ul><form class="inline" data-form="step" data-pid="${id}"><label for="newstep">خطوة جديدة</label><input id="newstep" type="text" autocomplete="off" enterkeyhint="done" placeholder="مثال: أجمع القوائم المالية"><button class="sq">أضف</button></form></section>
+${firms.length || p.plan0 === 'value' ? sec('الشركات', 'company', firms.length ? `<div class="cards firms">${firms.map(companyCard).join('')}</div>` : '<p class="calm">اكتب أرقام قوائم الشركة، والموقع يحسب نسبها ويوضح معناها.</p>') : ''}
 ${sec('الملفات', 'file', (web(p.folder) ? `<p class="calm"><a href="${esc(p.folder)}" target="_blank" rel="noopener">افتح مجلد المشروع في Drive</a></p>` : '') + (docs.length ? files(docs) : '<p class="calm">ملفات المشروع تطلع هنا، ومنها اللي نشتغل عليه في كلاود.</p>'))}</div>
 <div>${sec('المواعيد', 'appt', ev.length ? `<ul class="list">${ev.map(({ e, s }) => eventRow(e, dshort(s))).join('')}</ul>` : '<p class="calm">ما فيه مواعيد جاية لهذا المشروع.</p>')}${past('مواعيد فاتت', old, e => eventRow(e, dshort(e.date)))}${sec('الملاحظات', 'note', notes.length ? `<div class="cards">${notes.map(noteCard).join('')}</div>` : '')}${sec('الروابط', 'link', links.length ? `<div class="cards">${links.map(linkCard).join('')}</div>` : '')}</div></div>`;
 }
 
 function find(q) {
-  const hit = o => norm(Object.entries(o).filter(([k]) => !['id', 'url', 'received', 'cat', 'done', 'doneAt', 'color', 'src', 'project', 'folder', 'versions', 'steps', 'state', 'updated', 'created', 'think', 'verdict'].includes(k) || (k === 'url' && !o.mail)).map(x => x[1]).join(' ') + ' ' + (catOf(o)?.name || '') + ' ' + stepsOf(o).map(x => x.t).join(' ') + ' ' + Object.values(o.think || {}).join(' ')).includes(norm(q));
+  const hit = o => norm(Object.entries(o).filter(([k]) => !['id', 'url', 'received', 'cat', 'done', 'doneAt', 'color', 'src', 'project', 'folder', 'versions', 'steps', 'state', 'updated', 'created', 'think', 'verdict', 'formal', 'plan0'].includes(k) || (k === 'url' && !o.mail)).map(x => x[1]).join(' ') + ' ' + (catOf(o)?.name || '') + ' ' + stepsOf(o).map(x => x.t).join(' ') + ' ' + Object.values(o.think || {}).join(' ')).includes(norm(q));
   const r = Object.fromEntries(Object.entries(data).filter(([c]) => c !== 'cats' && c !== 'prefs').map(([c, l]) => [c, l.filter(hit)]));
   const part = (t, l, card) => l.length ? `<h3 class="group">${t}</h3><div class="cards">${l.map(card).join('')}</div>` : '';
   const rows = r.events.map(e => eventRow(e, e.date ? dlong(nextOf(e) || e.date) : '')).join('') + r.classes.map(classRow).join('') + r.replies.map(x => replyRow(x)).join('');
-  return head('نتائج البحث') + (rows ? `<ul class="list">${rows}</ul>` : '') + part('مشاريع', r.projects, projectCard) + part('ملفات', r.files, fileCard) + part('أفكار', r.ideas, ideaCard) + part('أشخاص', r.people, personCard) + part('ملاحظات', r.notes, noteCard) + part('سجل التدريب', r.logs, logCard) + part('عادات', r.habits, habitCard) + part('روابط', r.links, linkCard) + (Object.values(r).some(l => l.length) ? '' : '<div class="empty">ما لقيت شي بهذي الكلمة.</div>');
+  return head('نتائج البحث') + (rows ? `<ul class="list">${rows}</ul>` : '') + part('مشاريع', r.projects, projectCard) + part('ملفات', r.files, fileCard) + part('شركات', r.companies, companyCard) + part('أفكار', r.ideas, ideaCard) + part('أشخاص', r.people, personCard) + part('ملاحظات', r.notes, noteCard) + part('سجل التدريب', r.logs, logCard) + part('عادات', r.habits, habitCard) + part('روابط', r.links, linkCard) + (Object.values(r).some(l => l.length) ? '' : '<div class="empty">ما لقيت شي بهذي الكلمة.</div>');
 }
 
 /* ---------- الرسم والتنقل ---------- */
@@ -502,7 +541,7 @@ const ferr = t => { $('ferr').hidden = !t; $('ferr').textContent = t || ''; };
 const bare = (col, id) => { const { id: _, ...o } = data[col].find(x => x.id === id) || {}; return o; };
 
 function field([name, label, type, must], v) {
-  const attr = `id="f-${name}" name="${name}"`, half = ['time', 'date', 'number'].includes(type) ? ' class="half"' : '';
+  const attr = `id="f-${name}" name="${name}"`, half = ['time', 'date', 'number', 'money'].includes(type) ? ' class="half"' : '';
   if (type === 'chk') return `<label class="chk"><input type="checkbox" ${attr}${v ? ' checked' : ''}><span>${label}</span></label>`;
   if (type === 'color') return `<fieldset class="swatches"><legend>${label}</legend>${Object.entries(COLORS).map(([k, x]) => `<label class="swatch"><input type="radio" name="${name}" value="${k}"${k === (v || 'orange') ? ' checked' : ''}><i class="dot c-${k}"></i>${x}</label>`).join('')}</fieldset>`;
   if (type === 'cat') type = { '': 'بدون', ...Object.fromEntries(data.cats.map(c => [c.id, esc(c.name)])) };
@@ -511,7 +550,7 @@ function field([name, label, type, must], v) {
     if (!l.length) return '';
     type = { '': 'بدون', ...Object.fromEntries(l.map(p => [p.id, esc(p.title)])) };
   }
-  const pick = typeof type === 'object', ltr = { url: 'url', email: 'email', tel: 'tel', number: 'decimal' }[type];
+  const pick = typeof type === 'object', ltr = { url: 'url', email: 'email', tel: 'tel', number: 'decimal', money: /^(net|eq)/.test(name) ? 'text' : 'decimal' }[type]; // الخسارة تحتاج علامة ناقص
   const input = type === 'area' ? `<textarea ${attr}>${esc(v)}</textarea>`
     : pick ? `<select ${attr}>${Object.entries(type).map(([k, x]) => `<option value="${esc(k)}"${k === String(v) ? ' selected' : ''}>${x}</option>`).join('')}</select>`
     : `<input type="${ltr || type === 'person' ? 'text' : type}" ${attr} value="${esc(v)}"${ltr ? ` dir="ltr" inputmode="${ltr}"` : ''}${type === 'person' ? ' list="names" autocomplete="off"' : ''}>`;
@@ -519,35 +558,48 @@ function field([name, label, type, must], v) {
 }
 const values = () => Object.fromEntries([...$('form').elements].filter(e => e.name && (e.type !== 'radio' || e.checked)).map(e => [e.name, e.type === 'checkbox' ? e.checked : e.value.trim()]));
 
+const planPick = v => `<div class="plans" role="group" aria-label="القالب"><span>ابدأ بقالب</span>${[...Object.entries(PLANS).map(([k, x]) => [k, x[0]]), ['', 'بدون قالب']].map(([k, t]) => `<button type="button" data-plan="${k}" aria-pressed="${(v.plan0 ?? '') === k}">${t}</button>`).join('')}</div>`;
+// تبديل القالب يغير خطوات القالب بس، واللي كتبته بيدك يبقى
+function usePlan(k) {
+  const all = new Set(Object.values(PLANS).flatMap(x => x[1])), mine = $('f-plan').value.split('\n').map(x => x.trim()).filter(x => x && !all.has(x));
+  cur.plan0 = k;
+  $('f-plan').value = [...(PLANS[k]?.[1] || []), ...mine].join('\n');
+  $('form').querySelectorAll('[data-plan]').forEach(b => b.setAttribute('aria-pressed', b.dataset.plan === k));
+}
 // more: idea = الفكرة اللي تتحول، box = بند ينتظر موافقتك
 function open(type, id, v, more = {}) {
   cur = { ...more, type, id };
-  const report = type === 'report', edit = id && !cur.box;
-  $('dt').textContent = report ? 'بيانات التقرير' : (edit ? 'تعديل ' : 'إضافة ') + TYPES[type];
-  $('sayl').hidden = !!id;
+  const report = type === 'report', formal = type === 'formal', edit = id && !cur.box;
+  $('dt').textContent = report ? 'بيانات التقرير' : formal ? 'الصياغة الرسمية' : (edit ? 'تعديل ' : 'إضافة ') + TYPES[type];
+  $('sayl').hidden = !!id || formal || type === 'company';
   if (!$('dlg').open) $('say').value = '';
-  const kinds = report ? [] : Object.keys(TYPES).filter(k => !id || COL[k] === COL[type]);
+  const kinds = report || formal ? [] : Object.keys(TYPES).filter(k => !id || COL[k] === COL[type]);
   $('kinds').innerHTML = kinds.length > 4 ? `<label><span>وش تضيف؟</span><select id="kind">${kinds.map(k => `<option value="${k}"${k === type ? ' selected' : ''}>${TYPES[k]}</option>`).join('')}</select></label>` : kinds.length > 1 ? kinds.map(k => `<button type="button" data-k="${k}" aria-pressed="${k === type}">${TYPES[k]}</button>`).join('') : '';
-  $('form').innerHTML = FORM[type].map(f => field(f, v[f[0]] ?? '')).join('') + `<p class="err" id="ferr" role="alert" hidden></p><div class="acts"><button class="go" id="save">${report ? 'احفظ واطبع' : 'حفظ'}</button><button type="button" class="sq" id="close">إلغاء</button>${edit && !report ? '<button type="button" class="del" id="del">حذف</button>' : ''}</div>`;
+  $('form').innerHTML = (type === 'project' && !id ? planPick(v) : '') + FORM[type].map(f => field(f, v[f[0]] ?? '')).join('') + (type === 'project' && !id ? field(['plan', 'الخطوات، كل خطوة في سطر', 'area'], v.plan ?? '') : '') + `<p class="err" id="ferr" role="alert" hidden></p><div class="acts"><button class="go" id="save">${report ? 'احفظ واطبع' : 'حفظ'}</button><button type="button" class="sq" id="close">إلغاء</button>${edit && !report && !formal ? '<button type="button" class="del" id="del">حذف</button>' : ''}</div>`;
   if (!$('dlg').open) $('dlg').showModal();
   if (!id && !['kind', 'say'].includes(document.activeElement?.id)) [...$('form').elements].find(e => e.type !== 'date' && e.name)?.focus();
 }
-const blank = on => ({ date: on || (tab() === 'calendar' ? sel : today()), due: plus(today(), 1), day: new Date().getDay(), repeat: 'none', goal: 7, state: 'active' });
-const add = (type, v = {}, more = {}) => open(type, null, { ...blank(v.date), ...v }, { base: v, from: type, ...more });
+// المشروع يبدأ بدون موعد تسليم، عشان ما ينحفظ موعد ما اخترته
+const blank = (on, type) => ({ date: on || (tab() === 'calendar' ? sel : today()), due: type === 'project' ? '' : plus(today(), 1), day: new Date().getDay(), repeat: 'none', goal: 7, state: 'active', y0: new Date().getFullYear() - 2, y1: new Date().getFullYear() - 1 });
+const add = (type, v = {}, more = {}) => open(type, null, { ...blank(v.date, type), ...v }, { base: v, from: type, ...more });
 // الجملة تعبي الخانات، وأنت تراجعها وتحفظ
 function fromText(text) {
   const { type, v } = read(text), k = type || (v.date || v.time ? 'appt' : cur.from);
   if (k === 'person' || k === 'file') v.name = v.title;
   else if (k === 'idea' || k === 'note') v.body ??= v.title;
-  add(k, { ...cur.base, ...v }, { base: cur.base, from: cur.from, idea: cur.idea, steps: cur.steps });
+  const plan = $('f-plan') && { plan: $('f-plan').value, plan0: cur.plan0 };
+  add(k, { ...cur.base, ...v, ...plan }, { base: cur.base, from: cur.from, idea: cur.idea, plan0: cur.plan0 });
 }
 function switchKind(k) {
-  open(k, cur.id, { ...blank(), ...values() }, { ...cur, type: k, from: k });
+  const v = values();
+  if (v.due === blank('', cur.type).due) delete v.due;
+  open(k, cur.id, { ...blank('', k), ...v, plan0: cur.plan0 }, { ...cur, type: k, from: k });
   $('kind')?.focus();
 }
 
 async function save() {
   if (busy) return;
+  if (cur.type === 'formal') return saveFormal();
   const { type, id } = cur, col = COL[type], v = values(), miss = FORM[type].find(f => f[3] && !v[f[0]]);
   if (miss) { ferr('عبّ خانة: ' + miss[1]); return $('f-' + miss[0]).focus(); }
   if (v.end && !(v.time || v.start)) return ferr('حدد وقت البداية أول.');
@@ -557,6 +609,11 @@ async function save() {
     v[f] = v[f].replace(/^http:\/\//i, 'https://');
     if (!/^https:\/\//i.test(v[f])) v[f] = 'https://' + v[f];
     try { new URL(v[f]); } catch { return ferr('الرابط مو صحيح.'); }
+  }
+  if (type === 'company') for (const [k, label, kind] of FORM.company) if (['number', 'money'].includes(kind) && v[k] !== '') {
+    const n = num(v[k]);
+    if (n === null) { ferr('اكتب رقم صحيح في خانة: ' + label); return $('f-' + k).focus(); }
+    v[k] = n;
   }
   if (v.email && !/^\S+@\S+\.\S+$/.test(v.email)) return ferr('الإيميل مو صحيح.');
   if (type === 'cls') v.day = +v.day;
@@ -577,7 +634,7 @@ async function save() {
     v.updated = new Date().toISOString();
     if (was.url && was.url !== v.url) v.versions = [{ url: was.url, at: was.updated || '' }, ...(was.versions || [])].slice(0, 20);
   }
-  if (type === 'project' && !id) v.steps = cur.steps || [];
+  if (type === 'project' && !id) { v.steps = v.plan.split('\n').map(x => x.trim().slice(0, 200)).filter(Boolean).slice(0, 60).map(t => ({ t, done: false })); delete v.plan; if (cur.plan0) v.plan0 = cur.plan0; }
   if (type === 'idea' && !id) v.created = new Date().toISOString();
   const { idea, box } = cur, held = box && pending.find(x => x.box === box);
   try {
@@ -603,6 +660,18 @@ async function del() {
     toast('انحذف', () => ref.set(old).catch(e => toast(why(e))));
   } catch { ferr('ما انحذف. جرّب مرة ثانية.'); } finally { busy = false; }
 }
+const copy = (t, msg) => navigator.clipboard.writeText(t).then(() => toast(msg), () => toast('المتصفح منع النسخ. جرّب من متصفح ثاني.'));
+async function saveFormal() {
+  if (!db) return ferr('الموقع مو متصل بالحفظ حاليًا. انتظر ثواني وجرّب.');
+  const { found, missed } = readRewrite(values().text, data.logs);
+  if (!found.length) return ferr('ما لقيت أيام أعرفها في النص. انسخ رد كلاود كامل مع سطور التاريخ.');
+  busy = true; $('save').disabled = true;
+  try {
+    for (const x of found) { const l = bare('logs', x.id); await db.doc('logs/' + x.id).set({ ...l, formal: { did: x.did, learned: x.learned, of: [l.did, l.learned || ''].join('\n') } }); }
+    $('dlg').close(); showFormal = true; render();
+    toast('انحفظت صياغة ' + days(found.length) + (missed ? '، وفيه ' + days(missed) + ' ما لقيتها في سجلك' : ''));
+  } catch (e) { ferr(why(e)); } finally { busy = false; if ($('save')) $('save').disabled = false; }
+}
 async function quiet(col, id, v) {
   if (!db) return;
   try { await db.doc(col + '/' + id).set({ ...bare(col, id), ...v }); } catch (e) { toast(why(e)); }
@@ -618,7 +687,7 @@ async function patch(col, id, v, msg) {
 function ideaToProject(i) {
   const [t, ...rest] = String(i.body || '').split('\n'), long = t.length > 80;
   const about = [long ? i.body : rest.join('\n').trim(), ...answers(i).filter(([k]) => k !== 'next').map(([k, name]) => `${name}: ${i.think[k]}`)].filter(Boolean).join('\n');
-  add('project', { ...(!long && { title: t }), about }, { idea: i.id, steps: i.think?.next ? [{ t: i.think.next.slice(0, 200), done: false }] : [] });
+  add('project', { ...(!long && { title: t }), about, plan: (i.think?.next || '').replace(/\s*\n\s*/g, '، ') }, { idea: i.id });
 }
 let mind = null; // { id, at, v }
 function think(i) {
@@ -683,9 +752,10 @@ async function refuse(x) {
 function printLog(info) {
   const logs = [...data.logs].filter(l => l.date).sort((a, b) => a.date.localeCompare(b.date)), total = logs.reduce((n, l) => n + (+l.hours || 0), 0), weeks = {};
   logs.forEach(l => (weeks[weekStart(l.date)] ??= []).push(l));
+  const text = l => info.style === 'formal' && l.formal ? l.formal : l;
   const facts = [['المتدرب', info.name], ['جهة التدريب', info.org], ['القسم', info.dept], ['المشرف', info.boss], ['الفترة', logs.length ? `من ${dshort(logs[0].date)} ${logs[0].date.slice(0, 4)} إلى ${dshort(logs.at(-1).date)} ${logs.at(-1).date.slice(0, 4)}` : ''], ['أيام التدريب المسجلة', new Set(logs.map(l => l.date)).size], ['مجموع الساعات', total || '']].filter(x => x[1]);
   $('print').innerHTML = `<h1>تقرير التدريب التعاوني</h1><table class="facts">${facts.map(([k, v]) => `<tr><th>${k}</th><td>${esc(v)}</td></tr>`).join('')}</table>`
-    + Object.entries(weeks).map(([w, l], i) => { const h = l.reduce((n, x) => n + (+x.hours || 0), 0); return `<section><h2>الأسبوع ${i + 1}<small>يبدأ ${dlong(w)}${h ? '، ' + hours(h) : ''}</small></h2><table><thead><tr><th>اليوم</th><th>الأعمال المنجزة</th><th>المهارات المكتسبة</th><th>الساعات</th></tr></thead><tbody>${l.map(x => `<tr><td>${DAYS[D(x.date).getDay()]}<br>${dshort(x.date)}</td><td>${x.dept ? `<b>${esc(x.dept)}</b><br>` : ''}${esc(x.did)}</td><td>${esc(x.learned || '')}</td><td>${+x.hours || ''}</td></tr>`).join('')}</tbody></table></section>`; }).join('')
+    + Object.entries(weeks).map(([w, l], i) => { const h = l.reduce((n, x) => n + (+x.hours || 0), 0); return `<section><h2>الأسبوع ${i + 1}<small>يبدأ ${dlong(w)}${h ? '، ' + hours(h) : ''}</small></h2><table><thead><tr><th>اليوم</th><th>الأعمال المنجزة</th><th>المهارات المكتسبة</th><th>الساعات</th></tr></thead><tbody>${l.map(x => `<tr><td>${DAYS[D(x.date).getDay()]}<br>${dshort(x.date)}</td><td>${x.dept ? `<b>${esc(x.dept)}</b><br>` : ''}${esc(text(x).did)}</td><td>${esc(text(x).learned || '')}</td><td>${+x.hours || ''}</td></tr>`).join('')}</tbody></table></section>`; }).join('')
     + '<div class="sign"><p>توقيع المتدرب</p><p>توقيع المشرف</p></div>';
   const title = document.title;
   document.title = 'تقرير التدريب التعاوني';
@@ -696,8 +766,9 @@ function printLog(info) {
 /* ---------- الأحداث ---------- */
 $('form').addEventListener('submit', e => { e.preventDefault(); save(); });
 $('dlg').addEventListener('click', e => {
-  const k = e.target.closest('[data-k]')?.dataset.k;
+  const k = e.target.closest('[data-k]')?.dataset.k, plan = e.target.closest('[data-plan]')?.dataset.plan;
   if (k) switchKind(k);
+  else if (plan != null) usePlan(plan);
   else if (e.target.id === 'close') $('dlg').close();
   else if (e.target.id === 'del') del();
 });
@@ -730,11 +801,15 @@ $('view').addEventListener('click', e => {
     if (!did.delete(s.dayOf)) did.add(s.dayOf);
     quiet('habits', s.tick, { done: [...did].sort() });
   } else if (s.accent) quiet('prefs', 'site', { accent: s.accent });
-  else if (b.id === 'copylog') navigator.clipboard.writeText(logText()).then(() => toast('انتسخ السجل، الصقه في تقريرك'), () => toast('المتصفح منع النسخ. جرّب من متصفح ثاني.'));
+  else if (b.id === 'copylog') copy(logText(), 'انتسخ السجل، الصقه في تقريرك');
+  else if (b.id === 'copyformal') { const need = data.logs.filter(l => !l.formal || stale(l)), l = need.length ? need : data.logs; copy(rewriteText(l, data.logs), `انتسخ ${days(new Set(l.map(x => x.date)).size)}، الصقه في محادثة كلاود`); }
+  else if (b.id === 'pasteformal') open('formal', null, {});
+  else if (b.id === 'copydeck') copy(deckText(data.logs, data.prefs.find(x => x.id === 'report')), 'انتسخ، الصقه في محادثة كلاود');
+  else if (s.words) { showFormal = s.words === 'formal'; render(); }
   else if (b.id === 'install') { installer?.prompt(); installer = null; render(); }
   else if (s.day) { sel = s.day; ym = sel.slice(0, 7); render(); }
   else if (s.mv) go(+s.mv);
-  else if (s.copy) navigator.clipboard.writeText(s.copy).then(() => toast('انتسخ الإيميل، الصقه في بحث Gmail'), () => toast('المتصفح منع النسخ. جرّب من متصفح ثاني.'));
+  else if (s.copy) copy(s.copy, 'انتسخ الإيميل، الصقه في بحث Gmail');
   else if (s.done) patch('replies', s.done, { done: true, doneAt: today() }, 'تمام، انتقل لـ"خلصت"');
   else if (s.later) patch('replies', s.later, { due: plus(today(), 1) }, 'بذكّرك بكرة');
   else if (s.new) add(s.new, { ...(s.on && { date: s.on }), ...(s.project && { project: s.project }) });
@@ -743,8 +818,9 @@ $('view').addEventListener('click', e => {
     if (!all[i]) return;
     if (s.unstep) { all.splice(i, 1); patch('projects', p.id, { steps: all }, 'انحذفت الخطوة'); }
     else { all[i] = all[i].done ? { t: all[i].t, done: false } : { t: all[i].t, done: true, doneAt: today() }; quiet('projects', p.id, { steps: all }); }
-  } else if (s.flip) { const f = data.files.find(x => x.id === s.flip); if (f) quiet('files', f.id, { state: f.state === 'done' ? 'draft' : 'done' }); }
-  else if (s.claude) { const p = data.projects.find(x => x.id === s.claude); if (p) navigator.clipboard.writeText(projectText(p)).then(() => toast('انتسخ المشروع، الصقه في محادثة كلاود'), () => toast('المتصفح منع النسخ. جرّب من متصفح ثاني.')); }
+  } else if (s.fill) quiet('projects', s.pid, { steps: PLANS[s.fill][1].map(t => ({ t, done: false })), plan0: s.fill });
+  else if (s.flip) { const f = data.files.find(x => x.id === s.flip); if (f) quiet('files', f.id, { state: f.state === 'done' ? 'draft' : 'done' }); }
+  else if (s.claude) { const p = data.projects.find(x => x.id === s.claude); if (p) copy(projectText(p), 'انتسخ المشروع، الصقه في محادثة كلاود'); }
   else if (s.turn) {
     const i = data.ideas.find(x => x.id === s.id), text = String(i?.body || '');
     if (!i) return;
