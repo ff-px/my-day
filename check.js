@@ -1,10 +1,10 @@
 // فحص النسخة الجديدة قبل ما تنفتح لك (?demo&check): يشتغل في صفحة مخفية وببيانات وهمية، ويرسل النتيجة للصفحة الأصلية.
 // كل فحص يسوي اللي تسويه أنت: يفتح ويضيف ويعدل ويحذف. ولو فشل واحد، تبقى على نسختك الحالية.
-import * as T from './days.js?v=32';
-import { read } from './sentence.js?v=32';
-import { pack, unpack } from './backup.js?v=32';
-import { plan } from './alerts.js?v=32';
-import { wordsOf, score } from './search.js?v=32';
+import * as T from './days.js?v=34';
+import { read } from './sentence.js?v=34';
+import { pack, unpack } from './backup.js?v=34';
+import { plan } from './alerts.js?v=34';
+import { wordsOf, score } from './search.js?v=34';
 
 const $ = q => document.querySelector(q), wait = ms => new Promise(r => setTimeout(r, ms));
 const must = (ok, why) => { if (!ok) throw new Error(why); };
@@ -20,6 +20,16 @@ const CHECKS = {
     await until(() => !$('#app').hidden && document.querySelectorAll('#nav a').length > 10, 'app');
     await until(() => has('عرض المشروع'), 'data');
     for (const id of [...document.querySelectorAll('#nav a')].map(a => a.hash.slice(1)).concat('trash', 'projects/p1', 'people/k1', 'meet/a3')) { await open(id); must(!$('#view .broken') && $('#view').textContent.trim().length > 5, id); }
+  },
+  'اليوم والأدراج': async () => {
+    await open('today');
+    must(document.querySelectorAll('.wk [data-see]').length === 7 && $('#view .near') && $('#title').textContent.trim(), 'today');
+    $('#moreb').click();
+    await until(() => $('#more').open, 'menu');
+    const l = [...document.querySelectorAll('#more .drawer a')];
+    must(l.length > 10 && l.every(a => $(a.querySelector('use').getAttribute('href'))), 'stickers');
+    l.find(a => a.hash === '#tasks').click();
+    await until(() => !$('#more').open && location.hash === '#tasks' && $('#newtask'), 'drawer');
   },
   'الإضافة والتعديل': async () => {
     await open('tasks');
@@ -61,9 +71,9 @@ const CHECKS = {
   'النسخة الاحتياطية': () => { const x = unpack(pack({ notes: [{ id: 'a', body: 'ب' }] }, 'x'), { notes: [] }); must(x.missing.length === 1 && x.missing[0].v.body === 'ب', 'backup'); },
   // الدخول ما ينفع نجربه بحسابك، فنتأكد إن ملفاته موجودة وتركب على بعضها
   'ملفات الدخول والحفظ': async () => {
-    const text = await (await fetch('./store.js?v=32')).text(), lib = await import(text.match(/from '(\.\/firebase\.js\?v=\d+)'/)[1]);
+    const text = await (await fetch('./store.js?v=34')).text(), lib = await import(text.match(/from '(\.\/firebase\.js\?v=\d+)'/)[1]);
     for (const [, name] of text.matchAll(/\bF\.(\w+)/g)) must(name in lib, name);
-    const need = (await (await fetch('./app.js?v=32')).text()).match(/import \{([^}]+)\} from '\.\/store\.js/)[1].split(',').map(x => x.trim());
+    const need = (await (await fetch('./app.js?v=34')).text()).match(/import \{([^}]+)\} from '\.\/store\.js/)[1].split(',').map(x => x.trim());
     for (const name of need) must(new RegExp(`export (?:const|async function|function) ${name}\\b`).test(text), name);
   }
 };

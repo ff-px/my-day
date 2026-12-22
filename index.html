@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#e9d3c5">
 <script>
 // قبل ما ترسم الصفحة، عشان ما تومض بيضاء في الوضع الداكن
 const root = document.documentElement;
@@ -14,7 +14,7 @@ root.dataset.size = 1;
 try {
   const t = localStorage.getItem('theme'), x = JSON.parse(localStorage.getItem('my-day-look')) || {};
   if (t) root.dataset.theme = t;
-  root.dataset.accent = localStorage.getItem('accent') || 'orange';
+  root.dataset.shade = localStorage.getItem('shade') || 'berry';
   root.dataset.size = x.size ?? 1; root.toggleAttribute('data-clear', !!x.clear); root.toggleAttribute('data-still', !!x.still);
 } catch {}
 // ما فتح الموقع؟ نعطيك زر يمسح ملفاته المحفوظة على الجهاز وينزلها من جديد. بياناتك ما تنمس
@@ -29,7 +29,7 @@ if (new URLSearchParams(location.search).has('demo')) {
   root.dataset.demo = '';
   const m = document.createElement('script');
   m.type = 'importmap';
-  m.textContent = '{"imports":{"./store.js?v=32":"./demo.js?v=32"}}';
+  m.textContent = '{"imports":{"./store.js?v=34":"./demo.js?v=34"}}';
   document.head.append(m);
 }
 </script>
@@ -37,14 +37,15 @@ if (new URLSearchParams(location.search).has('demo')) {
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="apple-mobile-web-app-title" content="يومي">
-<link rel="preload" href="font/alexandria-arabic.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=32">
+<link rel="preload" href="font/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="font/rubik-arabic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css?v=34">
 </head>
 <body>
 <p id="boot">جاري الفتح…</p>
 
 <section id="gate" hidden>
-  <div class="side"><div class="num" id="gnum"></div><p id="gday"></p></div>
+  <div class="side"><div class="leaf"><div class="num" id="gnum"></div><p id="gday"></p><span id="gart"></span></div></div>
   <div class="box">
     <h2 id="gt"></h2>
     <form id="gf">
@@ -66,13 +67,13 @@ if (new URLSearchParams(location.search).has('demo')) {
   <aside>
     <a class="brand" href="#today"><b id="bnum"></b><span>يومي</span></a>
     <nav id="nav" aria-label="الأقسام"></nav>
-    <button class="item theme" type="button"></button>
-    <button class="item" id="out" type="button"></button>
+    <div class="foot"><button class="item theme" type="button"></button><button class="item" id="out" type="button"></button></div>
   </aside>
   <div class="page">
     <div class="bar">
+      <h1 id="title"></h1>
+      <div id="top"></div>
       <input id="q" type="search" placeholder="ابحث في كل شي" aria-label="بحث">
-      <button class="theme icon" type="button"></button>
       <button class="sq" id="ask" type="button" aria-label="اكتب لكلاود"></button>
       <button class="go" id="add" type="button">إضافة</button>
     </div>
@@ -92,6 +93,6 @@ if (new URLSearchParams(location.search).has('demo')) {
 <input type="file" id="tunes" accept="audio/*,.mp3,.m4a,.aac,.wav,.flac" multiple aria-label="ملفات الأغاني" hidden>
 <div id="print"></div>
 <div id="toast" role="status" hidden><span></span><button type="button" hidden>تراجع</button></div>
-<script type="module" src="app.js?v=32"></script>
+<script type="module" src="app.js?v=34"></script>
 </body>
 </html>

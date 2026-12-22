@@ -1,18 +1,19 @@
 import config from './config.js?v=4';
-import { onUser, enter, reset, leave, resetEmail, setPass, dbFor, saving, passed, verify, forget, remind, stays, onFail, login, revoke, lastCopy, keepCopy, wipe } from './store.js?v=32';
-import { DAYS, MON, pad, iso, D, plus, diff, today, nowTime, t12, span, dlong, dshort, days, away, weekStart, REP, repeats, inWeeks, occurs, times, repText, mins, clockOf, slot, clash, free, spread } from './days.js?v=32';
-import { norm, wordsOf, score, paint } from './search.js?v=32';
-import pages from './pages.js?v=32';
-import { stock, trial, pin, current, tidy } from './update.js?v=32';
-import { merge, parse, needsOk } from './inbox.js?v=32';
-import { read } from './sentence.js?v=32';
-import { ratios, num } from './ratios.js?v=32';
-import { rewriteText, deckText, cvText, storyText, readRewrite } from './training.js?v=32';
-import { pack, unpack } from './backup.js?v=32';
-import { nudgeText, postDraft, postPrompt, finished, prepText, readPoints, askLink, askFits } from './words.js?v=32';
-import { islamic, matches, newsPrompt, isNews } from './occasions.js?v=32';
-import * as M from './music.js?v=32';
-import { plan, SPAN, works, address, unplug } from './alerts.js?v=32';
+import { onUser, enter, reset, leave, resetEmail, setPass, dbFor, saving, passed, verify, forget, remind, stays, onFail, login, revoke, lastCopy, keepCopy, wipe } from './store.js?v=34';
+import { DAYS, MON, pad, iso, D, plus, diff, today, nowTime, t12, span, dlong, dshort, days, away, weekStart, REP, repeats, inWeeks, occurs, times, repText, mins, clockOf, slot, clash, free, spread } from './days.js?v=34';
+import { norm, wordsOf, score, paint } from './search.js?v=34';
+import pages from './pages.js?v=34';
+import desk, { stickers, stick } from './desk.js?v=34';
+import { stock, trial, pin, current, tidy } from './update.js?v=34';
+import { merge, parse, needsOk } from './inbox.js?v=34';
+import { read } from './sentence.js?v=34';
+import { ratios, num } from './ratios.js?v=34';
+import { rewriteText, deckText, cvText, storyText, readRewrite } from './training.js?v=34';
+import { pack, unpack } from './backup.js?v=34';
+import { nudgeText, postDraft, postPrompt, finished, prepText, readPoints, askLink, askFits } from './words.js?v=34';
+import { islamic, matches, newsPrompt, isNews } from './occasions.js?v=34';
+import * as M from './music.js?v=34';
+import { plan, SPAN, works, address, unplug } from './alerts.js?v=34';
 
 const VERSION = Number(new URL(import.meta.url).searchParams.get('v'));
 const $ = id => document.getElementById(id);
@@ -26,7 +27,6 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0)
 const TABS = [['today', 'اليوم'], ['calendar', 'التقويم'], ['agenda', 'المواعيد'], ['replies', 'الردود'], ['tasks', 'المهام'], ['projects', 'المشاريع'], ['ideas', 'الأفكار'], ['notes', 'الملاحظات'], ['links', 'الروابط'], ['exams', 'الاختبارات'], ['week', 'الجدول'], ['logs', 'سجل التدريب'], ['habits', 'العادات'], ['music', 'الأغاني'], ['news', 'الأخبار'], ['people', 'الأشخاص'], ['review', 'مراجعة الأسبوع'], ['prefs', 'الإعدادات']];
 const FIRST = ['tasks', 'exams', 'habits'];
 const GROUPS = { tasks: 'شغلي', exams: 'الدراسة والتدريب', habits: 'متابعتي' };
-const MAIN = 4; // أول أربعة تطلع تحت في الجوال، والباقي في "المزيد"
 const KIND = { appt: 'موعد', exam: 'اختبار', other: 'شخصي' };
 const FIXED = { islam: ['مناسبة إسلامية', 'c-green'], match: ['مباراة', 'c-amber'] }; // يجيبها الموقع لحاله، وما تتعدل
 const TYPES = { appt: 'موعد', task: 'مهمة', exam: 'اختبار', other: 'مناسبة شخصية', cls: 'حصة بالجدول', note: 'ملاحظة', link: 'رابط', person: 'شخص', reply: 'تذكير بالرد', wait: 'أنتظر ردهم', habit: 'عادة', log: 'يوم تدريب', project: 'مشروع', file: 'ملف', idea: 'فكرة', company: 'بطاقة شركة', cat: 'تصنيف', song: 'أغنية', mix: 'بلاي ليست' };
@@ -53,7 +53,7 @@ const PLANS = {
 };
 const FSTATE = { draft: 'ما اكتمل', done: 'مكتمل' };
 const COLORS = { orange: 'برتقالي', blue: 'أزرق', green: 'أخضر', purple: 'بنفسجي', rose: 'وردي', teal: 'فيروزي', amber: 'أصفر', gray: 'رمادي' };
-const ACCENTS = ['orange', 'blue', 'green', 'purple', 'rose', 'teal'];
+const SHADES = { berry: 'عنابي', blue: 'أزرق', green: 'أخضر', purple: 'بنفسجي', orange: 'برتقالي', teal: 'فيروزي' }; // لون الموقع
 const GOAL = { 7: 'كل يوم', 6: '6 مرات بالأسبوع', 5: '5 مرات بالأسبوع', 4: '4 مرات بالأسبوع', 3: '3 مرات بالأسبوع', 2: 'مرتين بالأسبوع', 1: 'مرة بالأسبوع' };
 const EVENT = [['title', 'العنوان', 'text', 1], ['date', 'التاريخ', 'date', 1], ['until', 'إلى تاريخ', 'date'], ['time', 'من الساعة', 'time'], ['end', 'إلى الساعة', 'time'], ['repeat', 'التكرار', 'rep'], ['with', 'مع مين', 'person'], ['place', 'المكان', 'text'], ['project', 'المشروع', 'proj'], ['cat', 'التصنيف', 'cat'], ['note', 'تفاصيل', 'area']];
 const FORM = {
@@ -118,12 +118,12 @@ const ICON = {
   down: 'M6 9.5l6 6 6-6',
   upload: 'M12 15.5V4.5M7.5 9 12 4.5 16.5 9M5 15.5V19.5h14v-4',
   close: 'M7 7l10 10M17 7 7 17',
-  more: 'M5 12h.01M12 12h.01M19 12h.01',
+  find: 'M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13M15.4 15.4 20 20',
   dark: 'M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5',
   light: 'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4',
   out: 'M14 5H6v14h8M10.5 12H20M17 8.5l3.5 3.5-3.5 3.5'
 };
-const icon = n => `<svg viewBox="0 0 24 24" aria-hidden="true"${n === 'more' ? ' style="stroke-width:3.5"' : ''}><path d="${ICON[n]}"/></svg>`;
+const icon = n => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[n]}"/></svg>`;
 
 /* ---------- البيانات ---------- */
 const data = { events: [], classes: [], notes: [], links: [], people: [], replies: [], habits: [], logs: [], projects: [], files: [], ideas: [], companies: [], cats: [], prefs: [], songs: [], mixes: [], tasks: [] };
@@ -189,13 +189,11 @@ const head = t => `<div class="head"><h2>${t}</h2></div>`;
 const EMPTY = { appt: 'agenda', task: 'tasks', exam: 'exams', cls: 'week', note: 'notes', link: 'links', person: 'people', reply: 'replies', wait: 'replies', habit: 'habits', log: 'logs', project: 'projects', song: 'music' };
 const empty = (t, k) => `<div class="empty">${icon(EMPTY[k])}<p>${t}</p><button type="button" class="go" data-new="${k}">${k === 'wait' ? 'سجّل رد تنتظره' : 'أضف ' + TYPES[k]}</button></div>`;
 const join = a => a.filter(Boolean).join('، ');
-// خانة يوم: في التقويم تختاره (day)، وفي شريط "اليوم" توديك له (see)
-function dayCell(s, act) {
+// خانة يوم في التقويم
+function dayCell(s) {
   const t = today(), items = [...eventsOn(s).map(e => e.until && s !== e.date && s !== e.until ? [tone(e) + ' stretch', '', 1] : [tone(e), s === e.until && s !== e.date ? 'ينتهي: ' + e.title : e.title]), ...projectsOn(s).map(p => ['appt', 'تسليم: ' + p.title]), ...PG.todos().filter(x => x.due === s).map(x => ['other', x.title]), ...repliesOn(s).map(r => r.wait ? ['other', 'تابع: ' + r.title] : ['reply', 'رد: ' + r.title])].sort((a, b) => (a[2] || 0) - (b[2] || 0));
-  const cls = act === 'day' ? `day${s.slice(0, 7) !== ym ? ' out' : ''}${s === t ? ' now' : ''}${s === sel ? ' sel' : ''}` : `day${s === t ? ' now' : ''}`;
-  return `<button type="button" class="${cls}" data-${act}="${s}"${act === 'day' ? ` aria-pressed="${s === sel}"` : ''} aria-label="${dlong(s)}${items.length ? '، ' + items.length + (items.length > 2 ? ' بنود' : ' بند') : ''}">${act === 'see' ? `<em>${DAYS[D(s).getDay()].replace('ال', '')}</em>` : ''}<b>${+s.slice(8)}</b>${items.slice(0, 3).map(([k, x]) => `<span class="pill ${k}">${esc(x)}</span>`).join('')}${items.length > 3 ? `<small>+${items.length - 3}</small>` : ''}</button>`;
+  return `<button type="button" class="day${s.slice(0, 7) !== ym ? ' out' : ''}${s === t ? ' now' : ''}${s === sel ? ' sel' : ''}" data-day="${s}" aria-pressed="${s === sel}" aria-label="${dlong(s)}${items.length ? '، ' + items.length + (items.length > 2 ? ' بنود' : ' بند') : ''}"><b>${+s.slice(8)}</b>${items.slice(0, 3).map(([k, x]) => `<span class="pill ${k}">${esc(x)}</span>`).join('')}${items.length > 3 ? `<small>+${items.length - 3}</small>` : ''}</button>`;
 }
-const weekStrip = () => `<div class="grid strip" role="group" aria-label="7 أيام الجاية">${[0, 1, 2, 3, 4, 5, 6].map(i => dayCell(plus(today(), i), 'see')).join('')}</div>`;
 const auto = x => x.mail && x.src !== 'chat' ? ' <span class="tag auto">من الإيميل</span>' : '';
 const rich = s => esc(s).replace(/https:\/\/(?:(?!&#(?:34|39|60|62);)[^\s])+/g, u => `<a href="${u}" target="_blank" rel="noopener">${u}</a>`);
 
@@ -354,27 +352,13 @@ ${listOf(left.slice(0, 3))}${left.length > 3 ? `<details><summary>باقي ال�
 const listOf = l => `<ol class="count-list">${l.map(e => { const n = diff(today(), e.date); return `<li>${btn('events', e.id, '', `<b${n < 2 ? ' class="soon"' : ''}>${n < 2 ? away(n) : `${n}<small>${n <= 10 ? 'أيام' : 'يوم'}</small>`}</b><span><strong>${esc(e.title)}</strong><small>${DAYS[D(e.date).getDay()]} ${dshort(e.date)}</small><small>${esc(join([span(e.time, e.end), e.place]))}</small></span>`)}</li>`; }).join('')}</ol>`;
 const quickBar = () => `<form class="inline" data-form="quick"><label for="quick">أضف بجملة</label><input id="quick" type="text" autocomplete="off" enterkeyhint="go" placeholder="اكتب الموعد ويومه ووقته"><button class="go">أضف</button></form>`;
 
-function hero() {
-  const d = new Date(), next = coming()[0], w = waiting(), exam = coming().find(x => x.e.kind === 'exam');
-  let hijri = '';
-  try { hijri = new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura-nu-latn', { day: 'numeric', month: 'long', year: 'numeric' }).format(d); } catch {}
-  const text = next
-    ? `<h1>أقرب شي عندك ${away(diff(today(), next.s))}</h1><p class="next">${esc(next.e.title)}</p><p>${esc(join([dlong(next.s), span(next.e.time, next.e.end), next.e.place]))}</p>`
-    : `<h1>${esc(hijri)}</h1><p class="next">${got.events ? 'ما عندك مواعيد جاية' : 'أهلًا'}</p>`;
-  const chips = [
-    w.length ? `<a href="#replies">${w.length === 1 ? 'رد واحد ينتظرك' : w.length === 2 ? 'ردين ينتظرونك' : w.length + ' ردود تنتظرك'}</a>` : '',
-    next && kindOf(next.e) === 'appt' ? `<a href="#meet/${esc(encodeURIComponent(next.e.id))}">تجهّز له</a>` : '',
-    exam && exam !== next && !examMode() ? `<a href="#exams">${/^اختبار/.test(exam.e.title) ? '' : 'اختبار '}${esc(exam.e.title)} ${away(diff(today(), exam.s))}</a>` : ''
-  ].join('');
-  return `<section class="hero"><div><div class="num">${d.getDate()}</div><p>${DAYS[d.getDay()]}، ${MON[d.getMonth()]}</p></div><div>${text}${chips ? `<div class="chips">${chips}</div>` : ''}</div></section>`;
-}
-
 const dayList = s => [...eventsOn(s).filter(e => !e.until || s === e.date || s === e.until).map(e => [e.time || '', eventRow(e)]), ...classesOn(D(s).getDay()).map(c => [c.start || '', classRow(c)])].sort((a, b) => a[0].localeCompare(b[0])).map(x => x[1]).join('');
 const canInstall = () => !matchMedia('(display-mode:standalone)').matches && !navigator.standalone;
 const isApple = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
 const swiped = () => { try { return !!localStorage.getItem('my-day-swiped'); } catch { return true; } };
 const PG = pages({ data, esc, icon, btn, join, empty, stepsOf, active, waiting, awaiting, eventsOn, classesOn, projectsOn, projOf, catOf, emailOf, namesOf, norm, ripe, isWith, nextOf, over, tone, kindOf, mailDay, rich, swiped, hoursText: n => hours(n) });
+const DESK = desk({ data, got, TABS, FIRST, GROUPS, PG, esc, icon, btn, join, eventBtn, catTag, range, eventsOn, classesOn, projectsOn, repliesOn, coming, waiting, active, nextExams, kindOf, pending: () => pending, isDark: () => isDark() });
 // اللي انحذف ورجع من جهاز ثاني ما يطلع في السلة
 const binNow = () => bin.filter(x => !(x.col in data) || !data[x.col].some(o => o.id === x.of));
 // الدخول اللي بدون "خلني داخل" ينتهي مع إغلاق المتصفح، فما نعرضه بعد يوم
@@ -399,13 +383,14 @@ const V = {
   tasks: () => PG.tasks(),
   trash: () => PG.trash(binNow()),
   today() {
-    const t = today(), list = dayList(t), next = dayList(plus(t, 1)), due = repliesOn(t), pinned = data.notes.filter(n => n.pinned);
+    const t = today(), next = dayList(plus(t, 1)), due = repliesOn(t), pinned = data.notes.filter(n => n.pinned);
     const training = data.events.some(e => e.until && /تدريب/.test(e.title) && t >= e.date && t <= e.until), logged = data.logs.some(l => l.date === t);
     const box = (title, body) => `<section class="box"><h2>${title}</h2>${body}</section>`;
     const projects = active().slice(0, 4), wd = new Date().getDay();
-    // يومك أول، وبعده الاختبارات، وبعدها الباقي
+    // أقرب شي ويومك أول، وبعده الاختبارات، وبعدها الباقي
     const best = new Set(PG.best().map(x => x.key)), todos = PG.todayTodos().filter(x => !best.has(x.key));
-    return hero() + weekStrip() + PG.top3() + quickBar() + pendBox() + `<div class="cols now"><div>${box('جدول اليوم', list ? `<ul class="list">${list}</ul>` : '<p class="calm">يومك فاضي.</p>')}${todos.length ? box(best.size ? 'باقي مهام اليوم' : 'مهام اليوم', `<ul class="todo">${todos.map(x => PG.todoRow(x)).join('')}</ul>`) : ''}</div><div>${due.length ? box('ردود ومتابعات', `<ul class="list">${due.map(r => ripe(r) ? ripeRow(r) : replyRow(r)).join('')}</ul>`) : ''}</div></div>` + examBox()
+    const more = coming().find(x => x.e.kind === 'exam'), far = more && !examMode() && more !== coming()[0] ? `<p class="calm"><a href="#exams">${/^اختبار/.test(more.e.title) ? '' : 'اختبار '}${esc(more.e.title)} ${away(diff(t, more.s))}</a></p>` : '';
+    return DESK.week() + `<div class="desk">${DESK.card()}${pendBox()}${PG.top3()}${DESK.slips()}</div>` + far + quickBar() + `<div class="cols"><div>${todos.length ? box(best.size ? 'باقي مهام اليوم' : 'مهام اليوم', `<ul class="todo">${todos.map(x => PG.todoRow(x)).join('')}</ul>`) : ''}</div><div>${due.length ? box('ردود ومتابعات', `<ul class="list">${due.map(r => ripe(r) ? ripeRow(r) : replyRow(r)).join('')}</ul>`) : ''}</div></div>` + examBox()
       + `<div class="cols"><div>${next ? box('بكرة', `<ul class="list">${next}</ul>`) : ''}${pinned.length ? box('ملاحظات مثبتة', `<div class="cards">${pinned.map(noteCard).join('')}</div>`) : ''}`
       + (projects.length ? box('مشاريعي', `<ul class="list">${projects.map(projectRow).join('')}</ul>`) : '')
       + '</div><div>'
@@ -479,8 +464,7 @@ const V = {
 ${list.some(l => l.formal) ? `<div class="kinds switch" role="group" aria-label="وش تعرض"><button type="button" data-words="mine" aria-pressed="${!showFormal}">كلامي</button><button type="button" data-words="formal" aria-pressed="${showFormal}">الصياغة الرسمية</button></div>` : ''}` + Object.entries(weeks).map(([w, l]) => `<h3 class="group">أسبوع ${dshort(w)}</h3><div class="cards wide">${l.map(logCard).join('')}</div>`).join('');
   },
   prefs() {
-    const now = accent();
-    return head('الإعدادات') + updateBox() + alertsBox() + lookBox() + `<section class="box"><h3>لون الموقع</h3><div class="swatches">${ACCENTS.map(c => `<button type="button" class="swatch" data-accent="${c}" aria-pressed="${c === now}"><i class="dot a-${c}"></i>${COLORS[c]}</button>`).join('')}</div></section>
+    return head('الإعدادات') + updateBox() + alertsBox() + lookBox() + `<section class="box"><h3>لون الموقع</h3><div class="swatches">${Object.entries(SHADES).map(([c, t]) => `<button type="button" class="swatch" data-shade="${c}" aria-pressed="${c === shade()}"><i class="dot a-${c}"></i>${t}</button>`).join('')}</div></section>
 <section class="box"><h3>تصنيفاتي</h3><p class="calm">تختارها لأي موعد أو ملاحظة، ولونها يطلع في التقويم.</p>${data.cats.length ? `<div class="swatches">${data.cats.map(c => btn('cats', c.id, 'swatch', `<i class="dot ${tint(c.color)}"></i>${esc(c.name)}`)).join('')}</div>` : ''}<button type="button" class="sq" data-new="cat">أضف تصنيف</button></section>`
       + `<section class="box"><h3>وش يطلع في تقويمك</h3><p class="calm">تطلع في التقويم وفي يومك، وتذكيراتها مثل باقي مواعيدك.${feed.checked ? ' آخر تحديث لجدول المباريات ' + dshort(feed.checked) + '.' : ''}</p>${[['islam', 'المناسبات الإسلامية'], ['match', 'مباريات النصر']].map(([k, t]) => `<label class="chk"><input type="checkbox" data-show="${k}"${shows(k) ? ' checked' : ''}><span>${t}</span></label>`).join('')}</section>`
       + (DEMO ? '' : PG.devices(devicesNow(), me)) + `<section class="box"><h3>سلة المحذوفات</h3><p class="calm">أي شي تحذفه يبقى فيها ${PG.KEEP} يوم وترجعه بضغطة.</p><a class="sq" href="#trash">افتح السلة${binNow().length ? ` (${binNow().length})` : ''}</a></section>`
@@ -497,7 +481,7 @@ ${list.some(l => l.formal) ? `<div class="kinds switch" role="group" aria-label=
     const [y, m] = ym.split('-').map(Number), first = new Date(y, m - 1, 1), start = plus(iso(first), -first.getDay()), t = today();
     const cells = Math.ceil((first.getDay() + new Date(y, m, 0).getDate()) / 7) * 7;
     let grid = DAYS.map(d => `<div class="dow">${d.replace('ال', '')}</div>`).join('');
-    for (let i = 0; i < cells; i++) grid += dayCell(plus(start, i), 'day');
+    for (let i = 0; i < cells; i++) grid += dayCell(plus(start, i));
     const list = [...eventsOn(sel).map(e => [e.time || '', eventRow(e)]), ...classesOn(D(sel).getDay()).map(c => [c.start || '', classRow(c)]), ...projectsOn(sel).map(p => ['', projectRow(p)]), ...PG.todos().filter(x => x.due === sel).map(x => ['', todoLine(x)]), ...repliesOn(sel).map(r => ['~', replyRow(r)])].sort((a, b) => a[0].localeCompare(b[0])).map(x => x[1]).join('');
     const month = fixed().filter(e => e.date.slice(0, 7) === ym).sort((a, b) => a.date.localeCompare(b.date) || byTime(a, b));
     return `<div class="cal"><section><div class="head"><h2>${MON[m - 1]} ${y}</h2>${by}<span class="trio"><button type="button" class="sq" data-mv="-1">السابق</button><button type="button" class="sq" data-mv="0">اليوم</button><button type="button" class="sq" data-mv="1">التالي</button></span></div><div class="grid" id="grid">${grid}</div>${month.length ? `<h3 class="group">مناسبات ومباريات الشهر</h3><ul class="list">${month.map(e => eventRow(e, DAYS[D(e.date).getDay()] + ' ' + D(e.date).getDate())).join('')}</ul>` : ''}</section><section><h3>${dlong(sel)}</h3><small>${away(diff(t, sel))}</small>${list ? `<ul class="list">${list}</ul>` : '<p style="padding-block:14px">ما عندك شي في هذا اليوم.</p>'}<button type="button" class="sq" style="margin-top:12px" data-new="appt" data-on="${sel}">إضافة في هذا اليوم</button></section></div>`;
@@ -691,7 +675,7 @@ function find(q) {
 /* ---------- الرسم والتنقل ---------- */
 const tab = () => { const h = location.hash.slice(1).split('/')[0]; return Object.hasOwn(V, h) ? h : 'today'; };
 const sub = () => { try { return decodeURIComponent(location.hash.split('/')[1] || ''); } catch { return ''; } };
-const accent = () => { const a = data.prefs.find(p => p.id === 'site')?.accent; return ACCENTS.includes(a) ? a : 'orange'; };
+const shade = () => { const c = data.prefs.find(p => p.id === 'site')?.shade; return SHADES[c] ? c : 'berry'; };
 let installer = null;
 // عطل في صفحة يبقى فيها، والباقي شغال. التفاصيل اللي تنتسخ ما فيها شي من بياناتك
 let fault = '';
@@ -712,24 +696,34 @@ function draw() {
   requestAnimationFrame(run); setTimeout(run, 120);
 }
 
+// التنقل ينرسم إذا تغير بس، عشان ما يضيع التركيز وأنت تتنقل بلوحة المفاتيح
+const placed = {};
+const put = (id, html) => { if (placed[id] !== html) $(id).innerHTML = placed[id] = html; };
+// عنوان الصفحة فوق في الشريط. وإذا الصفحة كاتبته في أولها ما نكرره
+function entitle() {
+  const q = $('q').value.trim(), t = { meet: 'agenda', trash: 'prefs' }[tab()] || tab(), name = q ? 'البحث' : t === 'today' ? DESK.dateText() : TABS.find(x => x[0] === t)[1];
+  const h = $('view').querySelector(':scope>.head:first-child>h2:first-child'), only = h && !h.nextElementSibling && (h.textContent === name || $('view').querySelectorAll('.head').length === 1);
+  if (only) h.parentElement.hidden = true; else if (h?.textContent === name) h.hidden = true;
+  $('title').textContent = only && !q ? h.textContent : name;
+}
+
 function render() {
   if (lift?.on || swipe?.on) return void (redraw = true); // ما نبدل الصفحة وأنت تسحب
   redraw = false;
-  const a = document.activeElement, keep = a?.dataset?.day ? `[data-day="${a.dataset.day}"]` : a?.dataset?.mv ? `[data-mv="${a.dataset.mv}"]` : a?.dataset?.tick ? `[data-tick="${CSS.escape(a.dataset.tick)}"][data-day-of="${a.dataset.dayOf}"]` : a?.dataset?.accent ? `[data-accent="${a.dataset.accent}"]` : '', at = tab(), t = { meet: 'agenda', trash: 'prefs' }[at] || at, q = $('q').value.trim(), w = waiting().length;
+  const a = document.activeElement, keep = a?.dataset?.day ? `[data-day="${a.dataset.day}"]` : a?.dataset?.mv ? `[data-mv="${a.dataset.mv}"]` : a?.dataset?.tick ? `[data-tick="${CSS.escape(a.dataset.tick)}"][data-day-of="${a.dataset.dayOf}"]` : a?.dataset?.shade ? `[data-shade="${a.dataset.shade}"]` : '', at = tab(), t = { meet: 'agenda', trash: 'prefs' }[at] || at, q = $('q').value.trim(), w = waiting().length;
   // اللي تكتبه في خانات الصفحة يبقى لو تحدثت البيانات وأنت تكتب
   const typed = [...$('view').querySelectorAll('.inline input')].map(x => [x.id, x.value, x === a && [x.selectionStart, x.selectionEnd]]);
-  const item = cls => ([id, name]) => `<a class="${cls}${cls && FIRST.includes(id) ? ' first' : ''}" href="#${id}"${id === t && !q ? ' aria-current="page"' : ''}>${icon(id)}<span>${name}</span>${id === 'replies' && w ? `<b class="count" aria-label="${w} تنتظر ردك">${w}</b>` : id === 'today' && pending.length ? `<b class="count" aria-label="${pending.length} ينتظر موافقتك">${pending.length}</b>` : ''}</a>`;
-  if (got.prefs) { ROOT.dataset.accent = accent(); if (!DEMO) try { localStorage.setItem('accent', accent()); } catch {} }
+  if (got.prefs && ROOT.dataset.shade !== shade()) { ROOT.dataset.shade = shade(); paintTheme(); }
+  if (got.prefs && !DEMO) try { localStorage.setItem('shade', shade()); } catch {}
+  const here = q ? '' : t; // وأنت تبحث ما فيه قسم مفتوح
   $('bnum').textContent = new Date().getDate();
-  $('nav').innerHTML = TABS.map(item('item')).join('');
-  $('tabs').innerHTML = TABS.slice(0, MAIN).map(item('')).join('') + `<button type="button" id="moreb" aria-haspopup="dialog"${TABS.slice(MAIN).some(x => x[0] === t) && !q ? ' aria-current="page"' : ''}>${icon('more')}<span>المزيد</span></button>`;
-  $('more').innerHTML = FIRST.map((f, i) => { const at = k => TABS.findIndex(x => x[0] === k); return `<h3>${GROUPS[f]}</h3><div class="tiles">${TABS.slice(at(f), FIRST[i + 1] ? at(FIRST[i + 1]) : undefined).map(item('item')).join('')}</div>`; }).join('') + `<button type="button" class="item" id="out2">${icon('out')}<span>خروج</span></button>`;
+  put('nav', DESK.side(here)); put('top', DESK.top(here)); put('tabs', DESK.tabs(here)); put('more', DESK.menu(here));
   $('names').innerHTML = data.people.map(p => `<option value="${esc(p.name)}">`).join('');
   let html;
   try { html = q ? find(q) : V[at](sub()); } catch (e) { html = broken(at, e); }
   const stuck = held(), sign = html + stuck.join();
   net();
-  if (sign === shown) return;
+  if (sign === shown) return entitle();
   const place = q ? '?' : location.hash, same = place === shownAt, name = x => x.querySelector('summary')?.textContent.replace(/\d+/g, '');
   const opened = same ? new Set([...$('view').querySelectorAll('details[open]')].map(name)) : null;
   shown = sign; shownAt = place;
@@ -740,6 +734,7 @@ function render() {
   if (at === 'calendar' && calBy === 'hours' && !same) toHour();
   for (const [id, v, at] of typed) { const x = $(id); if (!x) continue; if (v) x.value = v; if (at) { x.focus({ preventScroll: true }); x.setSelectionRange(...at); } }
   if (keep) $('view').querySelector(keep)?.focus({ preventScroll: true });
+  entitle();
 }
 const calmly = () => 'still' in ROOT.dataset || matchMedia('(prefers-reduced-motion:reduce)').matches;
 // حركة خفيفة عند الانتقال، ومن غيرها إذا المتصفح أو إعدادات الجهاز ما تبيها
@@ -763,10 +758,10 @@ const isDark = () => (ROOT.dataset.theme || (matchMedia('(prefers-color-scheme:d
 function paintTheme() {
   const d = isDark(), name = d ? 'الوضع الفاتح' : 'الوضع الداكن';
   document.querySelectorAll('.theme').forEach(b => {
-    b.innerHTML = icon(d ? 'light' : 'dark') + (b.classList.contains('item') ? `<span>${name}</span>` : '');
+    b.innerHTML = icon(d ? 'light' : 'dark') + (b.classList.contains('item') ? `<span>${d ? 'فاتح' : 'داكن'}</span>` : '');
     b.setAttribute('aria-label', name);
   });
-  document.querySelector('meta[name=theme-color]').content = d ? '#161214' : '#ffffff';
+  document.querySelector('meta[name=theme-color]').content = getComputedStyle(document.body).backgroundColor;
 }
 
 let toastTimer;
@@ -1653,6 +1648,7 @@ $('pick').addEventListener('change', e => { const f = e.target.files[0]; if (f) 
 $('add').addEventListener('click', () => add(NEW_ON[tab()] || 'appt'));
 $('ask').addEventListener('click', () => ask());
 $('q').addEventListener('input', render);
+$('q').addEventListener('blur', () => $('q').classList.remove('out'));
 $('q').addEventListener('keydown', e => {
   if (e.key === 'Escape' && $('q').value) { e.preventDefault(); $('q').value = ''; render(); }
   if (e.key !== 'Enter' || !$('q').value.trim()) return;
@@ -1667,8 +1663,12 @@ addEventListener('keydown', e => {
 document.addEventListener('click', e => {
   if (e.target.closest('a[href^="#"]')) {
     if ($('more').open) $('more').close();
+    $('q').classList.remove('out');
     if ($('q').value) { $('q').value = ''; render(); }
   } else if (e.target.closest('#moreb')) $('more').showModal();
+  else if (e.target.closest('.plus')) $('add').click();
+  else if (e.target.closest('.find')) { $('more').close(); $('q').classList.add('out'); $('q').focus(); } // يطلع حتى لو الجوال ما فتح الكيبورد لحاله
+  else if (e.target.closest('.asks')) { $('more').close(); ask(); }
   else if (e.target.closest('#out,#out2')) { if ($('more').open) $('more').close(); exit(); }
   else if (e.target.closest('.theme')) {
     const t = isDark() ? 'light' : 'dark';
@@ -1687,7 +1687,7 @@ $('view').addEventListener('click', e => {
     const did = new Set(data.habits.find(h => h.id === s.tick)?.done || []);
     if (!did.delete(s.dayOf)) did.add(s.dayOf);
     quiet('habits', s.tick, { done: [...did].sort() });
-  } else if (s.accent) quiet('prefs', 'site', { accent: s.accent });
+  } else if (s.shade) quiet('prefs', 'site', { shade: s.shade });
   else if (b.id === 'copylog') copy(logText(), 'انتسخ السجل، الصقه في تقريرك');
   else if (b.id === 'copyformal') { const need = data.logs.filter(l => !l.formal || stale(l)), l = need.length ? need : data.logs; copy(rewriteText(l, data.logs), `انتسخ ${days(new Set(l.map(x => x.date)).size)}، الصقه في محادثة كلاود`); }
   else if (b.id === 'pasteformal') open('formal', null, {});
@@ -2087,7 +2087,7 @@ function stop(keep) {
   unsent.clear(); clearTimeout(holdTimer); clearTimeout(copyTimer);
   for (const c in data) { if (!keep) data[c] = []; delete got[c]; delete fresh[c]; delete gone[c]; }
   opened = null; mychat = false; M.closeTunes(); closeGuest();
-  if (!keep) $('q').value = asking = '';
+  if (!keep) { $('q').value = asking = ''; $('q').classList.remove('out'); }
   for (const id of ['dlg', 'more', 'think', 'paper', 'player']) if ($(id).open) $(id).close();
   $('toast').hidden = true;
   clearInterval(ticking);
@@ -2221,6 +2221,8 @@ function keepSoon(user) {
 }
 $('out').innerHTML = icon('out') + '<span>خروج</span>';
 $('ask').innerHTML = icon('ask') + '<span>اكتب لكلاود</span>';
+document.body.insertAdjacentHTML('beforeend', stickers());
+$('gart').innerHTML = stick('appt');
 paintTheme();
 
 /* ---------- التحديث ---------- */
@@ -2281,7 +2283,7 @@ if (!oob && !DEMO) {
     try { render(); } catch (e) { console.error(e); }
   }
 }
-if (CHECK) import('./check.js?v=32');
+if (CHECK) import('./check.js?v=34');
 else {
   document.addEventListener('visibilitychange', () => refresh());
   addEventListener('pageshow', () => refresh());

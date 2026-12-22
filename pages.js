@@ -1,6 +1,6 @@
 // أقسام الموقع الجديدة: المهام، وأهم 3 اليوم، والتقويم بالساعات، وصفحة الشخص، وأرقام الشهر، وسلة المحذوفات، والأجهزة.
 // كل دالة ترجع نص الصفحة بس. الضغط والحفظ في app.js، والأدوات المشتركة تجي في k.
-import { D, DAYS, MON, plus, diff, today, nowTime, t12, span, dlong, dshort, days, away, iso, weekStart, repeats, repText, times, mins, slot, lanes } from './days.js?v=32';
+import { D, DAYS, MON, plus, diff, today, nowTime, t12, span, dlong, dshort, days, away, iso, weekStart, repeats, repText, times, mins, slot, lanes } from './days.js?v=34';
 
 export default function pages(k) {
   const { data, esc, icon, btn, join, empty, stepsOf, active, waiting, awaiting, eventsOn, classesOn, projOf, catOf, emailOf } = k;
@@ -15,7 +15,7 @@ export default function pages(k) {
   ].sort((a, b) => (a.due || '9').localeCompare(b.due || '9') || a.order.localeCompare(b.order));
   const todoRow = (t, when) => {
     const late = t.due && t.due < today(), text = `<strong>${esc(t.title)}</strong><small>${esc(join([when && t.due && !late ? (diff(today(), t.due) < 2 ? away(diff(today(), t.due)) : diff(today(), t.due) < 7 ? DAYS[D(t.due).getDay()] : dshort(t.due)) : '', t.sub, t.note]))}</small>`;
-    return `<li class="swipe" data-sw="${esc(t.key)}"><div class="under" aria-hidden="true"><b>${icon('habits')}خلصت</b><b>بكرة${icon('agenda')}</b></div><div class="top"><button type="button" class="tick c-green" data-finish="${esc(t.key)}" aria-pressed="false" aria-label="خلصت: ${esc(t.title)}"></button>${t.href ? `<a class="body" href="${esc(t.href)}">${text}</a>` : `<button type="button" class="body" ${t.edit}>${text}</button>`}${late ? `<span class="tag reply">متأخرة ${days(-diff(today(), t.due))}</span>` : ''}<button type="button" class="sq tmr" data-tmr="${esc(t.key)}">بكرة</button></div></li>`;
+    return `<li class="swipe" data-sw="${esc(t.key)}"><div class="under" aria-hidden="true"><b>${icon('habits')}خلصت</b><b>بكرة${icon('agenda')}</b></div><div class="top"><button type="button" class="tick c-green" data-finish="${esc(t.key)}" aria-pressed="false" aria-label="خلصت: ${esc(t.title)}"></button>${t.href ? `<a class="body" href="${esc(t.href)}">${text}</a>` : `<button type="button" class="body" ${t.edit}>${text}</button>`}${late ? `<span class="tag late">متأخرة ${days(-diff(today(), t.due))}</span>` : ''}<button type="button" class="sq tmr" data-tmr="${esc(t.key)}">بكرة</button></div></li>`;
   };
   const doneRow = t => `<li><div class="top"><button type="button" class="tick c-green" data-undone="${esc(t.id)}" aria-pressed="true" aria-label="رجّعها: ${esc(t.title)}">${icon('habits')}</button>${btn('tasks', t.id, 'body', `<strong class="did">${esc(t.title)}</strong><small>${t.doneAt ? 'خلصت ' + away(diff(today(), t.doneAt)) : ''}</small>`)}</div></li>`;
   const todayTodos = () => todos().filter(t => t.due && t.due <= today());
@@ -57,7 +57,9 @@ export default function pages(k) {
   function top3() {
     const l = best();
     if (!l.length) return '';
-    return `<section class="best"><h2>${l.length === 3 ? 'أهم 3 اليوم' : l.length === 2 ? 'أهم شيئين اليوم' : 'أهم شي اليوم'}</h2><ol>${l.map((x, i) => `<li><b>${i + 1}</b><a ${x.act}><strong>${esc(x.title)}</strong><small>${esc(x.why)}</small></a><button type="button" class="tick c-green" data-top="${esc(x.key)}" aria-pressed="false" aria-label="خلصت: ${esc(x.title)}"></button></li>`).join('')}</ol></section>`;
+    // اللي تأخر يبان بلون ثاني
+    const why = x => esc(x.why).replace(/(?:متأخرة?|فات) [^،]+/, '<em>$&</em>');
+    return `<section class="best"><h2>${l.length === 3 ? 'أهم 3 اليوم' : l.length === 2 ? 'أهم شيئين اليوم' : 'أهم شي اليوم'}</h2><ol>${l.map(x => `<li><button type="button" class="tick c-green" data-top="${esc(x.key)}" aria-pressed="false" aria-label="خلصت: ${esc(x.title)}"></button><a ${x.act}><strong>${esc(x.title)}</strong><small>${why(x)}</small></a></li>`).join('')}</ol></section>`;
   }
 
   /* ---------- التقويم بالساعات ---------- */

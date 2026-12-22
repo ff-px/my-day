@@ -1,0 +1,98 @@
+// شكل المكتب: شريط الجوال، والأدراج (القائمة) وملصقاتها، وأول صفحة "اليوم": أيامك، وبطاقة أقرب شي، وأوراق يومك.
+// كل دالة ترجع نص بس. الضغط والحفظ في app.js، والأدوات المشتركة تجي في k.
+import { D, DAYS, MON, plus, diff, today, nowTime, t12, dlong, dshort, days, away, mins } from './days.js?v=34';
+
+/* ---------- الملصقات ---------- */
+// ألوانها ثابتة في الفاتح والداكن. كل ملصق مرسوم مرتين: قصة الورق البيضاء تحت، والرسمة فوقها
+const P = '#7a3352', P2 = '#5c2440', A = '#f2b277', A2 = '#d98c4c', G = '#8fa37a', K = '#ddbfd0', K2 = '#c58aa4', C = '#fff9f2';
+const line = (d, c, w) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+const rect = (x, y, w, h, r, c) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${c}"/>`;
+const ball = (x, y, r, c) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`;
+const oval = (x, y, a, b, c) => `<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${c}"/>`;
+const path = (d, c) => `<path d="${d}" fill="${c}"/>`;
+const STICK = {
+  tasks: rect(9, 8, 30, 36, 4, P) + rect(13.5, 13, 21, 27, 2, C) + rect(17, 4, 14, 8, 3, A) + line('M17.5 21l2 2 3.5-4M17.5 31l2 2 3.5-4', P, 2.4) + line('M27 21.5h4.5M27 31.5h4.5', A2, 2.6),
+  projects: path('M5 13a4 4 0 0 1 4-4h9l4 5h17a4 4 0 0 1 4 4v19a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4z', A2) + path('M5 21h38v16a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4z', A),
+  ideas: path('M24 4a14 14 0 0 0-8 25.5V34h16v-4.5A14 14 0 0 0 24 4z', A) + rect(17, 35.5, 14, 4, 2, P) + rect(19.5, 40.5, 9, 3.5, 1.7, P) + line('M19 18l5 5 5-5M24 23v10', C, 2.6),
+  notes: rect(7, 5, 27, 38, 3, G) + line('M13 14h15M13 21h15M13 28h9', C, 2.8) + path('M42 13 27 35l-2 8 7-4L46.5 16.5z', A) + path('M27 35l-2 8 7-4z', P),
+  links: `<g transform="rotate(-42 24 24)"><rect x="3" y="17" width="23" height="14" rx="7" fill="none" stroke="${P}" stroke-width="6"/><rect x="22" y="17" width="23" height="14" rx="7" fill="none" stroke="${A}" stroke-width="6"/></g>`,
+  exams: path('M11 24v10c6 6 20 6 26 0V24l-13 6z', K2) + path('M24 9 1 20l23 11 23-11z', P) + line('M41 22v13', A, 3) + ball(41, 37, 3.6, A),
+  week: rect(4, 6, 40, 36, 4, G) + [0, 1, 2].map(i => rect(8.5 + i * 11, 16, 9, 9.5, 1.5, i === 1 ? A : C) + rect(8.5 + i * 11, 28.5, 9, 9.5, 1.5, i === 2 ? P : C)).join(''),
+  logs: rect(8, 4, 32, 40, 4, P) + rect(8, 4, 7, 40, 3, P2) + path('M27 4h8v18l-4-3.5-4 3.5z', A),
+  habits: ball(24, 24, 19.5, G) + line('M15 25l6.5 6.5L33 18', C, 5),
+  music: line('M18 35V12l20-5v22', P, 5) + oval(13, 36, 7, 6, A) + oval(33, 30, 7, 6, A),
+  news: path('M36 15h8v22a4 4 0 0 1-8 3z', K2) + rect(4, 7, 34, 35, 3, K) + rect(9, 13, 12, 11, 1.5, P) + line('M26 14.5h7M26 22h7M9.5 30h23M9.5 36h15', P, 2.6),
+  people: ball(34, 18, 6.8, K2) + path('M30 42V29c9-2 15 3 16 13z', G) + ball(17, 15, 8, A) + path('M2 42c1-11 6-16 15-16s14 5 15 16z', P),
+  review: rect(5, 24, 10, 19, 2.5, A) + rect(19, 14, 10, 29, 2.5, P) + rect(33, 5, 10, 38, 2.5, G),
+  prefs: line('M5 15h38M5 33h38', K2, 5) + ball(31, 15, 7.5, P) + ball(16, 33, 7.5, A),
+  // فنجان على كتاب، لبطاقة الموعد
+  appt: rect(3, 33, 42, 11, 3, P) + rect(6, 38.5, 39, 3.2, 1, C) + path('M13 13h20v9a9 9 0 0 1-9 9h-2a9 9 0 0 1-9-9z', A) + line('M33.5 15.5h2.5a4 4 0 0 1 0 8h-3', A, 2.8) + oval(23, 13, 10, 2.6, P2) + line('M20 8c-1.5-1.5 1.5-2.5 0-4.5M26 8c-1.5-1.5 1.5-2.5 0-4.5', K2, 2)
+};
+// تنحط في الصفحة مرة وحدة، وكل مكان يأشر عليها برقمها
+export const stickers = () => `<svg width="0" height="0" style="position:absolute" aria-hidden="true">${Object.entries(STICK).map(([id, art]) => `<symbol id="s-${id}" viewBox="-5 -5 58 58"><g class="cut">${art}</g>${art}</symbol>`).join('')}</svg>`;
+export const stick = (id, cls = '') => `<svg class="stk${cls && ' ' + cls}" aria-hidden="true"><use href="#s-${id}"/></svg>`;
+
+export default function desk(k) {
+  const { data, TABS, FIRST, GROUPS, PG, esc, icon, btn, join, eventBtn, catTag, range, eventsOn, classesOn, coming, waiting, active, nextExams, kindOf, got } = k;
+  const MAIN = TABS.findIndex(x => x[0] === FIRST[0]); // اللي قبلها يومك، والباقي في الأدراج
+
+  /* ---------- التنقل ---------- */
+  // t: القسم المفتوح، أو فاضي إذا كنت تبحث
+  const link = (id, t, html, cls = '') => `<a${cls && ` class="${cls}"`} href="#${id}"${id === t ? ' aria-current="page"' : ''}>${html}</a>`;
+  const count = id => {
+    const n = id === 'replies' ? waiting().length : id === 'today' ? k.pending().length : 0;
+    return n ? `<b class="count" aria-label="${n} ${id === 'today' ? 'ينتظر موافقتك' : 'تنتظر ردك'}">${n}</b>` : '';
+  };
+  // رقم قصير جنب كل قسم في الأدراج
+  const num = id => {
+    const t = today(), size = l => l.length || '';
+    if (id === 'exams') { const x = nextExams()[0], n = x && diff(t, x.date); return !x ? '' : n < 2 ? away(n) : days(n); }
+    if (id === 'habits') return data.habits.length ? `${data.habits.filter(h => h.done?.includes(t)).length}/${data.habits.length}` : '';
+    return size({ tasks: PG.todayTodos(), projects: active(), week: classesOn(D(t).getDay()) }[id] || (['ideas', 'notes', 'links', 'logs', 'people'].includes(id) ? data[id] : ''));
+  };
+  const cell = (t, art, numbers) => ([id, name]) => link(id, t, `${art(id)}<span><span>${name}</span>${count(id) || (numbers && num(id) !== '' ? `<b>${num(id)}</b>` : '')}</span>`);
+  const drawers = (t, numbers) => FIRST.map((f, i) => {
+    const at = x => TABS.findIndex(y => y[0] === x), l = TABS.slice(at(f), FIRST[i + 1] ? at(FIRST[i + 1]) : undefined);
+    return `<section class="drawer d${i + 1}"><h3>${GROUPS[f]}</h3><div>${l.map(cell(t, stick, numbers)).join('')}</div></section>`;
+  }).join('');
+  const side = t => `<div class="drawer"><div>${TABS.slice(0, MAIN).map(cell(t, icon)).join('')}</div></div>` + drawers(t);
+  // المواعيد فوق في الجوال، عشان يبقى مكان لزر الإضافة عند الإبهام
+  const top = t => link('agenda', t, icon('agenda') + '<span>المواعيد</span>', 'meets');
+  const tabs = t => TABS.slice(0, MAIN).filter(x => x[0] !== 'agenda').map(([id, name]) => link(id, t, icon(id) + `<span>${name}</span>` + count(id))).join('')
+    + `<button type="button" id="moreb" aria-haspopup="dialog"${TABS.slice(MAIN).some(x => x[0] === t) ? ' aria-current="page"' : ''}>${icon('projects')}<span>الأدراج</span></button><button type="button" class="plus" aria-label="إضافة">${icon('add')}</button>`;
+  const menu = t => `<header><h2>الأدراج</h2><button type="button" class="find" aria-label="ابحث في كل شي">${icon('find')}</button><button type="button" class="asks" aria-label="اكتب لكلاود">${icon('ask')}</button><button type="button" class="theme" aria-label="${k.isDark() ? 'الوضع الفاتح' : 'الوضع الداكن'}">${icon(k.isDark() ? 'light' : 'dark')}</button><button type="button" id="out2" aria-label="خروج">${icon('out')}</button><form method="dialog"><button aria-label="إغلاق">${icon('close')}</button></form></header>` + drawers(t, true);
+
+  /* ---------- اليوم ---------- */
+  const dateText = () => { const d = new Date(); return `${DAYS[d.getDay()]} ${d.getDate()} ${MON[d.getMonth()]}`; };
+  // 7 أيام، والنقطة تحت اليوم اللي فيه شي، والضغطة توديك له في التقويم
+  const week = () => `<div class="wk" role="group" aria-label="7 أيام الجاية">${[0, 1, 2, 3, 4, 5, 6].map(i => {
+    const s = plus(today(), i), n = eventsOn(s).filter(e => !e.until || s === e.date || s === e.until).length + PG.todos().filter(x => x.due === s).length + k.projectsOn(s).length + k.repliesOn(s).length;
+    return `<button type="button" data-see="${s}"${i ? '' : ' class="on"'}${n ? ' data-has' : ''} aria-label="${dlong(s)}${n ? `، ${n}${n > 2 ? ' بنود' : ' بند'}` : ''}"><small>${DAYS[D(s).getDay()].replace('ال', '')}</small><b>${+s.slice(8)}</b></button>`;
+  }).join('')}</div>`;
+  const soon = t => { const m = mins(t) - mins(nowTime()); return m <= 0 ? 'الحين' : m === 1 ? 'بعد دقيقة' : m === 2 ? 'بعد دقيقتين' : m < 60 ? `بعد ${m} ${m < 11 ? 'دقايق' : 'دقيقة'}` : m < 120 ? 'بعد ساعة' : m < 180 ? 'بعد ساعتين' : `بعد ${Math.floor(m / 60)} ${m < 660 ? 'ساعات' : 'ساعة'}`; };
+  const near = () => coming()[0];
+  function card() {
+    const x = near();
+    if (!x) {
+      let hijri = '';
+      try { hijri = new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura-nu-latn', { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date()); } catch {}
+      return `<div class="near none"><strong>${got.events ? 'ما عندك مواعيد جاية' : 'أهلًا'}</strong><small>${esc(hijri)}</small>${stick('appt', 'big')}</div>`;
+    }
+    const { e, s } = x, n = diff(today(), s), kind = kindOf(e);
+    const text = `<em>${n ? away(n) : e.time ? soon(e.time) : 'اليوم'}</em><strong>${esc(e.title)}</strong><b>${e.time ? t12(e.time) : dshort(s)}</b><small>${esc(join([n && e.time ? dlong(s) : '', range(e), e.place, e.with && 'مع ' + e.with]))}</small>${stick(kind === 'appt' ? 'appt' : kind === 'exam' ? 'exams' : 'week', 'big')}`;
+    return eventBtn(e, 'near', text);
+  }
+  // يومك ورقة ورقة: الجاي أول، واللي راح تحت. أقرب موعد فوق في البطاقة فما نكرره
+  function slips() {
+    const t = today(), now = nowTime(), x = near(), first = x?.s === t ? x.e : null;
+    const l = [...eventsOn(t).filter(e => (!e.until || t === e.date || t === e.until) && e !== first), ...classesOn(D(t).getDay())].map(e => ({ e, at: e.time || e.start || '', end: e.end || '' })).sort((a, b) => a.at.localeCompare(b.at));
+    const gone = o => !!o.at && (o.end > o.at ? o.end : o.at) < now;
+    const row = ({ e, at, end }, past) => {
+      const html = `<b>${at ? t12(at) : e.kind === 'match' ? 'ما تحدد' : 'اليوم'}</b><span><strong>${esc(e.title)}</strong>${e.start || e.fixed ? '' : catTag(e)}<small>${esc(join([e.start && 'محاضرة', !past && end > at && at && 'لين ' + t12(end), range(e), e.place, e.with && 'مع ' + e.with, e.cup, e.hijri, e.moon && 'حسب إعلان الرؤية']))}</small></span>${past ? icon('habits') : ''}`;
+      return `<li${past ? ' class="past"' : ''}>${e.start ? btn('classes', e.id, 'slip', html) : eventBtn(e, 'slip', html)}</li>`;
+    };
+    if (!l.length) return first ? '' : '<p class="calm free">يومك فاضي.</p>';
+    return `<ul class="slips" aria-label="جدول اليوم">${l.filter(o => !gone(o)).map(o => row(o)).join('')}${l.filter(gone).map(o => row(o, true)).join('')}</ul>`;
+  }
+  return { side, top, tabs, menu, dateText, week, card, slips };
+}
