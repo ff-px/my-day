@@ -1,18 +1,18 @@
 import config from './config.js?v=4';
-import { onUser, enter, reset, leave, resetEmail, setPass, dbFor, saving, passed, verify, forget, remind, stays, onFail, login, revoke, lastCopy, keepCopy, wipe } from './store.js?v=29';
-import { DAYS, MON, pad, iso, D, plus, diff, today, nowTime, t12, span, dlong, dshort, days, away, weekStart, REP, repeats, inWeeks, occurs, times, repText, mins, clockOf, slot, clash, free, spread } from './days.js?v=29';
-import { norm, wordsOf, score, paint } from './search.js?v=29';
-import pages from './pages.js?v=29';
-import { stock, trial, pin, current, tidy } from './update.js?v=29';
-import { merge, parse, needsOk } from './inbox.js?v=29';
-import { read } from './sentence.js?v=29';
-import { ratios, num } from './ratios.js?v=29';
-import { rewriteText, deckText, cvText, storyText, readRewrite } from './training.js?v=29';
-import { pack, unpack } from './backup.js?v=29';
-import { nudgeText, postDraft, postPrompt, finished, prepText, readPoints, askLink, askFits } from './words.js?v=29';
-import { islamic, matches, newsPrompt, isNews } from './occasions.js?v=29';
-import * as M from './music.js?v=29';
-import { plan, SPAN, works, address, unplug } from './alerts.js?v=29';
+import { onUser, enter, reset, leave, resetEmail, setPass, dbFor, saving, passed, verify, forget, remind, stays, onFail, login, revoke, lastCopy, keepCopy, wipe } from './store.js?v=30';
+import { DAYS, MON, pad, iso, D, plus, diff, today, nowTime, t12, span, dlong, dshort, days, away, weekStart, REP, repeats, inWeeks, occurs, times, repText, mins, clockOf, slot, clash, free, spread } from './days.js?v=30';
+import { norm, wordsOf, score, paint } from './search.js?v=30';
+import pages from './pages.js?v=30';
+import { stock, trial, pin, current, tidy } from './update.js?v=30';
+import { merge, parse, needsOk } from './inbox.js?v=30';
+import { read } from './sentence.js?v=30';
+import { ratios, num } from './ratios.js?v=30';
+import { rewriteText, deckText, cvText, storyText, readRewrite } from './training.js?v=30';
+import { pack, unpack } from './backup.js?v=30';
+import { nudgeText, postDraft, postPrompt, finished, prepText, readPoints, askLink, askFits } from './words.js?v=30';
+import { islamic, matches, newsPrompt, isNews } from './occasions.js?v=30';
+import * as M from './music.js?v=30';
+import { plan, SPAN, works, address, unplug } from './alerts.js?v=30';
 
 const VERSION = Number(new URL(import.meta.url).searchParams.get('v'));
 const $ = id => document.getElementById(id);
@@ -721,7 +721,7 @@ function render() {
 const calmly = () => 'still' in ROOT.dataset || matchMedia('(prefers-reduced-motion:reduce)').matches;
 // حركة خفيفة عند الانتقال، ومن غيرها إذا المتصفح أو إعدادات الجهاز ما تبيها
 function move(fn, slide) {
-  if (!document.startViewTransition || document.hidden || calmly()) return fn();
+  if (!document.startViewTransition || document.hidden || calmly() || guestSong) return fn(); // الحركة تجمّد فيديو المشغل الصغير
   if (slide) ROOT.dataset.slide = slide; else delete ROOT.dataset.slide;
   document.startViewTransition(fn).finished.catch(() => {}).then(() => delete ROOT.dataset.slide);
 }
@@ -2202,7 +2202,7 @@ async function refresh(force) {
       if (!r.ok) { if (force) toast('الفحص لقى عطل، وباقي على نسختك الحالية'); return; }
     }
     if (x.v === VERSION) return void (force && toast('عندك آخر نسخة، وكل الفحوصات ناجحة'));
-    await pin(x.v);
+    try { await pin(x.v); } catch { await stock(x); await pin(x.v); } // ملفاتها انحذفت من الجهاز؟ ننزلها مرة ثانية
     reopen(force);
   } catch (e) { console.warn(e); if (force) toast('ما كمل الفحص. تأكد من الاتصال وجرّب مرة ثانية.'); } finally { trying = false; draw(); }
 }
@@ -2231,7 +2231,7 @@ if (!oob && !DEMO) {
     try { render(); } catch (e) { console.error(e); }
   }
 }
-if (CHECK) import('./check.js?v=29');
+if (CHECK) import('./check.js?v=30');
 else {
   document.addEventListener('visibilitychange', () => refresh());
   addEventListener('pageshow', () => refresh());

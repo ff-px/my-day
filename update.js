@@ -46,7 +46,7 @@ export async function pin(v) {
   if (!r) throw new Error('missing');
   await (await caches.open(ON)).put(INDEX, r);
 }
-// بعد ما تفتح النسخة: تنحفظ ملفاتها، وتنحذف ملفات اللي قبلها
+// بعد ما تفتح النسخة: تنحفظ ملفاتها، وتنحذف ملفات اللي قبلها. الأحدث ما نلمسها، لأنها ممكن تكون تنزل وتنفحص في نفس اللحظة
 export async function tidy(v) {
   if (!navigator.serviceWorker || !globalThis.caches) return;
   await navigator.serviceWorker.register('sw.js');
@@ -56,5 +56,5 @@ export async function tidy(v) {
     if (x.v !== v) return; // نزلت نسخة أحدث، و refresh يتكفل فيها
     await stock(x); await pin(v);
   }
-  for (const k of await caches.keys()) if (k.startsWith(BOX) && k !== ON && k !== BOX + v) await caches.delete(k);
+  for (const k of await caches.keys()) if (k.startsWith(BOX) && Number(k.slice(BOX.length)) < v) await caches.delete(k);
 }

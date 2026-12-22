@@ -9,7 +9,13 @@ addEventListener('fetch', e => {
   const name = u.pathname.slice(root.pathname.length);
   if (q.mode === 'navigate') {
     if (name && name !== 'index.html') return;
-    e.respondWith((async () => (u.searchParams.has('check') ? await caches.match(q) : await (await caches.open(ON)).match(root.href)) || fetch(q))());
+    e.respondWith((async () => {
+      if (u.searchParams.has('check')) return await caches.match(q) || fetch(q);
+      const kept = await (await caches.open(ON)).match(root.href);
+      // النسخ 27 إلى 29 فيها غلط يوقف التحديث، فاللي عنده وحدة منها ياخذ الجديدة من السيرفر على طول
+      if (kept && Number((await kept.clone().text()).match(/app\.js\?v=(\d+)/)?.[1]) < 30) try { const r = await fetch(root.href, { cache: 'no-cache' }); if (r.ok) return r; } catch { /* بدون نت: نفتح المحفوظة */ }
+      return kept || fetch(q);
+    })());
   } else if (name === 'nassr.json') {
     // جدول المباريات يتغير بدون نسخة جديدة، فالسيرفر أول والمحفوظ احتياط
     e.respondWith(fetch(q).then(async r => { if (r.ok) await (await caches.open(ON)).put(root.href + name, r.clone()); return r; }).catch(async () => await caches.match(root.href + name) || Response.error()));
