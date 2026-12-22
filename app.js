@@ -1,11 +1,11 @@
-import { onUser, enter, reset, leave, resetEmail, setPass, dbFor, saving, passed, verify, forget, remind } from './store.js?v=21';
-import { merge, parse, needsOk } from './inbox.js?v=21';
-import { read } from './sentence.js?v=21';
-import { ratios, num } from './ratios.js?v=21';
-import { rewriteText, deckText, cvText, storyText, readRewrite } from './training.js?v=21';
-import { pack, unpack } from './backup.js?v=21';
-import { nudgeText, postDraft, postPrompt, finished, prepText, readPoints } from './words.js?v=21';
-import { plan, SPAN, works, address, unplug } from './alerts.js?v=21';
+import { onUser, enter, reset, leave, resetEmail, setPass, dbFor, saving, passed, verify, forget, remind } from './store.js?v=22';
+import { merge, parse, needsOk } from './inbox.js?v=22';
+import { read } from './sentence.js?v=22';
+import { ratios, num } from './ratios.js?v=22';
+import { rewriteText, deckText, cvText, storyText, readRewrite } from './training.js?v=22';
+import { pack, unpack } from './backup.js?v=22';
+import { nudgeText, postDraft, postPrompt, finished, prepText, readPoints } from './words.js?v=22';
+import { plan, SPAN, works, address, unplug } from './alerts.js?v=22';
 
 const $ = id => document.getElementById(id);
 const DEMO = 'demo' in document.documentElement.dataset; // نسخة التجربة ما تغير إعدادات الجهاز
@@ -1386,7 +1386,7 @@ async function refresh() {
   asked = Date.now();
   try {
     // reload يبدل النسخة المحفوظة عند المتصفح، وإلا يرجع يفتح القديمة
-    const r = await fetch(location.pathname, { cache: 'reload' });
+    const r = await fetch(location.pathname + location.search, { cache: 'reload' });
     if (!r.ok || !(Number((await r.text()).match(/app\.js\?v=(\d+)/)?.[1]) > VERSION)) return;
   } catch { return; }
   // تكتب أو تحفظ الحين؟ نسأل مرة ثانية أول ما ترجع للموقع
