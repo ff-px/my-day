@@ -6,5 +6,7 @@ export default {
   appId: '1:889128384993:web:3b383a9ad05c76e2e7faa0',
   messagingSenderId: '889128384993',
   // السكربت اللي يرسل رمز التحقق على الإيميل (gate.gs)
-  gate: 'https://script.google.com/macros/s/AKfycbxX2CQ1m9F3QCZ06a7U--ZGZik_J9X8kiDC3eEUi-5uSOOV0CoYqqUIC0y05hbL1_kf/exec'
+  gate: 'https://script.google.com/macros/s/AKfycbxX2CQ1m9F3QCZ06a7U--ZGZik_J9X8kiDC3eEUi-5uSOOV0CoYqqUIC0y05hbL1_kf/exec',
+  // السكربت اللي يرسل تذكيرات المواعيد للجوال (remind.gs)
+  remind: 'https://script.google.com/macros/s/AKfycbzRSvRGsEolMK-C_XSIPq6spgrHimRaLJhrgU1atufz08jeTua-Qa7QArkmVMRTa3g7/exec'
 };
