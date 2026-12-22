@@ -1,6 +1,6 @@
-import { onUser, enter, reset, leave, resetEmail, setPass, dbFor } from './store.js?v=9';
-import { merge, parse, needsOk } from './inbox.js?v=9';
-import { read } from './sentence.js?v=9';
+import { onUser, enter, reset, leave, resetEmail, setPass, dbFor } from './store.js?v=10';
+import { merge, parse, needsOk } from './inbox.js?v=10';
+import { read } from './sentence.js?v=10';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
@@ -19,6 +19,16 @@ const COL = { appt: 'events', exam: 'events', other: 'events', cls: 'classes', n
 const TYPE_OF = { classes: 'cls', notes: 'note', links: 'link', people: 'person', habits: 'habit', logs: 'log', projects: 'project', files: 'file', ideas: 'idea', cats: 'cat' };
 const NEW_ON = { exams: 'exam', week: 'cls', notes: 'note', links: 'link', people: 'person', replies: 'reply', habits: 'habit', logs: 'log', projects: 'project', ideas: 'idea', prefs: 'cat' };
 const STATE = { active: 'شغال عليه', paused: 'موقف مؤقتًا', done: 'خلص' };
+// وضع القرار: كل سؤال زاوية، وكلها تتخطى
+const HATS = [
+  ['facts', 'الحقائق', 'وش تعرف عنها للحين، ووش ناقصك تعرفه؟'],
+  ['feel', 'الإحساس', 'وش إحساسك تجاهها؟ ما يحتاج تبرر.'],
+  ['gain', 'الفوايد', 'وش بتكسب لو نجحت؟'],
+  ['risk', 'المخاطر', 'وش ممكن يخرب، أو ياخذ وقت أكثر من اللي تتوقعه؟'],
+  ['other', 'البدائل', 'فيه طريقة أسهل أو أصغر توصلك لنفس الشي؟'],
+  ['next', 'أول خطوة', 'وش أول خطوة تقدر تسويها هالأسبوع؟']
+];
+const VERDICT = { later: ['مؤجلة', 'c-amber'], no: ['صرفت النظر', 'c-gray'] };
 const FSTATE = { draft: 'ما اكتمل', done: 'مكتمل' };
 const COLORS = { orange: 'برتقالي', blue: 'أزرق', green: 'أخضر', purple: 'بنفسجي', rose: 'وردي', teal: 'فيروزي', amber: 'أصفر', gray: 'رمادي' };
 const ACCENTS = ['orange', 'blue', 'green', 'purple', 'rose', 'teal'];
@@ -195,7 +205,8 @@ const fileCard = f => {
 <div class="acts">${web(f.url) ? `<a class="yes" href="${esc(f.url)}" target="_blank" rel="noopener">افتح آخر نسخة</a>` : ''}<button type="button" class="tag ${f.state === 'done' ? 'c-green' : 'c-amber'} flip" data-flip="${esc(f.id)}" aria-label="الحالة: ${FSTATE[f.state] || FSTATE.draft}. اضغط للتغيير">${FSTATE[f.state] || FSTATE.draft}</button></div>${old.length ? `<details><summary>النسخ السابقة (${old.length})</summary>${old.map(x => `<a href="${esc(x.url)}" target="_blank" rel="noopener">نسخة ${x.at && !isNaN(new Date(x.at)) ? dlong(iso(new Date(x.at))) : 'أقدم'}</a>`).join('')}</details>` : ''}</article>`;
 };
 const files = l => `<div class="cards">${[...l].sort((a, b) => String(b.updated || '').localeCompare(String(a.updated || ''))).map(fileCard).join('')}</div>`;
-const ideaCard = i => `<article class="card"><div class="cardtop"><div><small>${esc(when(i.created || i.received))}</small></div>${btn('ideas', i.id, 'edit', 'تعديل')}</div><p>${rich(i.body)}</p><div class="acts turn"><small>حوّلها إلى</small>${[['project', 'مشروع'], ['appt', 'موعد'], ['note', 'ملاحظة']].map(([k, t]) => `<button type="button" class="sq" data-turn="${k}" data-id="${esc(i.id)}">${t}</button>`).join('')}</div></article>`;
+const answers = i => HATS.filter(([k]) => i.think?.[k]);
+const ideaCard = i => `<article class="card"><div class="cardtop"><div>${VERDICT[i.verdict] ? `<span class="tag ${VERDICT[i.verdict][1]}">${VERDICT[i.verdict][0]}</span> ` : ''}<small>${esc(when(i.created || i.received))}</small></div>${btn('ideas', i.id, 'edit', 'تعديل')}</div><p>${rich(i.body)}</p>${answers(i).length ? `<details class="thought"><summary>إجاباتك (${answers(i).length} من ${HATS.length})</summary><dl>${answers(i).map(([k, t]) => `<dt>${t}</dt><dd>${rich(i.think[k])}</dd>`).join('')}</dl></details>` : ''}<div class="acts turn"><button type="button" class="yes" data-think="${esc(i.id)}">${answers(i).length ? 'كمّل التفكير فيها' : 'فكّر فيها قبل تبدأ'}</button></div><div class="acts turn"><small>حوّلها إلى</small>${[['project', 'مشروع'], ['appt', 'موعد'], ['note', 'ملاحظة']].map(([k, t]) => `<button type="button" class="sq" data-turn="${k}" data-id="${esc(i.id)}">${t}</button>`).join('')}</div></article>`;
 // نص المشروع كامل عشان تلصقه في محادثة كلاود ويكمل من وين وقفت
 const projectText = p => [`مشروع: ${p.title}`, p.about && 'المطلوب: ' + p.about, p.due && 'التسليم: ' + p.due, p.people && 'معي فيه: ' + p.people, stepsOf(p).length && 'الخطوات:\n' + stepsOf(p).map(x => (x.done ? '[تم] ' : '[باقي] ') + x.t).join('\n'), inProject('files', p.id).length && 'الملفات:\n' + inProject('files', p.id).map(f => `${f.name} (${FSTATE[f.state] || FSTATE.draft})${f.note ? '، ' + f.note : ''}\n${f.url}`).join('\n')].filter(Boolean).join('\n');
 
@@ -298,7 +309,7 @@ const V = {
       + `<div class="head sec"><h2>ملفات بدون مشروع</h2><button type="button" class="sq" data-new="file">أضف ملف</button></div>` + (loose.length ? files(loose) : '<p class="calm">أي ملف ما ربطته بمشروع يطلع هنا.</p>');
   },
   ideas() {
-    const l = [...data.ideas].sort((a, b) => String(b.created || b.received || '').localeCompare(String(a.created || a.received || '')));
+    const l = [...data.ideas].sort((a, b) => (a.verdict === 'no') - (b.verdict === 'no') || String(b.created || b.received || '').localeCompare(String(a.created || a.received || '')));
     return head('صندوق الأفكار') + `<form class="inline" data-form="idea"><label for="newidea">فكرة جديدة</label><input id="newidea" type="text" autocomplete="off" enterkeyhint="done" placeholder="اكتبها مثل ما جت في بالك"><button class="go">احفظ</button></form>` + (l.length ? `<div class="cards">${l.map(ideaCard).join('')}</div>` : '<p class="calm">اكتب الفكرة بسرعة، وبعدين حوّلها لمشروع أو موعد أو ملاحظة.</p>');
   },
   review() {
@@ -416,7 +427,7 @@ ${sec('الملفات', 'file', (web(p.folder) ? `<p class="calm"><a href="${esc
 }
 
 function find(q) {
-  const hit = o => norm(Object.entries(o).filter(([k]) => !['id', 'url', 'received', 'cat', 'done', 'doneAt', 'color', 'src', 'project', 'folder', 'versions', 'steps', 'state', 'updated', 'created'].includes(k) || (k === 'url' && !o.mail)).map(x => x[1]).join(' ') + ' ' + (catOf(o)?.name || '') + ' ' + stepsOf(o).map(x => x.t).join(' ')).includes(norm(q));
+  const hit = o => norm(Object.entries(o).filter(([k]) => !['id', 'url', 'received', 'cat', 'done', 'doneAt', 'color', 'src', 'project', 'folder', 'versions', 'steps', 'state', 'updated', 'created', 'think', 'verdict'].includes(k) || (k === 'url' && !o.mail)).map(x => x[1]).join(' ') + ' ' + (catOf(o)?.name || '') + ' ' + stepsOf(o).map(x => x.t).join(' ') + ' ' + Object.values(o.think || {}).join(' ')).includes(norm(q));
   const r = Object.fromEntries(Object.entries(data).filter(([c]) => c !== 'cats' && c !== 'prefs').map(([c, l]) => [c, l.filter(hit)]));
   const part = (t, l, card) => l.length ? `<h3 class="group">${t}</h3><div class="cards">${l.map(card).join('')}</div>` : '';
   const rows = r.events.map(e => eventRow(e, e.date ? dlong(nextOf(e) || e.date) : '')).join('') + r.classes.map(classRow).join('') + r.replies.map(x => replyRow(x)).join('');
@@ -528,7 +539,7 @@ function fromText(text) {
   const { type, v } = read(text), k = type || (v.date || v.time ? 'appt' : cur.from);
   if (k === 'person' || k === 'file') v.name = v.title;
   else if (k === 'idea' || k === 'note') v.body ??= v.title;
-  add(k, { ...cur.base, ...v }, { base: cur.base, from: cur.from, idea: cur.idea });
+  add(k, { ...cur.base, ...v }, { base: cur.base, from: cur.from, idea: cur.idea, steps: cur.steps });
 }
 function switchKind(k) {
   open(k, cur.id, { ...blank(), ...values() }, { ...cur, type: k, from: k });
@@ -566,7 +577,7 @@ async function save() {
     v.updated = new Date().toISOString();
     if (was.url && was.url !== v.url) v.versions = [{ url: was.url, at: was.updated || '' }, ...(was.versions || [])].slice(0, 20);
   }
-  if (type === 'project' && !id) v.steps = [];
+  if (type === 'project' && !id) v.steps = cur.steps || [];
   if (type === 'idea' && !id) v.created = new Date().toISOString();
   const { idea, box } = cur, held = box && pending.find(x => x.box === box);
   try {
@@ -601,6 +612,57 @@ async function patch(col, id, v, msg) {
   const ref = db.doc(col + '/' + id), old = bare(col, id);
   try { await ref.set({ ...old, ...v }); toast(msg, () => ref.set(old).catch(e => toast(why(e)))); } catch (e) { toast(why(e)); }
 }
+
+/* ---------- وضع القرار ---------- */
+// الفكرة تصير مشروع: إجاباتك تنتقل معها، وأول خطوة كتبتها تصير أول خطوة فيه
+function ideaToProject(i) {
+  const [t, ...rest] = String(i.body || '').split('\n'), long = t.length > 80;
+  const about = [long ? i.body : rest.join('\n').trim(), ...answers(i).filter(([k]) => k !== 'next').map(([k, name]) => `${name}: ${i.think[k]}`)].filter(Boolean).join('\n');
+  add('project', { ...(!long && { title: t }), about }, { idea: i.id, steps: i.think?.next ? [{ t: i.think.next.slice(0, 200), done: false }] : [] });
+}
+let mind = null; // { id, at, v }
+function think(i) {
+  const v = { ...i.think }, first = HATS.findIndex(([k]) => !v[k]);
+  mind = { id: i.id, at: first < 0 ? 0 : first, v, body: String(i.body || '') };
+  askHat();
+  $('think').showModal();
+  $('hat')?.focus();
+}
+function askHat() {
+  const { at, v, body } = mind, end = at >= HATS.length, [k, name, q] = HATS[at] || [];
+  const dots = `<div class="dots" role="img" aria-label="${end ? 'خلصت الأسئلة' : `سؤال ${at + 1} من ${HATS.length}`}">${HATS.map(([x], n) => `<i class="${n === at ? 'on' : v[x] ? 'full' : ''}"></i>`).join('')}</div>`;
+  const said = HATS.filter(([x]) => v[x]);
+  $('think').innerHTML = `<p class="calm">${esc(body.slice(0, 160))}</p>${dots}` + (end
+    ? `<h3>وش قررت؟</h3>${said.length ? `<dl class="said">${said.map(([x, t]) => `<dt>${t}</dt><dd>${esc(v[x])}</dd>`).join('')}</dl>` : '<p class="calm">تخطيت كل الأسئلة، وعادي تقرر على طول.</p>'}<div class="acts"><button type="button" class="go" data-verdict="go">أبدأ فيها كمشروع</button><button type="button" class="sq" data-verdict="later">أأجلها</button><button type="button" class="sq" data-verdict="no">أصرف النظر</button></div><div class="acts"><button type="button" class="edit" data-hat="-1">رجوع للأسئلة</button><button type="button" class="edit" data-hat="close">أقرر بعدين</button></div>`
+    : `<h3 id="hq">${name}</h3><label for="hat">${q}</label><textarea id="hat" aria-describedby="hq">${esc(v[k] || '')}</textarea><div class="acts"><button type="button" class="go" data-hat="1">التالي</button><button type="button" class="sq" data-hat="skip">تخطي</button>${at ? '<button type="button" class="edit" data-hat="-1">السابق</button>' : ''}<button type="button" class="edit last" data-hat="end">تخطى الباقي</button></div>`);
+}
+const keepHat = () => {
+  const x = $('hat');
+  if (!x || !mind) return;
+  const k = HATS[mind.at][0], t = x.value.trim().slice(0, 1000);
+  if ((mind.v[k] || '') === t) return;
+  if (t) mind.v[k] = t; else delete mind.v[k];
+  quiet('ideas', mind.id, { think: { ...mind.v } }); // كل إجابة تنحفظ على طول، فلو سكرت ما يضيع شي
+};
+$('think').addEventListener('click', e => {
+  const s = e.target.closest('button')?.dataset;
+  if (!s || !mind) return;
+  if (s.hat) {
+    if (s.hat !== 'skip') keepHat();
+    if (s.hat === 'close') return $('think').close();
+    mind.at = s.hat === 'end' ? HATS.length : Math.max(0, mind.at + (s.hat === '-1' ? -1 : 1));
+    askHat();
+    $('hat')?.focus();
+  } else if (s.verdict) {
+    const i = { ...data.ideas.find(x => x.id === mind.id), think: mind.v };
+    if (!i.id) return $('think').close();
+    $('think').close();
+    if (s.verdict === 'go') ideaToProject(i); // الفكرة تنتقل للمشاريع بعد ما تحفظ المشروع
+    else patch('ideas', i.id, { think: { ...i.think }, verdict: s.verdict }, s.verdict === 'later' ? 'تأجلت، وتلقاها في الأفكار' : 'صرفت النظر عنها');
+  }
+});
+$('think').addEventListener('cancel', keepHat);
+$('think').addEventListener('close', () => { mind = null; });
 
 /* ---------- الموافقة على اللي جا من كلاود ---------- */
 async function approve(list) {
@@ -688,8 +750,9 @@ $('view').addEventListener('click', e => {
     if (!i) return;
     if (s.turn === 'appt') { add('appt', {}, { idea: i.id }); $('say').value = text; fromText(text); }
     else if (s.turn === 'note') add('note', { body: text }, { idea: i.id });
-    else { const [t, ...rest] = text.split('\n'); add('project', t.length > 80 ? { about: text } : { title: t, about: rest.join('\n').trim() }, { idea: i.id }); }
-  } else if (s.ok) approve(pending.filter(x => x.box === s.ok));
+    else ideaToProject(i);
+  } else if (s.think) { const i = data.ideas.find(x => x.id === s.think); if (i) think(i); }
+  else if (s.ok) approve(pending.filter(x => x.box === s.ok));
   else if (b.id === 'okall') approve([...pending]);
   else if (s.no) { const x = pending.find(o => o.box === s.no); if (x) refuse(x); }
   else if (s.fix) { const x = pending.find(o => o.box === s.fix); if (x) open(typeOf(x.type, x.next), x.id, x.next, { box: x.box }); }
@@ -824,7 +887,7 @@ onUser(user => {
   subs = []; db = null; pending = []; boxed = [];
   for (const c in data) { data[c] = []; delete got[c]; delete gone[c]; }
   $('q').value = '';
-  for (const id of ['dlg', 'more']) if ($(id).open) $(id).close();
+  for (const id of ['dlg', 'more', 'think']) if ($(id).open) $(id).close();
   $('toast').hidden = $('boot').hidden = true;
   $('gate').hidden = !!user && !oob;
   $('app').hidden = !user || !!oob;

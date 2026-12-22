@@ -216,6 +216,22 @@ a.yes{display:inline-grid;place-items:center;min-height:44px;text-decoration:non
 .pend .acts{margin-top:14px}
 .pend .yes,.reply-card .yes{min-height:44px}
 
+/* وضع القرار */
+#think h3{font-size:24px;margin-top:4px}
+#think label{display:block;margin:4px 0 12px;font-size:17px}
+#think textarea{min-height:120px}
+#think .acts{margin-top:14px}
+#think .last{margin-inline-start:auto}
+.dots{display:flex;gap:6px;margin:4px 0 18px}
+.dots i{flex:1;height:6px;border-radius:3px;background:var(--line)}
+.dots .full{background:var(--mark)}
+.dots .on{background:var(--ink)}
+.said,.thought dl{margin:12px 0 0}
+.said dt,.thought dt{font-size:14px;color:var(--soft)}
+.said dd,.thought dd{margin:0 0 10px;white-space:pre-wrap;overflow-wrap:anywhere}
+.thought{margin-top:4px}
+.thought summary{padding:8px 0}
+
 /* موسم الاختبارات */
 .season{background:var(--bluebg);color:var(--blue);border-radius:20px;padding:20px}
 .season small{color:inherit}
