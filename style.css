@@ -11,7 +11,25 @@
   --blue:light-dark(#1f37d6,#aebbff);   --bluebg:light-dark(#e6eaff,#262b50);
   --rose:light-dark(#9c1f4b,#ffb0c8);   --rosebg:light-dark(#ffe4ed,#48202f);
   --orange:light-dark(#9a3208,#ffbb9e); --orangebg:light-dark(#ffe1d3,#4c2618);
+  --mark:light-dark(#d9481a,#ff9a72);
   --ease:cubic-bezier(.2,.7,.2,1);
+}
+/* لون الموقع: كل لون غير الافتراضي ينبني من درجة وحدة (--h) */
+:root[data-accent=blue]{--h:258}
+:root[data-accent=green]{--h:152}
+:root[data-accent=purple]{--h:300}
+:root[data-accent=rose]{--h:4}
+:root[data-accent=teal]{--h:200}
+:root[data-accent]:not([data-accent=orange]){
+  --bg:light-dark(#ffffff,oklch(.19 .01 var(--h)));
+  --panel:light-dark(oklch(.975 .012 var(--h)),oklch(.225 .014 var(--h)));
+  --raise:light-dark(#ffffff,oklch(.275 .018 var(--h)));
+  --ink:light-dark(oklch(.23 .05 var(--h)),oklch(.94 .012 var(--h)));
+  --soft:light-dark(oklch(.48 .04 var(--h)),oklch(.74 .025 var(--h)));
+  --line:light-dark(oklch(.92 .02 var(--h)),oklch(.33 .02 var(--h)));
+  --hero:light-dark(oklch(.78 .125 var(--h)),oklch(.42 .1 var(--h)));
+  --onhero:light-dark(oklch(.23 .05 var(--h)),oklch(.97 .012 var(--h)));
+  --mark:light-dark(oklch(.52 .15 var(--h)),oklch(.8 .11 var(--h)));
 }
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
@@ -39,7 +57,7 @@ aside{position:sticky;top:0;height:100dvh;overflow-y:auto;background:var(--panel
 .item{display:flex;align-items:center;gap:12px;width:100%;min-height:46px;padding:8px 12px;border-radius:12px;color:var(--soft);text-decoration:none;text-align:start}
 .item:hover{background:var(--line)}
 .item[aria-current]{background:var(--raise);color:var(--ink);font-weight:700}
-.item[aria-current] svg{color:light-dark(#d9481a,#ff9a72)}
+.item[aria-current] svg{color:var(--mark)}
 .count{margin-inline-start:auto;min-width:24px;padding:0 7px;border-radius:12px;background:var(--rosebg);color:var(--rose);font-size:13px;font-weight:700;text-align:center}
 .bar{position:sticky;top:0;z-index:3;display:flex;gap:10px;padding:14px clamp(16px,3vw,40px);background:var(--bg)}
 .bar input{max-width:460px;margin-inline-end:auto;background:var(--panel);border-color:transparent;border-radius:12px}
@@ -80,6 +98,19 @@ h3{font-size:18px;font-weight:700}
 .exam{background:var(--bluebg);color:var(--blue)}
 .pill.stretch{height:5px;padding:0;border-radius:3px;background:currentColor;opacity:.45}
 .other,.reply{background:var(--rosebg);color:var(--rose)}
+
+/* ألوان التصنيفات */
+[class*=" c-"],[class^="c-"]{background:light-dark(oklch(.93 calc(.055*var(--k,1)) var(--t)),oklch(.33 calc(.07*var(--k,1)) var(--t)));color:light-dark(oklch(.42 calc(.12*var(--k,1)) var(--t)),oklch(.88 calc(.08*var(--k,1)) var(--t)))}
+.c-orange{--t:45}.c-blue{--t:262}.c-green{--t:150}.c-purple{--t:303}.c-rose{--t:5}.c-teal{--t:200}.c-amber{--t:90}.c-gray{--t:0;--k:0}
+.dot{width:22px;height:22px;border-radius:50%;flex:none;background:light-dark(oklch(.72 calc(.15*var(--k,1)) var(--t)),oklch(.7 calc(.13*var(--k,1)) var(--t)))!important}
+.a-orange{--t:42}.a-blue{--t:258}.a-green{--t:152}.a-purple{--t:300}.a-rose{--t:4}.a-teal{--t:200}
+.swatches{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0;padding:0;border:0}
+.swatches legend{font-size:14px;color:var(--soft);margin-bottom:6px;padding:0}
+.swatch{display:flex;align-items:center;gap:8px;min-height:44px;padding:6px 14px 6px 16px;border-radius:22px;background:var(--panel);cursor:pointer;border:2px solid transparent}
+.swatch:hover{background:var(--line)}
+.swatch[aria-pressed=true],.swatch:has(:checked){border-color:var(--ink)}
+.swatch:has(:focus-visible){outline:3px solid var(--blue);outline-offset:2px}
+.swatch input{position:absolute;opacity:0;width:1px;min-height:1px;height:1px;padding:0}
 
 /* القوائم والبطاقات */
 .list{list-style:none;margin:0;padding:0}
@@ -123,6 +154,27 @@ li+li{border-top:1px solid var(--line)}
 .between button{display:flex;gap:8px;align-items:baseline;text-align:start;width:100%;min-height:40px;padding:4px 0}
 .between button:hover{text-decoration:underline;text-underline-offset:4px}
 .between .tag{flex:none}
+
+/* اليوم والعادات */
+.cols{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:12px 40px;align-items:start}
+.box{margin-bottom:28px}
+.box h2{font-size:21px;margin-bottom:6px}
+.calm{color:var(--soft);margin-bottom:10px;max-width:60ch}
+.cards.wide{grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr))}
+.habits{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:4px}
+.habits li{border:0}
+.habit{display:flex;align-items:center;gap:14px;padding:4px 0}
+.habit strong{display:block;font-weight:500}
+.tick{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;flex:none;font-size:15px}
+.tick[aria-pressed=false]{background:none;color:var(--soft);box-shadow:inset 0 0 0 2px var(--line)}
+.tick[aria-pressed=false]:hover{box-shadow:inset 0 0 0 2px currentColor}
+.tick[aria-pressed=true]{animation:pop .28s var(--ease)}
+.tick svg{stroke-width:2.6}
+@keyframes pop{50%{transform:scale(1.12)}}
+.ticks{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));margin-top:16px}
+.ticks span{display:grid;justify-items:center;gap:6px}
+.ticks small{font-size:12px}
+.ticks .off{opacity:.45;pointer-events:none}
 
 /* الجدول */
 .week{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:10px}
@@ -182,7 +234,8 @@ label.chk{display:flex;gap:10px;align-items:center}
 @keyframes vt-next{from{opacity:0;transform:translateX(-28px)}}
 @keyframes vt-prev{from{opacity:0;transform:translateX(28px)}}
 
-@media(max-width:1080px){.cal{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:1080px){.cal,.cols{grid-template-columns:minmax(0,1fr)}}
+@media(max-height:820px) and (min-width:861px){.item{min-height:40px;padding-block:5px}#nav{gap:2px}.brand{padding-bottom:10px}}
 @media(max-width:860px){
   #app{display:block}
   aside{display:none}
@@ -192,7 +245,7 @@ label.chk{display:flex;gap:10px;align-items:center}
   #tabs{position:fixed;inset:auto 0 0;z-index:4;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:var(--panel);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
   #tabs>*{position:relative;display:grid;justify-items:center;gap:1px;padding:5px 2px;min-height:52px;font-size:13px;line-height:1.4;color:var(--soft);text-decoration:none;border-radius:12px}
   #tabs [aria-current]{color:var(--ink);font-weight:700}
-  #tabs [aria-current] svg{color:light-dark(#d9481a,#ff9a72)}
+  #tabs [aria-current] svg{color:var(--mark)}
   #tabs .count{position:absolute;top:2px;inset-inline-start:calc(50% + 6px);margin:0;min-width:18px;padding:0 5px;line-height:18px}
   #more{margin-block-end:12px}
   #toast{inset-block-end:calc(84px + env(safe-area-inset-bottom))}
@@ -208,6 +261,8 @@ label.chk{display:flex;gap:10px;align-items:center}
   .day small{display:none}
   .row{grid-template-columns:70px minmax(0,1fr);padding-inline:4px}
   .hero{border-radius:20px;gap:18px}
+  .card{padding:16px 14px}
+  .tick{width:40px;height:40px;min-height:40px}
   .num{font-size:60px}
   .head h2{font-size:20px}
   .head .sq{padding-inline:11px;font-size:15px}

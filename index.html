@@ -9,10 +9,14 @@
 <meta name="theme-color" content="#ffffff">
 <script>
 // قبل ما ترسم الصفحة، عشان ما تومض بيضاء في الوضع الداكن
-try { const t = localStorage.getItem('theme'); if (t) document.documentElement.dataset.theme = t; } catch {}
+try { const t = localStorage.getItem('theme'); if (t) document.documentElement.dataset.theme = t; document.documentElement.dataset.accent = localStorage.getItem('accent') || 'orange'; } catch {}
 </script>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-title" content="يومي">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;700&display=swap">
-<link rel="stylesheet" href="style.css?v=6">
+<link rel="stylesheet" href="style.css?v=7">
 </head>
 <body>
 <p id="boot">جاري الفتح…</p>
@@ -35,7 +39,7 @@ try { const t = localStorage.getItem('theme'); if (t) document.documentElement.d
 
 <div id="app" hidden>
   <aside>
-    <a class="brand" href="#calendar"><b id="bnum"></b><span>يومي</span></a>
+    <a class="brand" href="#today"><b id="bnum"></b><span>يومي</span></a>
     <nav id="nav" aria-label="الأقسام"></nav>
     <button class="item theme" type="button"></button>
     <button class="item" id="out" type="button"></button>
@@ -54,6 +58,6 @@ try { const t = localStorage.getItem('theme'); if (t) document.documentElement.d
 </div>
 
 <div id="toast" role="status" hidden><span></span><button type="button" hidden>تراجع</button></div>
-<script type="module" src="app.js?v=6"></script>
+<script type="module" src="app.js?v=7"></script>
 </body>
 </html>
