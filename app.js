@@ -1,5 +1,5 @@
-import { onUser, enter, reset, leave, resetEmail, setPass, dbFor } from './store.js?v=5';
-import { merge, parse } from './inbox.js?v=5';
+import { onUser, enter, reset, leave, resetEmail, setPass, dbFor } from './store.js?v=6';
+import { merge, parse } from './inbox.js?v=6';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
@@ -11,11 +11,11 @@ const DAYS = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربع�
 const MON = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
 const KIND = { appt: 'موعد', exam: 'اختبار', other: 'شخصي' };
 const REP = { none: 'ما يتكرر', weekly: 'كل أسبوع', monthly: 'كل شهر', yearly: 'كل سنة' };
-const TYPES = { appt: 'موعد', exam: 'اختبار', other: 'مناسبة شخصية', cls: 'حصة بالجدول', note: 'ملاحظة', link: 'رابط', person: 'شخص', reply: 'تذكير بالرد' };
-const COL = { appt: 'events', exam: 'events', other: 'events', cls: 'classes', note: 'notes', link: 'links', person: 'people', reply: 'replies' };
-const TYPE_OF = { classes: 'cls', notes: 'note', links: 'link', people: 'person', replies: 'reply' };
+const TYPES = { appt: 'موعد', exam: 'اختبار', other: 'مناسبة شخصية', cls: 'حصة بالجدول', note: 'ملاحظة', link: 'رابط', person: 'شخص', reply: 'تذكير بالرد', wait: 'أنتظر ردهم' };
+const COL = { appt: 'events', exam: 'events', other: 'events', cls: 'classes', note: 'notes', link: 'links', person: 'people', reply: 'replies', wait: 'replies' };
+const TYPE_OF = { classes: 'cls', notes: 'note', links: 'link', people: 'person' };
 const NEW_ON = { exams: 'exam', week: 'cls', notes: 'note', links: 'link', people: 'person', replies: 'reply' };
-const EVENT = [['title', 'العنوان', 'text', 1], ['date', 'التاريخ', 'date', 1], ['repeat', 'التكرار', REP], ['time', 'من الساعة', 'time'], ['end', 'إلى الساعة', 'time'], ['with', 'مع مين', 'person'], ['place', 'المكان', 'text'], ['note', 'تفاصيل', 'area']];
+const EVENT = [['title', 'العنوان', 'text', 1], ['date', 'التاريخ', 'date', 1], ['until', 'إلى تاريخ', 'date'], ['repeat', 'التكرار', REP], ['time', 'من الساعة', 'time'], ['end', 'إلى الساعة', 'time'], ['with', 'مع مين', 'person'], ['place', 'المكان', 'text'], ['note', 'تفاصيل', 'area']];
 const FORM = {
   appt: EVENT,
   other: EVENT,
@@ -24,7 +24,8 @@ const FORM = {
   note: [['title', 'العنوان', 'text'], ['body', 'الملاحظة', 'area', 1], ['pinned', 'ثبّتها فوق', 'chk']],
   link: [['title', 'الاسم', 'text', 1], ['url', 'الرابط', 'url', 1], ['group', 'التصنيف', 'text']],
   person: [['name', 'الاسم', 'text', 1], ['role', 'مين هو (صفته أو جهته)', 'text'], ['email', 'الإيميل', 'email'], ['phone', 'رقمه', 'tel'], ['social', 'حسابه (إنستقرام أو غيره)', 'text'], ['note', 'ملاحظات عنه', 'area']],
-  reply: [['title', 'وش الموضوع', 'text', 1], ['from', 'ترد على مين', 'person'], ['due', 'ذكرني يوم', 'date', 1], ['note', 'المطلوب', 'area']]
+  reply: [['title', 'وش الموضوع', 'text', 1], ['from', 'ترد على مين', 'person'], ['due', 'ذكرني يوم', 'date', 1], ['note', 'المطلوب', 'area']],
+  wait: [['title', 'وش تنتظر منهم', 'text', 1], ['from', 'من مين', 'person'], ['due', 'ذكرني أتابعهم يوم', 'date', 1], ['note', 'تفاصيل', 'area']]
 };
 const ICON = {
   calendar: 'M4 6.5h16v13H4zM4 10.5h16M8 4v4M16 4v4',
@@ -64,6 +65,7 @@ let db = null, sel = today(), ym = sel.slice(0, 7);
 const occurs = (e, s) => {
   if (!e.date || s < e.date) return false;
   if (s === e.date) return true;
+  if (e.until) return s <= e.until;
   const a = D(e.date), b = D(s), last = new Date(b.getFullYear(), b.getMonth() + 1, 0).getDate();
   const sameDay = Math.min(a.getDate(), last) === b.getDate();
   return e.repeat === 'weekly' ? diff(e.date, s) % 7 === 0 : e.repeat === 'monthly' ? sameDay : e.repeat === 'yearly' ? sameDay && a.getMonth() === b.getMonth() : false;
@@ -76,6 +78,8 @@ const over = (e, s) => {
 };
 const nextOf = e => {
   if (!e.date) return null;
+  // الفترة الطويلة تطلع يوم بدايتها، وبعدها يوم نهايتها، وما تزاحم مواعيد كل يوم
+  if (e.until) return e.date >= today() ? e.date : e.until >= today() ? e.until : null;
   if (!e.repeat || e.repeat === 'none') return over(e, e.date) ? null : e.date;
   let s = e.date > today() ? e.date : today();
   for (let i = 0; i < 370; i++, s = plus(s, 1)) if (occurs(e, s) && !over(e, s)) return s;
@@ -85,13 +89,15 @@ const byTime = (a, b) => (a.time || a.start || '').localeCompare(b.time || b.sta
 const eventsOn = s => data.events.filter(e => occurs(e, s)).sort(byTime);
 const classesOn = n => data.classes.filter(c => +c.day === n).sort(byTime);
 const coming = () => data.events.map(e => ({ e, s: nextOf(e) })).filter(x => x.s).sort((a, b) => a.s.localeCompare(b.s) || byTime(a.e, b.e));
-const waiting = () => data.replies.filter(r => !r.done).sort((a, b) => String(a.due || '').localeCompare(String(b.due || '')));
-const repliesOn = s => waiting().filter(r => s === today() ? r.due <= s : s > today() && r.due === s);
+const byDue = (a, b) => String(a.due || '').localeCompare(String(b.due || ''));
+const waiting = () => data.replies.filter(r => !r.done && !r.wait).sort(byDue); // عليّ أرد
+const awaiting = () => data.replies.filter(r => !r.done && r.wait).sort(byDue); // أنتظر ردهم
+const repliesOn = s => [...waiting(), ...awaiting()].filter(r => s === today() ? r.due <= s : s > today() && r.due === s);
 const kindOf = e => KIND[e.kind] ? e.kind : 'other';
 const norm = s => String(s ?? '').toLowerCase().replace(/[\u064b-\u0652\u0640]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').trim();
 const isWith = (p, name, email) => !!(p.email && email && norm(p.email) === norm(email)) || !!(name && norm(p.name) === norm(name));
 const between = p => ({
-  replies: waiting().filter(r => isWith(p, r.from, r.email)),
+  replies: [...waiting(), ...awaiting()].filter(r => isWith(p, r.from, r.email)),
   events: coming().filter(x => isWith(p, x.e.with))
 });
 
@@ -100,26 +106,27 @@ const btn = (col, id, cls, html) => `<button type="button" class="${cls}" data-e
 const head = t => `<div class="head"><h2>${t}</h2></div>`;
 const empty = (t, k) => `<div class="empty"><p>${t}</p><button type="button" data-new="${k}">أضف ${TYPES[k]}</button></div>`;
 const join = a => a.filter(Boolean).join('، ');
-const auto = x => x.mail ? ' <span class="tag auto">من الإيميل</span>' : '';
+const auto = x => x.mail && x.src !== 'chat' ? ' <span class="tag auto">من الإيميل</span>' : '';
 const rich = s => esc(s).replace(/https:\/\/(?:(?!&#(?:34|39|60|62);)[^\s])+/g, u => `<a href="${u}" target="_blank" rel="noopener">${u}</a>`);
 
-const eventRow = (e, left) => '<li>' + btn('events', e.id, 'row', `<small>${esc(left ?? span(e.time, e.end))}</small><span><strong>${esc(e.title)}</strong><span class="tag ${kindOf(e)}">${KIND[kindOf(e)]}</span>${auto(e)} <small>${esc(join([left != null && e.time ? span(e.time, e.end) : '', e.with ? 'مع ' + e.with : '', e.place, e.repeat && e.repeat !== 'none' ? REP[e.repeat] : '']))}</small>${e.note ? `<small style="display:block">${esc(e.note)}</small>` : ''}</span>`) + '</li>';
+const range = e => e.until ? `من ${dlong(e.date)} إلى ${dlong(e.until)}` : '';
+const eventRow = (e, left) => '<li>' + btn('events', e.id, 'row', `<small>${esc(left ?? (e.until && !e.time ? 'فترة' : span(e.time, e.end)))}</small><span><strong>${esc(e.title)}</strong><span class="tag ${kindOf(e)}">${KIND[kindOf(e)]}</span>${auto(e)} <small>${esc(join([range(e), left != null && e.time ? span(e.time, e.end) : '', e.with ? 'مع ' + e.with : '', e.place, e.repeat && e.repeat !== 'none' ? REP[e.repeat] : '']))}</small>${e.note ? `<small style="display:block">${esc(e.note)}</small>` : ''}</span>`) + '</li>';
 const classRow = c => '<li>' + btn('classes', c.id, 'row', `<small>${esc(span(c.start, c.end))}</small><span><strong>${esc(c.title)}</strong><small>${esc(join(['من الجدول', c.place]))}</small></span>`) + '</li>';
-const replyRow = (r, left = 'رد') => '<li>' + btn('replies', r.id, 'row', `<small>${esc(left)}</small><span><strong>${esc(r.title)}</strong><span class="tag reply">${r.done ? 'رديت' : 'ينتظر ردك'}</span> <small>${esc(r.from || '')}</small></span>`) + '</li>';
+const replyRow = (r, left = r.wait ? 'تابع' : 'رد') => '<li>' + btn('replies', r.id, 'row', `<small>${esc(left)}</small><span><strong>${esc(r.title)}</strong><span class="tag ${r.wait ? 'auto' : 'reply'}">${r.wait ? (r.done ? 'ردوا' : 'تنتظر ردهم') : r.done ? 'رديت' : 'ينتظر ردك'}</span> <small>${esc(r.from || '')}</small></span>`) + '</li>';
 const noteCard = n => `<article class="card"><div class="cardtop"><div><h3>${esc(n.title || 'ملاحظة')}</h3>${n.pinned ? '<small>مثبتة</small>' : ''}</div>${btn('notes', n.id, 'edit', 'تعديل')}</div><p>${rich(n.body)}</p></article>`;
 const linkCard = l => {
   const text = `${esc(l.title)}<small>${esc(String(l.url || '').replace(/^https:\/\/(www\.)?/i, '').slice(0, 48))}</small>`;
   return `<div class="link">${/^https:\/\//i.test(l.url || '') ? `<a href="${esc(l.url)}" target="_blank" rel="noopener">${text}</a>` : `<div>${text}</div>`}${btn('links', l.id, 'edit', 'تعديل')}</div>`;
 };
-const dueText = r => { const n = diff(today(), r.due); return n < 0 ? `<span class="late">متأخر ${days(-n)}</span>` : `التذكير ${away(n)}`; };
-const replyCard = r => `<article class="card reply-card"><div class="cardtop"><div><h3>${esc(r.title)}</h3><small>${esc(join([r.from, r.received ? 'وصلت ' + away(diff(today(), iso(new Date(r.received)))) : '']))}</small></div>${btn('replies', r.id, 'edit', 'تعديل')}</div>${r.note ? `<p>${rich(r.note)}</p>` : ''}<p>${r.due ? dueText(r) : ''}</p>
-<div class="acts"><button type="button" class="yes" data-done="${esc(r.id)}">رديت</button>${/^https:\/\/mail\.google\.com\//.test(r.url || '') ? `<a class="sq" href="${esc(r.url)}" target="_blank" rel="noopener">افتح الإيميل</a>` : ''}<button type="button" class="sq" data-later="${esc(r.id)}">ذكرني بكرة</button></div></article>`;
+const dueText = r => { const n = diff(today(), r.due); return n < 0 ? `<span class="late">${r.wait ? 'صار وقت تتابعهم' : 'متأخر ' + days(-n)}</span>` : `${r.wait ? 'المتابعة' : 'التذكير'} ${away(n)}`; };
+const replyCard = r => `<article class="card reply-card"><div class="cardtop"><div><h3>${esc(r.title)}</h3><small>${esc(join([r.from, r.received ? (r.wait ? 'أرسلت ' : 'وصلت ') + away(diff(today(), iso(new Date(r.received)))) : '']))}</small></div>${btn('replies', r.id, 'edit', 'تعديل')}</div>${r.note ? `<p>${rich(r.note)}</p>` : ''}<p>${r.due ? dueText(r) : ''}</p>
+<div class="acts"><button type="button" class="yes" data-done="${esc(r.id)}">${r.wait ? 'ردوا علي' : 'رديت'}</button>${/^https:\/\/mail\.google\.com\//.test(r.url || '') ? `<a class="sq" href="${esc(r.url)}" target="_blank" rel="noopener">افتح الإيميل</a>` : ''}<button type="button" class="sq" data-later="${esc(r.id)}">ذكرني بكرة</button></div></article>`;
 const personCard = p => {
   const b = between(p), rows = [];
   if (p.email) rows.push(['الإيميل', `<a href="mailto:${esc(encodeURIComponent(p.email).replace(/%40/g, '@'))}" dir="ltr">${esc(p.email)}</a>`]);
   if (p.phone) rows.push(['رقمه', `<a href="tel:${esc(p.phone.replace(/[^\d+]/g, ''))}" dir="ltr">${esc(p.phone)}</a>`]);
   if (p.social) rows.push(['حسابه', /^https:\/\//i.test(p.social) ? `<a href="${esc(p.social)}" target="_blank" rel="noopener" dir="ltr">${esc(p.social.replace(/^https:\/\/(www\.)?/i, ''))}</a>` : `<span dir="ltr">${esc(p.social)}</span>`]);
-  const open = [...b.replies.map(r => btn('replies', r.id, '', `<span class="tag reply">رد</span><span>${esc(r.title)}</span>`)), ...b.events.map(({ e, s }) => btn('events', e.id, '', `<span class="tag ${kindOf(e)}">${away(diff(today(), s))}</span><span>${esc(e.title)}</span>`))];
+  const open = [...b.replies.map(r => btn('replies', r.id, '', `<span class="tag ${r.wait ? 'auto' : 'reply'}">${r.wait ? 'تنتظره' : 'رد'}</span><span>${esc(r.title)}</span>`)), ...b.events.map(({ e, s }) => btn('events', e.id, '', `<span class="tag ${kindOf(e)}">${away(diff(today(), s))}</span><span>${esc(e.title)}</span>`))];
   return `<article class="card"><div class="cardtop"><span class="face" aria-hidden="true">${esc([...String(p.name || '؟').trim()][0])}</span><div><h3>${esc(p.name)}</h3><small>${esc(p.role || '')}</small></div>${btn('people', p.id, 'edit', 'تعديل')}</div>${rows.length ? `<dl class="contact">${rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>` : ''}${p.note ? `<p>${rich(p.note)}</p>` : ''}${open.length ? `<div class="between">${open.join('')}</div>` : ''}</article>`;
 };
 const past = (label, items, row) => items.length ? `<details><summary>${label} (${items.length})</summary><ul class="list">${items.map(row).join('')}</ul></details>` : '';
@@ -145,8 +152,8 @@ const V = {
     let grid = DAYS.map(d => `<div class="dow">${d.replace('ال', '')}</div>`).join('');
     for (let i = 0; i < cells; i++) {
       const s = plus(start, i);
-      const items = [...eventsOn(s).map(e => [kindOf(e), e.title]), ...repliesOn(s).map(r => ['reply', 'رد: ' + r.title])];
-      grid += `<button type="button" class="day${s.slice(0, 7) !== ym ? ' out' : ''}${s === t ? ' now' : ''}${s === sel ? ' sel' : ''}" data-day="${s}" aria-pressed="${s === sel}" aria-label="${dlong(s)}${items.length ? '، ' + items.length + ' بنود' : ''}"><b>${+s.slice(8)}</b>${items.slice(0, 3).map(([k, x]) => `<span class="pill ${k}">${esc(x)}</span>`).join('')}${items.length > 3 ? `<small>+${items.length - 3}</small>` : ''}</button>`;
+      const items = [...eventsOn(s).map(e => e.until && s !== e.date && s !== e.until ? [kindOf(e) + ' stretch', '', 1] : [kindOf(e), s === e.until && s !== e.date ? 'ينتهي: ' + e.title : e.title]), ...repliesOn(s).map(r => r.wait ? ['other', 'تابع: ' + r.title] : ['reply', 'رد: ' + r.title])].sort((a, b) => (a[2] || 0) - (b[2] || 0));
+      grid += `<button type="button" class="day${s.slice(0, 7) !== ym ? ' out' : ''}${s === t ? ' now' : ''}${s === sel ? ' sel' : ''}" data-day="${s}" aria-pressed="${s === sel}" aria-label="${dlong(s)}${items.length ? '، ' + items.length + (items.length > 2 ? ' بنود' : ' بند') : ''}"><b>${+s.slice(8)}</b>${items.slice(0, 3).map(([k, x]) => `<span class="pill ${k}">${esc(x)}</span>`).join('')}${items.length > 3 ? `<small>+${items.length - 3}</small>` : ''}</button>`;
     }
     const list = [...eventsOn(sel).map(e => [e.time || '', eventRow(e)]), ...classesOn(D(sel).getDay()).map(c => [c.start || '', classRow(c)]), ...repliesOn(sel).map(r => ['~', replyRow(r)])].sort((a, b) => a[0].localeCompare(b[0])).map(x => x[1]).join('');
     return hero() + `<div class="cal"><section><div class="head"><h2>${MON[m - 1]} ${y}</h2><button type="button" class="sq" data-mv="-1">السابق</button><button type="button" class="sq" data-mv="0">اليوم</button><button type="button" class="sq" data-mv="1">التالي</button></div><div class="grid" id="grid">${grid}</div></section><section><h3>${dlong(sel)}</h3><small>${away(diff(t, sel))}</small>${list ? `<ul class="list">${list}</ul>` : '<p style="padding-block:14px">ما عندك شي في هذا اليوم.</p>'}<button type="button" class="sq" style="margin-top:12px" data-new="appt" data-on="${sel}">إضافة في هذا اليوم</button></section></div>`;
@@ -162,8 +169,8 @@ const V = {
     return h + (day ? '</ul>' : '') + past('اللي فات', old, e => eventRow(e, dlong(e.date)));
   },
   replies() {
-    const w = waiting(), done = data.replies.filter(r => r.done).sort((a, b) => String(b.received || b.due).localeCompare(String(a.received || a.due)));
-    return head('تنتظر ردك') + (w.length ? `<div class="cards">${w.map(replyCard).join('')}</div>` : empty('ما فيه أحد ينتظر ردك.', 'reply')) + past('رديت عليها', done, r => replyRow(r, r.received ? dlong(iso(new Date(r.received))) : ''));
+    const w = waiting(), a = awaiting(), done = data.replies.filter(r => r.done).sort((a, b) => String(b.received || b.due).localeCompare(String(a.received || a.due)));
+    return head('تنتظر ردك') + (w.length ? `<div class="cards">${w.map(replyCard).join('')}</div>` : empty('ما فيه أحد ينتظر ردك.', 'reply')) + '<div style="height:32px"></div>' + head('أنتظر ردهم') + (a.length ? `<div class="cards">${a.map(replyCard).join('')}</div>` : empty('ما تنتظر رد من أحد.', 'wait')) + past('خلصت', done, r => replyRow(r, r.received ? dlong(iso(new Date(r.received))) : ''));
   },
   people() {
     if (!data.people.length) return head('الأشخاص') + empty('ما أضفت أحد للحين.', 'person');
@@ -302,7 +309,9 @@ async function save() {
   if (type === 'cls') v.day = +v.day;
   if (type === 'note') v.updated = new Date().toISOString();
   if (col === 'events') { v.kind = type; v.repeat ??= 'none'; }
-  if (type === 'reply') v.done = false;
+  if (col === 'replies') { v.done = false; v.wait = type === 'wait'; }
+  if (v.until && v.until <= v.date) return ferr('تاريخ النهاية لازم يكون بعد البداية.');
+  if (v.until && v.repeat && v.repeat !== 'none') return ferr('الفترة اللي لها نهاية ما تتكرر. اختر واحد منهم.');
   if (!db) return ferr('الموقع مو متصل بالحفظ حاليًا. انتظر ثواني وجرّب.');
   busy = true; $('save').disabled = true; ferr();
   try {
@@ -359,10 +368,10 @@ $('view').addEventListener('click', e => {
   const s = b.dataset;
   if (s.day) { sel = s.day; ym = sel.slice(0, 7); render(); }
   else if (s.mv) go(+s.mv);
-  else if (s.done) patch('replies', s.done, { done: true }, 'تمام، انشال من القائمة');
+  else if (s.done) patch('replies', s.done, { done: true }, 'تمام، انتقل لـ"خلصت"');
   else if (s.later) patch('replies', s.later, { due: plus(today(), 1) }, 'بذكّرك بكرة');
   else if (s.new) add(s.new, s.on);
-  else if (s.edit) { const o = data[s.edit].find(x => x.id === s.id); if (o) open(s.edit === 'events' ? kindOf(o) : TYPE_OF[s.edit], o.id, o); }
+  else if (s.edit) { const o = data[s.edit].find(x => x.id === s.id); if (o) open(s.edit === 'events' ? kindOf(o) : s.edit === 'replies' ? (o.wait ? 'wait' : 'reply') : TYPE_OF[s.edit], o.id, o); }
 });
 // سحب الشهر بالإصبع: الشهر الجاي على اليسار
 let from = null;

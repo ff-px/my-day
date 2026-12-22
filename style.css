@@ -78,6 +78,7 @@ h3{font-size:18px;font-weight:700}
 .pill{font-size:13px;line-height:1.55;padding:1px 7px;border-radius:7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .appt{background:var(--orangebg);color:var(--orange)}
 .exam{background:var(--bluebg);color:var(--blue)}
+.pill.stretch{height:5px;padding:0;border-radius:3px;background:currentColor;opacity:.45}
 .other,.reply{background:var(--rosebg);color:var(--rose)}
 
 /* القوائم والبطاقات */
