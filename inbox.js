@@ -1,21 +1,30 @@
-// الإضافات التلقائية من الإيميل توصل كصندوق وارد، والموقع يدمجها هنا.
+// الإضافات من الإيميل ومن محادثة كلاود توصل كصندوق وارد، والموقع يدمجها هنا.
+// اللي من الإيميل يندمج تلقائي، واللي من المحادثة ينتظر موافقتك (needsOk).
 // قاعدة وحدة للدمج: الرسالة الأحدث تحدّث البند، والرسالة نفسها ما تمسح تعديلك ولا ترجّع شي حذفته.
 
 // أي رسالة قبل 22 ديسمبر 2026 بتوقيت الرياض ما تدخل الموقع.
 const SINCE = '2026-12-21T21:00:00Z';
 
-const DATE = /^\d{4}-\d\d-\d\d$/, TIME = /^\d\d:\d\d$/, MAIL = /^https:\/\/mail\.google\.com\//;
+const DATE = /^\d{4}-\d\d-\d\d$/, TIME = /^\d\d:\d\d$/, MAIL = /^https:\/\/mail\.google\.com\//, WEB = /^https:\/\/[^\s"'<>]+$/;
 const text = max => v => typeof v === 'string' ? v.trim().slice(0, max) : undefined;
 const match = re => v => typeof v === 'string' && re.test(v) ? v : undefined;
 const oneOf = list => v => list.includes(v) ? v : undefined;
 const flag = v => typeof v === 'boolean' ? v : undefined;
+const count = v => Number.isInteger(v) && v >= 1 && v <= 7 ? v : undefined;
+const steps = v => Array.isArray(v) ? v.slice(0, 60).map(x => ({ t: text(200)(x?.t ?? x), done: x?.done === true })).filter(x => x.t) : undefined;
 
 const FIELDS = {
-  events: { title: text(200), date: match(DATE), until: match(DATE), src: oneOf(['mail', 'chat']), time: match(TIME), end: match(TIME), place: text(300), with: text(120), note: text(1000), kind: oneOf(['appt', 'exam', 'other']), received: text(40) },
+  events: { title: text(200), date: match(DATE), until: match(DATE), src: oneOf(['mail', 'chat']), project: text(80), time: match(TIME), end: match(TIME), place: text(300), with: text(120), note: text(1000), kind: oneOf(['appt', 'exam', 'other']), received: text(40) },
   replies: { title: text(200), from: text(120), email: text(200), subject: text(200), due: match(DATE), note: text(1000), url: match(MAIL), done: flag, wait: flag, src: oneOf(['mail', 'chat']), received: text(40) },
-  people: { name: text(120), role: text(200), email: text(200), phone: text(40), social: text(200), received: text(40) }
+  people: { name: text(120), role: text(200), email: text(200), phone: text(40), social: text(200), received: text(40) },
+  projects: { title: text(200), about: text(1000), due: match(DATE), people: text(300), folder: match(WEB), steps, src: oneOf(['chat']), received: text(40) },
+  files: { name: text(200), url: match(WEB), project: text(80), state: oneOf(['draft', 'done']), note: text(1000), src: oneOf(['chat']), received: text(40) },
+  ideas: { body: text(2000), src: oneOf(['chat']), received: text(40) },
+  notes: { title: text(200), body: text(4000), project: text(80), src: oneOf(['chat']), received: text(40) },
+  links: { title: text(200), url: match(WEB), group: text(80), project: text(80), src: oneOf(['chat']), received: text(40) },
+  habits: { title: text(200), goal: count, src: oneOf(['chat']), received: text(40) }
 };
-const NEEDED = { events: ['title', 'date', 'received'], replies: ['title', 'received'], people: ['name', 'received'] };
+const NEEDED = { events: ['title', 'date', 'received'], replies: ['title', 'received'], people: ['name', 'received'], projects: ['title', 'received'], files: ['name', 'url', 'received'], ideas: ['body', 'received'], notes: ['body', 'received'], links: ['title', 'url', 'received'], habits: ['title', 'received'] };
 
 // يرجع البند بعد الدمج، أو null إذا ما فيه شي يتغير.
 export function merge(type, raw, old) {
@@ -34,12 +43,36 @@ export function merge(type, raw, old) {
     }
   } else if (old) {
     if (Date.parse(v.received) <= Date.parse(old.received)) return null;
+    if (type === 'projects' && v.steps) v.steps = mergeSteps(old.steps, v.steps, v.received.slice(0, 10));
+    if (type === 'files') {
+      v.updated = v.received;
+      // الرابط الجديد يصير هو الأساسي، والقديم يبقى في النسخ السابقة
+      if (v.url && old.url && v.url !== old.url) v.versions = [{ url: old.url, at: old.updated || old.received || '' }, ...(old.versions || [])].slice(0, 20);
+    }
+    if (type === 'notes') v.updated = v.received;
     return { ...old, ...v, gone: false, ...(type === 'replies' && { done: !!v.done, wait: !!v.wait }) };
   }
   if (NEEDED[type].some(k => !v[k]) || v.done) return null;
   if (type === 'events') { v.kind ??= 'appt'; v.repeat = 'none'; }
+  if (type === 'projects') { v.state = 'active'; v.steps ??= []; }
+  if (type === 'files') v.state ??= 'draft';
+  if (type === 'habits') { v.goal ??= 7; v.color = 'orange'; }
+  if (type === 'files' || type === 'notes') v.updated = v.received;
   return { ...v, mail: true };
 }
+
+// خطواتك وعلامات الصح تبقى مثل ما هي، والجديد ينضاف تحتها
+function mergeSteps(old = [], fresh, day) {
+  const out = old.map(x => ({ ...x }));
+  for (const x of fresh) {
+    const same = out.find(o => o.t.trim() === x.t);
+    if (!same) out.push(x.done ? { ...x, doneAt: day } : x); else if (x.done && !same.done) Object.assign(same, { done: true, doneAt: day });
+  }
+  return out;
+}
+
+// ملف وافقت عليه قبل يتحدث لحاله، وأي شي ثاني من المحادثة ينتظر موافقتك.
+export const needsOk = (type, raw, old) => raw?.src === 'chat' && !(type === 'files' && old && !old.gone);
 
 export function parse(doc) {
   try { return { type: doc.type, id: String(doc.id), data: JSON.parse(doc.json) }; } catch { return null; }
