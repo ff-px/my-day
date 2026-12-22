@@ -155,6 +155,13 @@ const head = t => `<div class="head"><h2>${t}</h2></div>`;
 const EMPTY = { appt: 'agenda', exam: 'exams', cls: 'week', note: 'notes', link: 'links', person: 'people', reply: 'replies', wait: 'replies', habit: 'habits', log: 'logs', project: 'projects' };
 const empty = (t, k) => `<div class="empty">${icon(EMPTY[k])}<p>${t}</p><button type="button" class="go" data-new="${k}">${k === 'wait' ? 'سجّل رد تنتظره' : 'أضف ' + TYPES[k]}</button></div>`;
 const join = a => a.filter(Boolean).join('، ');
+// خانة يوم: في التقويم تختاره (day)، وفي شريط "اليوم" توديك له (see)
+function dayCell(s, act) {
+  const t = today(), items = [...eventsOn(s).map(e => e.until && s !== e.date && s !== e.until ? [tone(e) + ' stretch', '', 1] : [tone(e), s === e.until && s !== e.date ? 'ينتهي: ' + e.title : e.title]), ...projectsOn(s).map(p => ['appt', 'تسليم: ' + p.title]), ...repliesOn(s).map(r => r.wait ? ['other', 'تابع: ' + r.title] : ['reply', 'رد: ' + r.title])].sort((a, b) => (a[2] || 0) - (b[2] || 0));
+  const cls = act === 'day' ? `day${s.slice(0, 7) !== ym ? ' out' : ''}${s === t ? ' now' : ''}${s === sel ? ' sel' : ''}` : `day${s === t ? ' now' : ''}`;
+  return `<button type="button" class="${cls}" data-${act}="${s}"${act === 'day' ? ` aria-pressed="${s === sel}"` : ''} aria-label="${dlong(s)}${items.length ? '، ' + items.length + (items.length > 2 ? ' بنود' : ' بند') : ''}">${act === 'see' ? `<em>${DAYS[D(s).getDay()].replace('ال', '')}</em>` : ''}<b>${+s.slice(8)}</b>${items.slice(0, 3).map(([k, x]) => `<span class="pill ${k}">${esc(x)}</span>`).join('')}${items.length > 3 ? `<small>+${items.length - 3}</small>` : ''}</button>`;
+}
+const weekStrip = () => `<div class="grid strip" role="group" aria-label="7 أيام الجاية">${[0, 1, 2, 3, 4, 5, 6].map(i => dayCell(plus(today(), i), 'see')).join('')}</div>`;
 const auto = x => x.mail && x.src !== 'chat' ? ' <span class="tag auto">من الإيميل</span>' : '';
 const rich = s => esc(s).replace(/https:\/\/(?:(?!&#(?:34|39|60|62);)[^\s])+/g, u => `<a href="${u}" target="_blank" rel="noopener">${u}</a>`);
 
@@ -314,7 +321,7 @@ const V = {
     const box = (title, body) => `<section class="box"><h2>${title}</h2>${body}</section>`;
     const projects = active().slice(0, 4), wd = new Date().getDay();
     // يومك أول، وبعده الاختبارات، وبعدها الباقي
-    return hero() + quickBar() + pendBox() + `<div class="cols now"><div>${box('جدول اليوم', list ? `<ul class="list">${list}</ul>` : '<p class="calm">يومك فاضي.</p>')}</div><div>${due.length ? box('ردود ومتابعات', `<ul class="list">${due.map(r => replyRow(r)).join('')}</ul>`) : ''}</div></div>` + examBox()
+    return hero() + weekStrip() + quickBar() + pendBox() + `<div class="cols now"><div>${box('جدول اليوم', list ? `<ul class="list">${list}</ul>` : '<p class="calm">يومك فاضي.</p>')}</div><div>${due.length ? box('ردود ومتابعات', `<ul class="list">${due.map(r => replyRow(r)).join('')}</ul>`) : ''}</div></div>` + examBox()
       + `<div class="cols"><div>${next ? box('بكرة', `<ul class="list">${next}</ul>`) : ''}${pinned.length ? box('ملاحظات مثبتة', `<div class="cards">${pinned.map(noteCard).join('')}</div>`) : ''}`
       + (projects.length ? box('مشاريعي', `<ul class="list">${projects.map(projectRow).join('')}</ul>`) : '')
       + '</div><div>'
@@ -387,11 +394,7 @@ ${list.some(l => l.formal) ? `<div class="kinds switch" role="group" aria-label=
     const [y, m] = ym.split('-').map(Number), first = new Date(y, m - 1, 1), start = plus(iso(first), -first.getDay()), t = today();
     const cells = Math.ceil((first.getDay() + new Date(y, m, 0).getDate()) / 7) * 7;
     let grid = DAYS.map(d => `<div class="dow">${d.replace('ال', '')}</div>`).join('');
-    for (let i = 0; i < cells; i++) {
-      const s = plus(start, i);
-      const items = [...eventsOn(s).map(e => e.until && s !== e.date && s !== e.until ? [tone(e) + ' stretch', '', 1] : [tone(e), s === e.until && s !== e.date ? 'ينتهي: ' + e.title : e.title]), ...projectsOn(s).map(p => ['appt', 'تسليم: ' + p.title]), ...repliesOn(s).map(r => r.wait ? ['other', 'تابع: ' + r.title] : ['reply', 'رد: ' + r.title])].sort((a, b) => (a[2] || 0) - (b[2] || 0));
-      grid += `<button type="button" class="day${s.slice(0, 7) !== ym ? ' out' : ''}${s === t ? ' now' : ''}${s === sel ? ' sel' : ''}" data-day="${s}" aria-pressed="${s === sel}" aria-label="${dlong(s)}${items.length ? '، ' + items.length + (items.length > 2 ? ' بنود' : ' بند') : ''}"><b>${+s.slice(8)}</b>${items.slice(0, 3).map(([k, x]) => `<span class="pill ${k}">${esc(x)}</span>`).join('')}${items.length > 3 ? `<small>+${items.length - 3}</small>` : ''}</button>`;
-    }
+    for (let i = 0; i < cells; i++) grid += dayCell(plus(start, i), 'day');
     const list = [...eventsOn(sel).map(e => [e.time || '', eventRow(e)]), ...classesOn(D(sel).getDay()).map(c => [c.start || '', classRow(c)]), ...projectsOn(sel).map(p => ['', projectRow(p)]), ...repliesOn(sel).map(r => ['~', replyRow(r)])].sort((a, b) => a[0].localeCompare(b[0])).map(x => x[1]).join('');
     return `<div class="cal"><section><div class="head"><h2>${MON[m - 1]} ${y}</h2><button type="button" class="sq" data-mv="-1">السابق</button><button type="button" class="sq" data-mv="0">اليوم</button><button type="button" class="sq" data-mv="1">التالي</button></div><div class="grid" id="grid">${grid}</div></section><section><h3>${dlong(sel)}</h3><small>${away(diff(t, sel))}</small>${list ? `<ul class="list">${list}</ul>` : '<p style="padding-block:14px">ما عندك شي في هذا اليوم.</p>'}<button type="button" class="sq" style="margin-top:12px" data-new="appt" data-on="${sel}">إضافة في هذا اليوم</button></section></div>`;
   },
@@ -821,6 +824,7 @@ $('view').addEventListener('click', e => {
   else if (s.words) { showFormal = s.words === 'formal'; render(); }
   else if (b.id === 'install') { installer?.prompt(); installer = null; render(); }
   else if (s.day) { sel = s.day; ym = sel.slice(0, 7); render(); }
+  else if (s.see) { sel = s.see; ym = sel.slice(0, 7); location.hash = 'calendar'; }
   else if (s.mv) go(+s.mv);
   else if (s.copy) copy(s.copy, 'انتسخ الإيميل، الصقه في بحث Gmail');
   else if (s.done) patch('replies', s.done, { done: true, doneAt: today() }, 'تمام، انتقل لـ"خلصت"');
