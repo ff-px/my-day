@@ -97,7 +97,7 @@ textarea{min-height:110px;resize:vertical}
 @media(max-width:700px){#gate{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr}#gate .box{align-content:start}}
 </style></head><body>
 <p id="boot" style="padding:24px">جاري الفتح…</p>
-<section id="gate" hidden><div class="side"><div class="num" id="gnum"></div><p id="gday"></p></div><div class="box"><h2 id="gt"></h2><form id="gf"><label><span>الإيميل</span><input id="ge" type="email" autocomplete="username" dir="ltr" required></label><label id="gpl"><span>الرمز</span><input id="gp" type="password" dir="ltr" autocomplete="current-password"></label><label class="chk" id="gsl"><input id="gs" type="checkbox"><span>خلني داخل على هذا الجهاز</span></label><p id="msg" role="alert"></p><button class="go" id="gb"></button><button type="button" class="lnk" id="gforgot">نسيت الرمز</button><button type="button" class="lnk" id="gnew"></button></form></div></section>
+<section id="gate" hidden><div class="side"><div class="num" id="gnum"></div><p id="gday"></p></div><div class="box"><h2 id="gt"></h2><form id="gf"><label id="gel"><span>الإيميل</span><input id="ge" type="email" autocomplete="username" dir="ltr" required></label><label id="gpl"><span>الرمز</span><input id="gp" type="password" inputmode="numeric" dir="ltr" autocomplete="current-password"></label><label class="chk" id="gsl"><input id="gs" type="checkbox"><span>خلني داخل على هذا الجهاز</span></label><p id="msg" role="alert"></p><button class="go" id="gb"></button><button type="button" class="lnk" id="gforgot">نسيت الرمز</button><button type="button" class="lnk" id="gnew"></button></form></div></section>
 <div id="app" hidden>
 <header><div class="in top"><div><div class="num" id="hnum"></div><div class="today" id="hday"></div></div>
 <div><h1 id="hlab"></h1><p class="next" id="hnext"></p><p id="hsub"></p></div></div></header>
@@ -107,7 +107,7 @@ textarea{min-height:110px;resize:vertical}
 </div>
 <div id="toast" role="status" hidden><span></span><button hidden>تراجع</button></div>
 <script type="module">
-import{onUser,enter,reset,leave,dbFor}from"./store.js";
+import{onUser,enter,reset,leave,resetEmail,setPass,dbFor}from"./store.js?v=2";
 {
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const TABS=[['calendar','التقويم'],['agenda','المواعيد'],['exams','الاختبارات'],['week','الجدول'],['notes','الملاحظات'],['links','الروابط']];
@@ -204,16 +204,19 @@ addEventListener('hashchange',render);
 let last=today();setInterval(()=>{if(today()!=last){if(sel==last){sel=today();ym=sel.slice(0,7)}last=today();render()}else hero()},30000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});
 let subs=[],mode='in';
-const M={in:['ادخل برمزك','دخول','أول مرة؟ سجّل رمزك'],new:['سجّل رمزك','تسجيل ودخول','عندي رمز'],forgot:['استعادة الرمز','أرسل لي رابط الاستعادة','رجوع للدخول']};
+const par=new URLSearchParams(location.search);let oob=par.get('mode')=='resetPassword'?par.get('oobCode'):null;
+const done=async()=>{oob=null;history.replaceState(null,'',location.pathname)};
+const M={in:['ادخل برمزك','دخول','أول مرة؟ سجّل رمزك'],new:['سجّل رمزك','تسجيل ودخول','عندي رمز'],forgot:['استعادة الرمز','أرسل لي رابط الاستعادة','رجوع للدخول'],set:['اختر رمز جديد','حفظ ودخول','رجوع للدخول']};
 const say=(t,bad)=>{$('msg').textContent=t;$('msg').className=bad?'err':''};
-function gate(m){mode=m;const x=M[m];$('gt').textContent=x[0];$('gb').textContent=x[1];$('gnew').textContent=x[2];$('gpl').hidden=$('gsl').hidden=$('gforgot').hidden=m=='forgot';if(m=='new')$('gforgot').hidden=true;$('gp').autocomplete=m=='new'?'new-password':'current-password';say('')}
-const AE={'auth/invalid-credential':'الإيميل أو الرمز غلط.','auth/wrong-password':'الإيميل أو الرمز غلط.','auth/user-not-found':'الإيميل أو الرمز غلط.','auth/invalid-email':'الإيميل مو صحيح.','auth/too-many-requests':'محاولات كثيرة. انتظر شوي أو استعد الرمز.','auth/email-already-in-use':'هذا الإيميل مسجل. ادخل برمزك أو استعده.','auth/weak-password':'الرمز ضعيف. خله 8 خانات أو أكثر.','auth/operation-not-allowed':'التسجيل الجديد مقفل.','auth/admin-restricted-operation':'التسجيل الجديد مقفل.'};
-$('gforgot').onclick=()=>gate('forgot');$('gnew').onclick=()=>gate(mode=='in'?'new':'in');
-$('gf').addEventListener('submit',async e=>{e.preventDefault();const m=$('ge').value.trim(),p=$('gp').value;if(mode!='forgot'&&p.length<(mode=='new'?8:1))return say(mode=='new'?'الرمز لازم يكون 8 خانات أو أكثر.':'اكتب الرمز.',1);
- $('gb').disabled=true;say('لحظة…');try{if(mode=='forgot'){await reset(m);say('إذا الإيميل مسجل، بيوصلك رابط تحط منه رمز جديد. شيّك على البريد غير المرغوب.')}else{await enter(m,p,$('gs').checked,mode=='new');$('gp').value='';say('')}}catch(x){say(AE[x?.code]||'ما ضبط الاتصال. جرّب مرة ثانية.',1)}finally{$('gb').disabled=false}});
+function gate(m){mode=m;const x=M[m];$('gt').textContent=x[0];$('gb').textContent=x[1];$('gnew').textContent=x[2];$('gpl').hidden=$('gsl').hidden=$('gforgot').hidden=m=='forgot';if(m=='new'||m=='set')$('gforgot').hidden=true;$('gel').hidden=m=='set';$('gp').autocomplete=m=='new'||m=='set'?'new-password':'current-password';say('')}
+const AE={'auth/invalid-credential':'الإيميل أو الرمز غلط.','auth/wrong-password':'الإيميل أو الرمز غلط.','auth/user-not-found':'الإيميل أو الرمز غلط.','auth/invalid-email':'الإيميل مو صحيح.','auth/too-many-requests':'محاولات كثيرة. انتظر شوي أو استعد الرمز.','auth/email-already-in-use':'هذا الإيميل مسجل. ادخل برمزك أو استعده.','auth/weak-password':'الرمز ضعيف. جرّب رمز ثاني.','auth/expired-action-code':'الرابط انتهى. اطلب رابط جديد.','auth/invalid-action-code':'الرابط انتهى أو انستخدم. اطلب رابط جديد.','auth/operation-not-allowed':'التسجيل الجديد مقفل.','auth/admin-restricted-operation':'التسجيل الجديد مقفل.'};
+$('gforgot').onclick=()=>gate('forgot');$('gnew').onclick=()=>oob?done().then(()=>location.reload()):gate(mode=='in'?'new':'in');
+$('gf').addEventListener('submit',async e=>{e.preventDefault();const m=$('ge').value.trim(),p=$('gp').value.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)),fresh=mode=='new'||mode=='set';if(fresh&&!/^\d{4,}$/.test(p))return say('الرمز لازم يكون 4 أرقام أو أكثر.',1);if(mode=='in'&&!p)return say('اكتب الرمز.',1);
+ $('gb').disabled=true;say('لحظة…');try{if(mode=='set'){await setPass(oob,p);await done();gate('in');say('لحظة…');await leave();await enter(m,p,$('gs').checked);$('gp').value='';say('')}else if(mode=='forgot'){await reset(m);say('إذا الإيميل مسجل، بيوصلك رابط تحط منه رمز جديد. شيّك على البريد غير المرغوب.')}else{await enter(m,p,$('gs').checked,mode=='new');$('gp').value='';say('')}}catch(x){say(AE[x?.code]||'ما ضبط الاتصال. جرّب مرة ثانية.',1)}finally{$('gb').disabled=false}});
 $('out').onclick=()=>leave();
-onUser(u=>{subs.forEach(f=>f());subs=[];db=null;for(const c in data){data[c]=[];delete got[c]}$('q').value='';if($('dlg').open)$('dlg').close();$('toast').hidden=true;$('boot').hidden=true;$('gate').hidden=!!u;$('app').hidden=!u;status();render();
- if(!u){const d=new Date();$('gnum').textContent=d.getDate();$('gday').textContent=DAYS[d.getDay()]+'، '+MON[d.getMonth()]+' '+d.getFullYear();return gate('in')}
+onUser(u=>{subs.forEach(f=>f());subs=[];db=null;for(const c in data){data[c]=[];delete got[c]}$('q').value='';if($('dlg').open)$('dlg').close();$('toast').hidden=true;$('boot').hidden=true;$('gate').hidden=!!u&&!oob;$('app').hidden=!u||!!oob;status();render();
+ if(!u||oob){const d=new Date();$('gnum').textContent=d.getDate();$('gday').textContent=DAYS[d.getDay()]+'، '+MON[d.getMonth()]+' '+d.getFullYear();if(!oob)return gate('in')}
+ if(oob){gate('set');say('لحظة…');$('gb').disabled=true;resetEmail(oob).then(e=>{$('ge').value=e;say('');$('gp').focus()},x=>{done();gate('forgot');say(AE[x?.code]||'ما ضبط الاتصال. افتح الرابط مرة ثانية.',1)}).finally(()=>$('gb').disabled=false);return}
  db=dbFor(u.uid);const wait=setTimeout(()=>status('التحميل ماخذ وقت. تأكد من الاتصال.'),10000);subs.push(()=>clearTimeout(wait));
  for(const c in data)subs.push(db.collection(c).onSnapshot(s=>{data[c]=s.docs.map(d=>({...d.data(),id:d.id}));if(!s.metadata.fromCache)got[c]=1;if(Object.keys(got).length==4){clearTimeout(wait);status()}render()},()=>{clearTimeout(wait);status('انقطع الاتصال ببياناتك. حدّث الصفحة.')}))});
 }
