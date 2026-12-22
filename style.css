@@ -129,14 +129,6 @@ li+li{border-top:1px solid var(--line)}
 .card.exam{background:var(--bluebg);color:var(--blue)}
 .card.exam:hover{transform:translateY(-2px)}
 .card.exam small{color:inherit}
-.plan{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:12px}
-.plan button{display:grid;justify-items:center;align-content:center;gap:1px;min-height:78px;padding:6px 2px;border:1px dashed var(--line);border-radius:12px;line-height:1.35}
-.plan button:hover{background:var(--panel)}
-.plan .exam,.plan .exam:hover{background:var(--bluebg);border:0}
-.plan .c-green{border:0}
-.plan em,.plan i{font-style:normal;font-size:12px}
-.plan b{font-weight:700;font-size:18px}
-.plan button:not([class]) :is(em,i){color:var(--soft)}
 .big{font-size:50px;font-weight:700;line-height:1.1;display:block}
 .card p{margin-top:6px;white-space:pre-wrap}
 .card p a{color:var(--blue)}

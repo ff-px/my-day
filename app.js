@@ -427,27 +427,12 @@ ${list.some(l => l.formal) ? `<div class="kinds switch" role="group" aria-label=
     return head('الأشخاص') + (busy.length ? `<h3 class="group">بينكم شي مهم</h3>${cards(busy)}` : '') + (rest.length ? `<h3 class="group">${busy.length ? 'الباقين' : 'ما فيه شي مفتوح مع أحد'}</h3>${cards(rest)}` : '');
   },
   exams() {
-    // كل يوم من اليوم لين آخر اختبار: اختبار، أو مذاكرة محجوزة، أو فاضي تضغطه وتحجز
-    const plan = l => {
-      const t = today(), n = Math.min(diff(t, l.at(-1).date) + 1, 21), cells = [];
-      if (diff(t, l[0].date) > 20) return '';
-      let free = 0, both = '';
-      for (let i = 0; i < n; i++) {
-        const s = plus(t, i), ex = l.filter(e => e.date === s), st = eventsOn(s).filter(e => e.kind !== 'exam' && /مذاكر/.test(e.title)), name = `<em>${i ? DAYS[D(s).getDay()].replace('ال', '') : 'اليوم'}</em><b>${+s.slice(8)}</b>`;
-        if (ex.length > 1 && !both) both = ` انتبه، ${dlong(s)} فيه ${ex.length === 2 ? 'اختبارين' : ex.length + ' اختبارات'}.`;
-        if (!ex.length) free++;
-        cells.push(ex.length ? `<button type="button" class="exam" data-see="${s}" aria-label="${esc(dlong(s) + '، ' + ex.map(e => 'اختبار ' + e.title).join('، '))}">${name}<i>${ex.length === 1 ? 'اختبار' : ex.length === 2 ? 'اختبارين' : ex.length + ' اختبارات'}</i></button>`
-          : st.length ? `<button type="button" class="c-green" data-see="${s}" aria-label="${esc(dlong(s) + '، ' + st[0].title)}">${name}<i>مذاكرة</i></button>`
-          : `<button type="button" data-new="appt" data-on="${s}" data-title="${esc('مذاكرة ' + l.find(e => e.date > s).title)}" aria-label="احجز وقت مذاكرة يوم ${dlong(s)}">${name}<i>+</i></button>`);
-      }
-      return `<section class="box"><h3>خطة المذاكرة</h3><p class="calm">${free ? `عندك ${days(free)} بدون اختبار. اضغط يوم وتحجز فيه وقت مذاكرة.` : 'كل الأيام الجاية فيها اختبارات.'}${both}</p><div class="plan">${cells.join('')}</div></section>`;
-    };
     const all = data.events.filter(e => e.kind === 'exam').sort((a, b) => String(a.date).localeCompare(String(b.date)) || byTime(a, b)), next = all.filter(nextOf);
     const card = e => {
       const n = diff(today(), e.date);
       return btn('events', e.id, 'card exam', `<span class="big">${n < 2 ? away(n) : n}</span>${n < 2 ? '' : `<small>${n <= 10 ? (n === 2 ? 'يومين باقية' : 'أيام باقية') : 'يوم باقي'}</small>`}<h3>${esc(e.title)}</h3><small>${dlong(e.date)}، ${span(e.time, e.end)}${e.place ? '<br>' + esc(e.place) : ''}${e.note ? '<br>' + esc(e.note) : ''}</small>`);
     };
-    return head('اختباراتي') + (next.length ? plan(next) + `<div class="cards">${next.map(card).join('')}</div>` : empty('ما عندك اختبارات جاية.', 'exam')) + past('اختبارات خلصت', all.filter(e => !nextOf(e)).reverse(), e => eventRow(e, dlong(e.date)));
+    return head('اختباراتي') + (next.length ? `<div class="cards">${next.map(card).join('')}</div>` : empty('ما عندك اختبارات جاية.', 'exam')) + past('اختبارات خلصت', all.filter(e => !nextOf(e)).reverse(), e => eventRow(e, dlong(e.date)));
   },
   week() {
     if (!data.classes.length) return head('جدولي الأسبوعي') + empty('جدولك الأسبوعي فاضي. أضف حصصك مرة وحدة وتطلع لك كل أسبوع.', 'cls');
@@ -852,7 +837,7 @@ $('view').addEventListener('click', e => {
   else if (s.copy) copy(s.copy, 'انتسخ الإيميل، الصقه في بحث Gmail');
   else if (s.done) patch('replies', s.done, { done: true, doneAt: today() }, 'تمام، انتقل لـ"خلصت"');
   else if (s.later) patch('replies', s.later, { due: plus(today(), 1) }, 'بذكّرك بكرة');
-  else if (s.new) add(s.new, { ...(s.on && { date: s.on }), ...(s.title && { title: s.title }), ...(s.project && { project: s.project }) });
+  else if (s.new) add(s.new, { ...(s.on && { date: s.on }), ...(s.project && { project: s.project }) });
   else if (s.step || s.unstep) {
     const p = data.projects.find(x => x.id === s.pid), i = +(s.step ?? s.unstep), all = p ? stepsOf(p).map(x => ({ ...x })) : [];
     if (!all[i]) return;
