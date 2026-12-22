@@ -11,6 +11,7 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0)
 // مرتبة بمجموعات: يومك، ثم شغلك، ثم دراستك، ثم الباقي. FIRST أول قسم في كل مجموعة
 const TABS = [['today', 'اليوم'], ['calendar', 'التقويم'], ['agenda', 'المواعيد'], ['replies', 'الردود'], ['projects', 'المشاريع'], ['ideas', 'الأفكار'], ['notes', 'الملاحظات'], ['links', 'الروابط'], ['exams', 'الاختبارات'], ['week', 'الجدول'], ['logs', 'سجل التدريب'], ['habits', 'العادات'], ['people', 'الأشخاص'], ['review', 'مراجعة الأسبوع'], ['prefs', 'التخصيص']];
 const FIRST = ['projects', 'exams', 'habits'];
+const GROUPS = { projects: 'شغلي', exams: 'الدراسة والتدريب', habits: 'متابعتي' };
 const MAIN = 4; // أول أربعة تطلع تحت في الجوال، والباقي في "المزيد"
 const DAYS = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
 const MON = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
@@ -514,7 +515,7 @@ function render() {
   $('bnum').textContent = new Date().getDate();
   $('nav').innerHTML = TABS.map(item('item')).join('');
   $('tabs').innerHTML = TABS.slice(0, MAIN).map(item('')).join('') + `<button type="button" id="moreb" aria-haspopup="dialog"${TABS.slice(MAIN).some(x => x[0] === t) && !q ? ' aria-current="page"' : ''}>${icon('more')}<span>المزيد</span></button>`;
-  $('more').innerHTML = TABS.slice(MAIN).map(item('item')).join('') + `<button type="button" class="item" id="out2">${icon('out')}<span>خروج</span></button>`;
+  $('more').innerHTML = FIRST.map((f, i) => { const at = k => TABS.findIndex(x => x[0] === k); return `<h3>${GROUPS[f]}</h3><div class="tiles">${TABS.slice(at(f), FIRST[i + 1] ? at(FIRST[i + 1]) : undefined).map(item('item')).join('')}</div>`; }).join('') + `<button type="button" class="item" id="out2">${icon('out')}<span>خروج</span></button>`;
   $('names').innerHTML = data.people.map(p => `<option value="${esc(p.name)}">`).join('');
   $('view').innerHTML = q ? find(q) : V[t](sub());
   for (const [id, v, at] of typed) { const x = $(id); if (!x) continue; if (v) x.value = v; if (at) { x.focus({ preventScroll: true }); x.setSelectionRange(...at); } }

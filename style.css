@@ -390,7 +390,10 @@ label.chk{display:flex;gap:10px;align-items:center}
   #tabs [aria-current] svg{color:var(--mark)}
   #tabs .count{position:absolute;top:2px;inset-inline-start:calc(50% + 6px);margin:0;min-width:18px;padding:0 5px;line-height:18px}
   #more{margin-block-end:12px}
-  #more[open]{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:16px}
+  #more[open]{padding:16px}
+  #more h3{font-size:15px;margin:0 4px 6px}
+  .tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:16px}
+  #more #out2{flex-direction:row;min-height:48px;width:100%;gap:8px}
   #more .item{flex-direction:column;justify-content:center;gap:4px;min-height:80px;margin:0;padding:8px 4px;background:var(--panel);text-align:center;font-size:14px;line-height:1.4}
   #more .item[aria-current]{background:var(--line)}
   #toast{inset-block-end:calc(84px + env(safe-area-inset-bottom))}
