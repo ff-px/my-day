@@ -1,18 +1,18 @@
 import config from './config.js?v=4';
-import { onUser, enter, reset, leave, resetEmail, setPass, dbFor, saving, passed, verify, forget, remind, stays, onFail, login, revoke, lastCopy, keepCopy, wipe } from './store.js?v=28';
-import { DAYS, MON, pad, iso, D, plus, diff, today, nowTime, t12, span, dlong, dshort, days, away, weekStart, REP, repeats, inWeeks, occurs, times, repText, mins, clockOf, slot, clash, free, spread } from './days.js?v=28';
-import { norm, wordsOf, score, paint } from './search.js?v=28';
-import pages from './pages.js?v=28';
-import { stock, trial, pin, current, tidy } from './update.js?v=28';
-import { merge, parse, needsOk } from './inbox.js?v=28';
-import { read } from './sentence.js?v=28';
-import { ratios, num } from './ratios.js?v=28';
-import { rewriteText, deckText, cvText, storyText, readRewrite } from './training.js?v=28';
-import { pack, unpack } from './backup.js?v=28';
-import { nudgeText, postDraft, postPrompt, finished, prepText, readPoints, askLink, askFits } from './words.js?v=28';
-import { islamic, matches, newsPrompt, isNews } from './occasions.js?v=28';
-import * as M from './music.js?v=28';
-import { plan, SPAN, works, address, unplug } from './alerts.js?v=28';
+import { onUser, enter, reset, leave, resetEmail, setPass, dbFor, saving, passed, verify, forget, remind, stays, onFail, login, revoke, lastCopy, keepCopy, wipe } from './store.js?v=29';
+import { DAYS, MON, pad, iso, D, plus, diff, today, nowTime, t12, span, dlong, dshort, days, away, weekStart, REP, repeats, inWeeks, occurs, times, repText, mins, clockOf, slot, clash, free, spread } from './days.js?v=29';
+import { norm, wordsOf, score, paint } from './search.js?v=29';
+import pages from './pages.js?v=29';
+import { stock, trial, pin, current, tidy } from './update.js?v=29';
+import { merge, parse, needsOk } from './inbox.js?v=29';
+import { read } from './sentence.js?v=29';
+import { ratios, num } from './ratios.js?v=29';
+import { rewriteText, deckText, cvText, storyText, readRewrite } from './training.js?v=29';
+import { pack, unpack } from './backup.js?v=29';
+import { nudgeText, postDraft, postPrompt, finished, prepText, readPoints, askLink, askFits } from './words.js?v=29';
+import { islamic, matches, newsPrompt, isNews } from './occasions.js?v=29';
+import * as M from './music.js?v=29';
+import { plan, SPAN, works, address, unplug } from './alerts.js?v=29';
 
 const VERSION = Number(new URL(import.meta.url).searchParams.get('v'));
 const $ = id => document.getElementById(id);
@@ -2231,7 +2231,7 @@ if (!oob && !DEMO) {
     try { render(); } catch (e) { console.error(e); }
   }
 }
-if (CHECK) import('./check.js?v=28');
+if (CHECK) import('./check.js?v=29');
 else {
   document.addEventListener('visibilitychange', () => refresh());
   addEventListener('pageshow', () => refresh());

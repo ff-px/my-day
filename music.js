@@ -154,6 +154,11 @@ export function gone(id) { queue = queue.filter(t => t.id !== id); if (now?.id =
 
 /* ---------- التشغيل ---------- */
 const box = new Audio();
+// الآيفون يسكّر الصوت إذا وصلت أغنية لنهايتها والموقع مو قدامك، وما يفتحه للي بعدها. فنخليها تعيد نفسها، وأول ما ترجع لأولها ننتقل للي بعدها
+box.loop = true;
+let last = 0; // آخر مكان وصلته الأغنية. لو رجعت قبله بدون ما نرجعها إحنا، يعني خلصت
+// نقول للآيفون إن هذا مشغل أغاني، عشان ما يوقفه إذا طلعت من التطبيق أو قفلت الجوال
+const role = x => { try { if (navigator.audioSession) navigator.audioSession.type = x; } catch {} };
 let queue = [], now = null, repeat = 'all', mixed = false, onPaint = () => {}, onFail = () => {}, ask = 0, lost = 0;
 const ready = new Map(); // id ← رابط جاهز للتشغيل. اللي بعدها يتجهز قبل ما تخلص الحالية، عشان تشتغل على طول والجوال مقفل
 export const listen = (paint, fail) => { onPaint = paint; onFail = fail; };
@@ -166,19 +171,22 @@ async function load(t) {
   const s = sounds ? sounds.get(t.id) : base && await wait(base.transaction('sound').objectStore('sound').get(t.id));
   if (s && !ready.has(t.id)) ready.set(t.id, URL.createObjectURL(new Blob([s.buf], { type: s.type })));
 }
+const near = () => [step(1), step(2), step(-1)];
+const soon = () => Promise.all(near().map(load)).then(tidyUp, () => {});
 function tidyUp() {
-  const keep = new Set([now, step(1), step(-1)].map(t => t?.id));
+  const keep = new Set([now, ...near()].map(t => t?.id));
   for (const [id, u] of ready) if (!keep.has(id)) { if (u.startsWith('blob:')) URL.revokeObjectURL(u); ready.delete(id); }
 }
 function card() {
   if (!('mediaSession' in navigator)) return;
   navigator.mediaSession.metadata = now && new MediaMetadata({ title: now.title, artist: now.artist || '', artwork: [{ src: now.art || new URL('icon-512.png', location.href).href, sizes: now.art ? '600x600' : '512x512' }] });
 }
-const start = () => box.play().catch(e => { if (e.name !== 'AbortError') onPaint(); });
+const start = () => { role('playback'); return box.play().catch(e => { if (e.name !== 'AbortError') onPaint(); }); };
 function begin() {
+  last = 0;
   box.src = ready.get(now.id);
   start(); card(); onPaint();
-  Promise.all([load(step(1)), load(step(-1))]).then(tidyUp, () => {});
+  soon();
 }
 function to(t) {
   if (!t) return;
@@ -204,32 +212,40 @@ export const jump = id => to(queue.find(t => t.id === id));
 export const next = () => to(step(1));
 export const prev = () => { if (box.currentTime > 4) seek(0); else to(step(-1)); };
 export const toggle = () => { if (!now) return; if (box.paused) start(); else box.pause(); };
-export const seek = s => { box.currentTime = Math.max(0, Math.min(s, box.duration || 0)); place(); };
+export const seek = s => { box.currentTime = last = Math.max(0, Math.min(s, box.duration || 0)); place(); };
 export function mix() {
   mixed = !mixed;
   queue = mixed ? [now, ...shuffle(plain.filter(t => t.id !== now?.id && queue.some(q => q.id === t.id)))].filter(Boolean) : plain.filter(t => queue.some(q => q.id === t.id));
-  Promise.all([load(step(1)), load(step(-1))]).then(tidyUp, () => {});
+  soon();
   onPaint();
 }
 export const again = () => { repeat = repeat === 'all' ? 'one' : repeat === 'one' ? 'off' : 'all'; onPaint(); };
 export function stop() {
-  ask++; now = null; queue = [];
+  ask++; now = null; queue = []; last = 0;
   box.pause(); box.removeAttribute('src'); box.load();
   for (const u of ready.values()) if (u.startsWith('blob:')) URL.revokeObjectURL(u);
-  ready.clear(); card(); onPaint();
+  ready.clear(); role('auto'); card(); onPaint();
 }
 const place = () => { try { if (box.duration > 0 && Number.isFinite(box.duration)) navigator.mediaSession?.setPositionState?.({ duration: box.duration, position: Math.min(box.currentTime, box.duration), playbackRate: 1 }); } catch {} };
 for (const e of ['play', 'pause', 'timeupdate', 'durationchange']) box.addEventListener(e, () => onPaint(e));
-box.addEventListener('playing', () => { lost = 0; place(); });
-box.addEventListener('ended', () => {
-  if (repeat === 'one' || queue.length === 1 && repeat === 'all') { box.currentTime = 0; start(); }
-  else if (repeat === 'all' || queue.at(-1)?.id !== now?.id) next();
-  else onPaint();
-});
+box.addEventListener('playing', () => { lost = 0; place(); keys(); });
+function over() {
+  const at = box.currentTime, back = now && at < 3 && last > at + 1 && last > box.duration / 2;
+  last = at;
+  if (!back) return;
+  if (repeat === 'one' || queue.length === 1 && repeat === 'all') place();
+  else if (repeat === 'all' || queue.at(-1)?.id !== now.id) next();
+  else { box.pause(); onPaint(); }
+}
+for (const e of ['seeking', 'timeupdate']) box.addEventListener(e, over);
 // أغنية خربانة: نقول لك ونكمل على اللي بعدها، ونوقف إذا كلها ما اشتغلت
 box.addEventListener('error', () => {
   if (!now || !box.getAttribute('src')) return;
   onFail(now);
   if (++lost < queue.length) next(); else stop();
 });
-if ('mediaSession' in navigator) for (const [k, f] of [['play', start], ['pause', () => box.pause()], ['nexttrack', next], ['previoustrack', prev], ['seekto', d => seek(d.seekTime)]]) try { navigator.mediaSession.setActionHandler(k, f); } catch {}
+// أزرار شاشة القفل. نعيدها مع كل أغنية، لأن الآيفون يبدّل السابق والتالي بأزرار 10 ثواني إذا انحطت قبل ما يبدأ الصوت
+function keys() {
+  if ('mediaSession' in navigator) for (const [k, f] of [['play', start], ['pause', () => box.pause()], ['nexttrack', next], ['previoustrack', prev], ['seekto', d => seek(d.seekTime)], ['seekbackward', null], ['seekforward', null]]) try { navigator.mediaSession.setActionHandler(k, f); } catch {}
+}
+keys();
