@@ -29,7 +29,7 @@ if (new URLSearchParams(location.search).has('demo')) {
   root.dataset.demo = '';
   const m = document.createElement('script');
   m.type = 'importmap';
-  m.textContent = '{"imports":{"./store.js?v=27":"./demo.js?v=27"}}';
+  m.textContent = '{"imports":{"./store.js?v=28":"./demo.js?v=28"}}';
   document.head.append(m);
 }
 </script>
@@ -38,7 +38,7 @@ if (new URLSearchParams(location.search).has('demo')) {
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="apple-mobile-web-app-title" content="يومي">
 <link rel="preload" href="font/alexandria-arabic.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=27">
+<link rel="stylesheet" href="style.css?v=28">
 </head>
 <body>
 <p id="boot">جاري الفتح…</p>
@@ -85,12 +85,13 @@ if (new URLSearchParams(location.search).has('demo')) {
   <dialog id="paper" aria-labelledby="pt"></dialog>
   <div id="mini" role="region" aria-label="الأغنية الحالية" hidden></div>
   <dialog id="player" aria-label="مشغل الأغاني"></dialog>
+  <section id="guest" aria-label="مشغل التطبيقات" hidden></section>
 </div>
 
 <input type="file" id="pick" accept=".json,application/json" aria-label="ملف النسخة الاحتياطية" hidden>
 <input type="file" id="tunes" accept="audio/*,.mp3,.m4a,.aac,.wav,.flac" multiple aria-label="ملفات الأغاني" hidden>
 <div id="print"></div>
 <div id="toast" role="status" hidden><span></span><button type="button" hidden>تراجع</button></div>
-<script type="module" src="app.js?v=27"></script>
+<script type="module" src="app.js?v=28"></script>
 </body>
 </html>

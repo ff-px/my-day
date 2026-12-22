@@ -1,18 +1,18 @@
 import config from './config.js?v=4';
-import { onUser, enter, reset, leave, resetEmail, setPass, dbFor, saving, passed, verify, forget, remind, stays, onFail, login, revoke, lastCopy, keepCopy, wipe } from './store.js?v=27';
-import { DAYS, MON, pad, iso, D, plus, diff, today, nowTime, t12, span, dlong, dshort, days, away, weekStart, REP, repeats, inWeeks, occurs, times, repText, mins, clockOf, slot, clash, free, spread } from './days.js?v=27';
-import { norm, wordsOf, score, paint } from './search.js?v=27';
-import pages from './pages.js?v=27';
-import { stock, trial, pin, current, tidy } from './update.js?v=27';
-import { merge, parse, needsOk } from './inbox.js?v=27';
-import { read } from './sentence.js?v=27';
-import { ratios, num } from './ratios.js?v=27';
-import { rewriteText, deckText, cvText, storyText, readRewrite } from './training.js?v=27';
-import { pack, unpack } from './backup.js?v=27';
-import { nudgeText, postDraft, postPrompt, finished, prepText, readPoints, askLink, askFits } from './words.js?v=27';
-import { islamic, matches, newsPrompt, isNews } from './occasions.js?v=27';
-import * as M from './music.js?v=27';
-import { plan, SPAN, works, address, unplug } from './alerts.js?v=27';
+import { onUser, enter, reset, leave, resetEmail, setPass, dbFor, saving, passed, verify, forget, remind, stays, onFail, login, revoke, lastCopy, keepCopy, wipe } from './store.js?v=28';
+import { DAYS, MON, pad, iso, D, plus, diff, today, nowTime, t12, span, dlong, dshort, days, away, weekStart, REP, repeats, inWeeks, occurs, times, repText, mins, clockOf, slot, clash, free, spread } from './days.js?v=28';
+import { norm, wordsOf, score, paint } from './search.js?v=28';
+import pages from './pages.js?v=28';
+import { stock, trial, pin, current, tidy } from './update.js?v=28';
+import { merge, parse, needsOk } from './inbox.js?v=28';
+import { read } from './sentence.js?v=28';
+import { ratios, num } from './ratios.js?v=28';
+import { rewriteText, deckText, cvText, storyText, readRewrite } from './training.js?v=28';
+import { pack, unpack } from './backup.js?v=28';
+import { nudgeText, postDraft, postPrompt, finished, prepText, readPoints, askLink, askFits } from './words.js?v=28';
+import { islamic, matches, newsPrompt, isNews } from './occasions.js?v=28';
+import * as M from './music.js?v=28';
+import { plan, SPAN, works, address, unplug } from './alerts.js?v=28';
 
 const VERSION = Number(new URL(import.meta.url).searchParams.get('v'));
 const $ = id => document.getElementById(id);
@@ -248,7 +248,7 @@ const songs = () => [...M.tunes, ...[...data.songs].sort((a, b) => String(a.crea
 const plays = t => t.local || M.source(t.url).kind === 'audio'; // تشتغل من الموقع نفسه، مو بمشغل تطبيق ثاني
 const artOf = t => /^(https:\/\/|data:image\/)/.test(t?.art || '') ? `<img src="${esc(t.art)}" alt="" loading="lazy">` : icon('music');
 const songRow = t => {
-  const s = t.local ? null : M.source(t.url), st = M.state(), on = st.now?.id === t.id;
+  const s = t.local ? null : M.source(t.url), st = M.state(), on = (guestSong || st.now)?.id === t.id;
   const body = `<span class="art">${artOf(t)}</span><span><strong><bdi>${esc(t.title)}</bdi></strong><small>${esc(join([t.artist, s?.name]))}</small></span>`;
   return `<li${on ? ' class="on"' : ''}>${s?.kind === 'out' && web(t.url) ? `<a href="${esc(t.url)}" target="_blank" rel="noopener">${body}</a>` : `<button type="button" data-song="${esc(t.id)}"${on ? ' aria-current="true"' : ''}>${body}</button>`}${btn(t.local ? 'tunes' : 'songs', t.id, 'edit', 'تعديل')}</li>`;
 };
@@ -1030,7 +1030,7 @@ async function del() {
   try {
     await drop(col, id);
     $('dlg').close();
-    if (type === 'song') M.gone(id);
+    if (type === 'song') { M.gone(id); if (guestSong?.id === id) closeGuest(); }
     if (type === 'project' && sub() === id) location.hash = 'projects';
     if (tab() === 'meet' && sub() === id) location.hash = 'agenda';
     if (tab() === 'people' && sub() === id) location.hash = 'people';
@@ -1373,31 +1373,83 @@ async function addTunes(list) {
 function playSong(id) {
   const t = songs().find(x => x.id === id);
   if (!t) return;
-  if (plays(t)) { if (M.state().now?.id !== id) M.play(songs(), id); } else { M.stop(); guestSong = t; }
+  if (!plays(t)) return guestSong?.id === id ? size(false) : openGuest(t);
+  if (M.state().now?.id !== id) M.play(songs(), id);
   openPlayer();
 }
-const near = n => { const l = songs().filter(t => !t.local && M.source(t.url).kind === 'embed'), i = l.findIndex(t => t.id === guestSong?.id); guestSong = l[(i + n + l.length) % l.length]; openPlayer(); };
 const key = (act, name, ic, more = '') => `<button type="button" data-pl="${act}" aria-label="${name}"${more}>${icon(ic)}</button>`;
 function openPlayer() {
-  const g = guestSong, t = g || M.state().now;
-  if (!t) return;
-  const s = g && M.source(g.url);
-  if (!g) { listed = false; }
-  $('player').className = g ? 'guest' : '';
+  if (!M.state().now) return;
+  closeGuest(); listed = false;
   $('player').innerHTML = `<div class="wash" id="plwash" aria-hidden="true"></div>
-<header>${key('close', 'صغّر المشغل', 'down')}<span>${g ? esc(s.name) : 'يشتغل الحين'}</span>${g ? '<i></i>' : key('list', 'قائمة التشغيل', 'list', ' aria-pressed="false"')}</header>
-<div class="stage">${g ? `<iframe class="${s.app}${s.tall ? ' tall' : ''}" src="${esc(s.src)}" title="${esc(g.title)}" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin"></iframe>` : '<div class="art" id="plart"></div><ol class="songs" id="pllist" hidden></ol>'}</div>
+<header>${key('close', 'صغّر المشغل', 'down')}<span>يشتغل الحين</span>${key('list', 'قائمة التشغيل', 'list', ' aria-pressed="false"')}</header>
+<div class="stage"><div class="art" id="plart"></div><ol class="songs" id="pllist" hidden></ol></div>
 <div class="deck"><div class="what"><h2 id="pltitle"></h2><p id="plartist"></p></div>
-${g ? '' : `<div class="seek" dir="ltr"><input type="range" id="plseek" min="0" max="1000" value="0" step="1" aria-label="مكانك في الأغنية"><span id="plat">0:00</span><span id="pllong"></span></div>`}
-<div class="keys" dir="ltr">${g ? key('gprev', 'اللي قبلها', 'prev') + `<a class="sq" href="${esc(g.url)}" target="_blank" rel="noopener" dir="rtl">افتح في ${esc(s.name)}</a>` + key('gnext', 'اللي بعدها', 'next') : key('mix', 'تشغيل عشوائي', 'mix') + key('prev', 'اللي قبلها', 'prev') + key('toggle', 'تشغيل', 'play', ' class="main"') + key('next', 'اللي بعدها', 'next') + key('again', 'تكرار', 'again')}</div>
-${g ? '<p class="calm">تشتغل بمشغل التطبيق، وتوقف إذا سكرت الشاشة هذي.</p>' : ''}</div>`;
+<div class="seek" dir="ltr"><input type="range" id="plseek" min="0" max="1000" value="0" step="1" aria-label="مكانك في الأغنية"><span id="plat">0:00</span><span id="pllong"></span></div>
+<div class="keys" dir="ltr">${key('mix', 'تشغيل عشوائي', 'mix') + key('prev', 'اللي قبلها', 'prev') + key('toggle', 'تشغيل', 'play', ' class="main"') + key('next', 'اللي بعدها', 'next') + key('again', 'تكرار', 'again')}</div></div>`;
   paintPlayer();
   if (!$('player').open) $('player').showModal();
   awake();
 }
+
+/* أغاني التطبيقات (YouTube وغيره): المشغل كبير أو صغير، والأغنية تكمل وأنت تتنقل.
+   الإطار ما يتحرك من مكانه في الصفحة، لأنه لو تحرك ترجع الأغنية من أولها. و YouTube يشترط إنه يبقى ظاهر ومقاسه 200 على الأقل */
+const guests = () => songs().filter(t => !t.local && M.source(t.url).kind === 'embed');
+const small = () => $('guest').classList.contains('small');
+function size(mini) {
+  $('guest').classList.toggle('small', mini);
+  ROOT.toggleAttribute('data-guest', mini && !!guestSong);
+  for (const x of document.querySelectorAll('#app>aside,#app>.page,#tabs')) x.inert = !mini;
+  if (mini) lock?.release(); else { awake(); $('guest').querySelector('[data-pl=small]')?.focus(); }
+}
+function openGuest(t, mini = false) {
+  const s = M.source(t.url), more = guests().length > 1;
+  M.stop();
+  guestSong = t;
+  $('guest').innerHTML = `<div class="wash" aria-hidden="true">${t.art ? artOf(t) : ''}</div>
+<header>${key('small', 'صغّر المشغل والأغنية تكمل', 'down')}<span>${esc(s.name)}</span>${key('gstop', 'سكّر الأغنية', 'close')}</header>
+<div class="gbar"><button type="button" class="on" data-pl="big" aria-label="كبّر المشغل: ${esc(t.title)}"><strong dir="auto">${esc(t.title)}</strong></button>${more ? key('gnext', 'اللي بعدها', 'next') : ''}${key('gstop', 'سكّر الأغنية', 'close')}</div>
+<div class="stage"><iframe class="${s.app}${s.tall ? ' tall' : ''}" src="${esc(s.src)}" title="${esc(t.title)}" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+<div class="deck"><div class="what"><h2><bdi>${esc(t.title)}</bdi></h2><p>${esc(t.artist || '')}</p></div>
+<div class="keys" dir="ltr">${more ? key('gprev', 'اللي قبلها', 'prev') : ''}<a class="sq" href="${esc(t.url)}" target="_blank" rel="noopener" dir="rtl">افتح في ${esc(s.name)}</a>${more ? key('gnext', 'اللي بعدها', 'next') : ''}</div>
+<p class="calm">صغّرها وتكمل وأنت تتنقل في يومي. ولو طلعت من يومي أو قفلت الجوال، ممكن يوقفها ${esc(s.name)}.</p></div>`;
+  $('guest').hidden = false;
+  size(mini);
+  if (tab() === 'music') render();
+}
+function closeGuest() {
+  if (!guestSong) return;
+  guestSong = null;
+  $('guest').hidden = true; $('guest').innerHTML = '';
+  size(true);
+  if (tab() === 'music') render();
+}
+const near = n => { const l = guests(), i = l.findIndex(t => t.id === guestSong?.id); if (l.length) openGuest(l[(i + n + l.length) % l.length], small()); };
+// تسحب المشغل الصغير من عنوانه لأي زاوية، عشان ما يغطي اللي تقراه
+let haul = null;
+$('guest').addEventListener('pointerdown', e => { if (small() && !e.button && e.target.closest('.gbar')) haul = { x: e.clientX, y: e.clientY, id: e.pointerId, on: false }; });
+addEventListener('pointermove', e => {
+  if (!haul || e.pointerId !== haul.id) return;
+  const x = e.clientX - haul.x, y = e.clientY - haul.y;
+  if (!haul.on && Math.hypot(x, y) < 8) return;
+  if (!haul.on) { haul.on = true; $('guest').setPointerCapture(e.pointerId); }
+  $('guest').style.transform = `translate(${x}px,${y}px)`;
+});
+for (const x of ['pointerup', 'pointercancel']) addEventListener(x, e => {
+  if (!haul || e.pointerId !== haul.id) return;
+  const on = haul.on, b = $('guest').getBoundingClientRect();
+  haul = null;
+  if (!on) return;
+  dropped = Date.now();
+  $('guest').style.transform = '';
+  if (x === 'pointerup') $('guest').dataset.at = (b.top + b.height / 2 < innerHeight / 2 ? 't' : 'b') + (b.left + b.width / 2 < innerWidth / 2 ? 'l' : 'r');
+});
+$('guest').addEventListener('click', e => { if (Date.now() - dropped < 350) { e.preventDefault(); e.stopPropagation(); dropped = 0; } }, true);
+addEventListener('keydown', e => { if (e.key === 'Escape' && guestSong && !small() && !document.querySelector('dialog[open]')) size(true); });
+
 let drawn = '';
 function paintPlayer(e) {
-  const st = M.state(), t = guestSong || st.now, open = $('player').open;
+  const st = M.state(), t = st.now, open = $('player').open;
   if (e?.type !== 'timeupdate') {
     $('mini').hidden = !st.now;
     ROOT.toggleAttribute('data-music', !!st.now);
@@ -1410,7 +1462,6 @@ function paintPlayer(e) {
   if (e?.type !== 'timeupdate') {
     $('pltitle').innerHTML = `<bdi>${esc(t.title)}</bdi>`; $('plartist').textContent = t.artist || '';
     $('plwash').innerHTML = t.art ? artOf(t) : '';
-    if (guestSong) return;
     $('plart').innerHTML = artOf(t);
     const b = $('player').querySelector('.main');
     b.innerHTML = icon(st.playing ? 'pause' : 'play'); b.setAttribute('aria-label', st.playing ? 'إيقاف مؤقت' : 'تشغيل');
@@ -1421,17 +1472,17 @@ function paintPlayer(e) {
     $('pllist').hidden = !listed; $('plart').hidden = listed;
     $('pllist').innerHTML = listed ? st.queue.map(q => `<li${q.id === t.id ? ' class="on"' : ''}><button type="button" data-jump="${esc(q.id)}"${q.id === t.id ? ' aria-current="true"' : ''}><span class="art">${artOf(q)}</span><span><strong><bdi>${esc(q.title)}</bdi></strong><small>${esc(q.artist || '')}</small></span></button></li>`).join('') : '';
   }
-  if (guestSong) return;
   if (!seeking) { const p = st.long ? st.at / st.long : 0; $('plseek').value = Math.round(p * 1000); $('plseek').style.setProperty('--p', p * 100 + '%'); $('plat').textContent = clock(st.at); $('plseek').setAttribute('aria-valuetext', clock(st.at)); }
   $('pllong').textContent = st.long ? clock(st.long) : '';
 }
 // الشاشة ما تنطفي والمشغل مفتوح قدامك
 async function awake() {
-  try { if ($('player').open && !document.hidden && !lock) { lock = await navigator.wakeLock.request('screen'); lock.addEventListener('release', () => { lock = null; }); if (!$('player').open) lock?.release(); } } catch { lock = null; }
+  const big = () => $('player').open || !!guestSong && !small();
+  try { if (big() && !document.hidden && !lock) { lock = await navigator.wakeLock.request('screen'); lock.addEventListener('release', () => { lock = null; }); if (!big()) lock?.release(); } } catch { lock = null; }
 }
 document.addEventListener('visibilitychange', awake);
 M.listen(paintPlayer, t => toast(`ما اشتغلت: ${t.title}. ${t.local ? 'الملف ممكن يكون خربان أو محمي.' : 'تأكد من الرابط.'}`));
-$('player').addEventListener('close', () => { guestSong = null; $('player').innerHTML = ''; lock?.release(); });
+$('player').addEventListener('close', () => { $('player').innerHTML = ''; lock?.release(); });
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-pl],[data-jump]'), k = b?.dataset.pl;
   if (!b) return;
@@ -1439,6 +1490,8 @@ document.addEventListener('click', e => {
   else if (k === 'close') $('player').close();
   else if (k === 'open') openPlayer();
   else if (k === 'list') { listed = !listed; paintPlayer(); if (listed) $('pllist').querySelector('.on')?.scrollIntoView({ block: 'center' }); }
+  else if (k === 'small' || k === 'big') size(k === 'small');
+  else if (k === 'gstop') closeGuest();
   else if (k === 'gprev') near(-1);
   else if (k === 'gnext') near(1);
   else ({ toggle: M.toggle, next: M.next, prev: M.prev, mix: M.mix, again: M.again, stop: M.stop })[k]();
@@ -1822,6 +1875,7 @@ addEventListener('hashchange', () => {
   if (location.hash.startsWith('#take/')) { taken = sub(); history.replaceState(null, '', location.pathname + location.search + '#today'); render(); return take(); }
   if (stay) { stay = false; return; }
   const d = ['think', 'paper', 'dlg', 'player'].map($).find(x => x.open);
+  if (!d && guestSong && !small()) { stay = true; history.forward(); return size(true); }
   if (d) { stay = true; history.forward(); if (d === $('paper') || d === $('player') || d === $('dlg') && draft() === was) d.close(); return; }
   if ($('more').open) $('more').close();
   move(render); scrollTo(0, 0);
@@ -1985,7 +2039,7 @@ function stop(keep) {
   subs = []; db = null; pending = []; boxed = []; bin = []; gadgets = []; me = ''; trouble = '';
   unsent.clear(); clearTimeout(holdTimer); clearTimeout(copyTimer);
   for (const c in data) { if (!keep) data[c] = []; delete got[c]; delete fresh[c]; delete gone[c]; }
-  opened = null; mychat = false; M.closeTunes();
+  opened = null; mychat = false; M.closeTunes(); closeGuest();
   if (!keep) $('q').value = asking = '';
   for (const id of ['dlg', 'more', 'think', 'paper', 'player']) if ($(id).open) $(id).close();
   $('toast').hidden = true;
@@ -2125,7 +2179,7 @@ paintTheme();
 /* ---------- التحديث ---------- */
 // كل ما فتحت الموقع أو رجعت له نسأل عن آخر نسخة. الجديدة تنزل وتنفحص على جهازك في صفحة مخفية، وما تنفتح لك إلا إذا نجحت
 const FRESH = 'my-day-fresh', TRIAL = 'my-day-trial';
-const writing = () => busy || lift || M.state().playing || oob || saving() || document.querySelector('dialog[open]') || [...document.querySelectorAll('input:not([type=checkbox], [type=radio]), textarea')].some(x => x.offsetParent && !x.closest('dialog') && x.value !== x.defaultValue);
+const writing = () => busy || lift || M.state().playing || guestSong || oob || saving() || document.querySelector('dialog[open]') || [...document.querySelectorAll('input:not([type=checkbox], [type=radio]), textarea')].some(x => x.offsetParent && !x.closest('dialog') && x.value !== x.defaultValue);
 const lastTrial = () => { try { return JSON.parse(localStorage.getItem(TRIAL)); } catch { return null; } };
 let asked = 0, trying = false;
 async function refresh(force) {
@@ -2177,7 +2231,7 @@ if (!oob && !DEMO) {
     try { render(); } catch (e) { console.error(e); }
   }
 }
-if (CHECK) import('./check.js?v=27');
+if (CHECK) import('./check.js?v=28');
 else {
   document.addEventListener('visibilitychange', () => refresh());
   addEventListener('pageshow', () => refresh());
