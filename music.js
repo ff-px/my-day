@@ -27,6 +27,18 @@ export function source(link) {
 // بلاي ليست كلها من YouTube: مشغلهم نفسه يمشي عليها ويعيدها، بخيارات موثقة عندهم (playlist و loop)
 export const tubeId = link => source(link).src?.match(/embed\/(?!videoseries)([\w-]{11})\?/)?.[1] || '';
 export const tubeMix = ids => `https://www.youtube-nocookie.com/embed/${ids[0]}?autoplay=1&playsinline=1&rel=0&loop=1&playlist=${(ids.length > 1 ? ids.slice(1) : ids).join(',')}`;
+// YouTube ما يكمل والجوال مقفل، فنفتح نفس الأغنية بالاسم في تطبيق يشغلها بالخلفية. ما ينرسل شي إلا إذا ضغطت
+const FIND = { Spotify: 'https://open.spotify.com/search/', 'Apple Music': 'https://music.apple.com/sa/search?term=', SoundCloud: 'https://soundcloud.com/search?q=' };
+const EXTRA = /official|video|audio|lyrics?|visuali[sz]er|remaster(ed)?|\b(hd|hq|4k|8k|mv)\b|حصري|كليب|كلمات|جود[ةه] عالي[ةه]|^\s*(19|20)\d\d\s*$/i;
+export function songName(title, artist = '') {
+  const full = String(title || '').replace(/[([{【]([^)\]}】]*)[)\]}】]/g, (all, x) => EXTRA.test(x) ? ' ' : ` ${x} `)
+    .split(/\s*[|｜•]\s*/).filter((x, i) => !i || !EXTRA.test(x)).join(' ')
+    .replace(/\bofficial\s+(music\s+|lyrics?\s+)?(video|audio|visuali[sz]er)\b|\blyrics?\s+video\b|(فيديو\s+)?كليب|حصري[اً]*|(مع\s+|بـ?)ال?كلمات/gi, ' ')
+    .replace(/\s+/g, ' ').replace(/^[\s\-–—:،,]+|[\s\-–—:،,]+$/g, '');
+  const name = full || String(title || '').trim();
+  return /\s[-–—]\s/.test(name) || !artist || name.includes(artist) ? name : `${name} ${artist}`; // "الفنان - الأغنية" ما يحتاج اسم القناة
+}
+export const findIn = t => Object.entries(FIND).map(([name, url]) => [name, url + encodeURIComponent(songName(t.title, t.artist))]);
 // اسم الأغنية وصورتها من التطبيق نفسه. لو ما رد، نطلع الاسم من الرابط
 const ASK = { youtube: 'https://www.youtube.com/oembed?format=json&url=', spotify: 'https://open.spotify.com/oembed?url=', soundcloud: 'https://soundcloud.com/oembed?format=json&url=' };
 export async function about(link) {

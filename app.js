@@ -1,18 +1,18 @@
 import config from './config.js?v=4';
-import { onUser, enter, reset, leave, resetEmail, setPass, dbFor, saving, passed, verify, forget, remind, stays, onFail, login, revoke, lastCopy, keepCopy, wipe } from './store.js?v=32';
-import { DAYS, MON, pad, iso, D, plus, diff, today, nowTime, t12, span, dlong, dshort, days, away, weekStart, REP, repeats, inWeeks, occurs, times, repText, mins, clockOf, slot, clash, free, spread } from './days.js?v=32';
-import { norm, wordsOf, score, paint } from './search.js?v=32';
-import pages from './pages.js?v=32';
-import { stock, trial, pin, current, tidy } from './update.js?v=32';
-import { merge, parse, needsOk } from './inbox.js?v=32';
-import { read } from './sentence.js?v=32';
-import { ratios, num } from './ratios.js?v=32';
-import { rewriteText, deckText, cvText, storyText, readRewrite } from './training.js?v=32';
-import { pack, unpack } from './backup.js?v=32';
-import { nudgeText, postDraft, postPrompt, finished, prepText, readPoints, askLink, askFits } from './words.js?v=32';
-import { islamic, matches, newsPrompt, isNews } from './occasions.js?v=32';
-import * as M from './music.js?v=32';
-import { plan, SPAN, works, address, unplug } from './alerts.js?v=32';
+import { onUser, enter, reset, leave, resetEmail, setPass, dbFor, saving, passed, verify, forget, remind, stays, onFail, login, revoke, lastCopy, keepCopy, wipe } from './store.js?v=33';
+import { DAYS, MON, pad, iso, D, plus, diff, today, nowTime, t12, span, dlong, dshort, days, away, weekStart, REP, repeats, inWeeks, occurs, times, repText, mins, clockOf, slot, clash, free, spread } from './days.js?v=33';
+import { norm, wordsOf, score, paint } from './search.js?v=33';
+import pages from './pages.js?v=33';
+import { stock, trial, pin, current, tidy } from './update.js?v=33';
+import { merge, parse, needsOk } from './inbox.js?v=33';
+import { read } from './sentence.js?v=33';
+import { ratios, num } from './ratios.js?v=33';
+import { rewriteText, deckText, cvText, storyText, readRewrite } from './training.js?v=33';
+import { pack, unpack } from './backup.js?v=33';
+import { nudgeText, postDraft, postPrompt, finished, prepText, readPoints, askLink, askFits } from './words.js?v=33';
+import { islamic, matches, newsPrompt, isNews } from './occasions.js?v=33';
+import * as M from './music.js?v=33';
+import { plan, SPAN, works, address, unplug } from './alerts.js?v=33';
 
 const VERSION = Number(new URL(import.meta.url).searchParams.get('v'));
 const $ = id => document.getElementById(id);
@@ -65,7 +65,7 @@ const FORM = {
   cls: [['title', 'المادة', 'text', 1], ['day', 'اليوم', { ...DAYS }], ['start', 'من الساعة', 'time', 1], ['end', 'إلى الساعة', 'time'], ['place', 'القاعة أو المكان', 'text']],
   note: [['title', 'العنوان', 'text'], ['body', 'الملاحظة', 'area', 1], ['project', 'المشروع', 'proj'], ['cat', 'التصنيف', 'cat'], ['pinned', 'ثبّتها فوق', 'chk']],
   link: [['title', 'الاسم', 'text', 1], ['url', 'الرابط', 'url', 1], ['group', 'التصنيف', 'text'], ['project', 'المشروع', 'proj']],
-  song: [['url', 'رابط الأغنية', 'url', 1], ['title', 'اسمها', 'text'], ['artist', 'الفنان', 'text']],
+  song: [['url', 'رابط الأغنية', 'url', 1], ['title', 'اسمها', 'text'], ['artist', 'الفنان', 'text'], ['back', 'رابطها في Spotify أو Apple Music، للخلفية', 'url']],
   tune: [['title', 'اسمها', 'text', 1], ['artist', 'الفنان', 'text']],
   mix: [['title', 'اسم البلاي ليست', 'text', 1], ['ids', 'أغانيها', 'songs']],
   person: [['name', 'الاسم', 'text', 1], ['role', 'مين هو (صفته أو جهته)', 'text'], ['email', 'الإيميل', 'email'], ['phone', 'رقمه', 'tel'], ['social', 'حسابه (إنستقرام أو غيره)', 'text'], ['note', 'ملاحظات عنه', 'area']],
@@ -659,7 +659,7 @@ ${box('خل كلاود يجهزك', `<p class="calm">ينسخ كل اللي في
 ${p ? box('المشروع', `<div class="cards">${projectCard(p)}</div>`) : ''}${notes.length || ideas.length ? box('ملاحظات وأفكار لها علاقة', `<div class="cards">${notes.map(noteCard).join('')}${ideas.map(i => `<article class="card"><small>فكرة</small><p>${rich(i.body)}</p></article>`).join('')}</div>`) : ''}</div></div>`;
 }
 
-const HIDE = new Set(['id', 'ids', 'url', 'received', 'cat', 'done', 'doneAt', 'color', 'src', 'project', 'folder', 'versions', 'steps', 'state', 'updated', 'created', 'think', 'verdict', 'formal', 'plan0', 'post', 'nudged', 'points', 'art', 'local', 'added', 'days', 'skip', 'stop', 'repeat', 'history', 'move', 'mail', 'gone', 'kind', 'wait', 'pinned', 'goal']);
+const HIDE = new Set(['id', 'ids', 'url', 'received', 'cat', 'done', 'doneAt', 'color', 'src', 'project', 'folder', 'versions', 'steps', 'state', 'updated', 'created', 'think', 'verdict', 'formal', 'plan0', 'post', 'back', 'nudged', 'points', 'art', 'local', 'added', 'days', 'skip', 'stop', 'repeat', 'history', 'move', 'mail', 'gone', 'kind', 'wait', 'pinned', 'goal']);
 const textOf = o => Object.entries(o).filter(([k]) => !HIDE.has(k) || (k === 'url' && !o.mail)).map(x => x[1]).join(' ') + ' ' + (catOf(o)?.name || '') + ' ' + [...stepsOf(o), ...pointsOf(o)].map(x => x.t).join(' ') + ' ' + Object.values(o.think || {}).join(' ');
 // أوامر تطلع فوق النتايج: "أضف موعد مع خالد" أو "افتح المهام"
 const DO = /^\s*(?:أضف|اضف|ضيف|ضف|سجل|سجّل|حط|ذكرني)\s+(.+)$/u;
@@ -1443,6 +1443,11 @@ function size(mini) {
   for (const x of document.querySelectorAll('#app>aside,#app>.page,#tabs')) x.inert = !mini;
   if (mini) lock?.release(); else { awake(); $('guest').querySelector('[data-pl=small]')?.focus(); }
 }
+// أغنية YouTube وحدة: نفسها في تطبيق يكمل والجوال مقفل. لو حفظت رابطها هناك يفتح عليها على طول
+const backBox = t => {
+  const out = (url, name) => `<a class="sq" href="${esc(url)}" target="_blank" rel="noopener">${esc(name)}</a>`, saved = web(t.back) && t.back;
+  return `<div class="back"><p>${saved ? 'لو قفلت الجوال يوقفها YouTube' : 'لو قفلت الجوال يوقفها YouTube. شغّلها من:'}</p><div>${saved ? out(saved, 'كمّلها في ' + M.source(saved).name) : M.findIn(t).map(([name, url]) => out(url, name)).join('')}</div></div>`;
+};
 function openGuest(t, mini = false) {
   const s = M.source(t.url), tube = mixOn && M.tubeId(t.url) ? mixSongs(mixOn).filter(x => !x.local && M.tubeId(x.url)) : [], more = !tube.length && guests().length > 1;
   if (tube.length) { const i = tube.findIndex(x => x.id === t.id), all = [...tube.slice(i), ...tube.slice(0, i)]; s.src = M.tubeMix(all.map(x => M.tubeId(x.url))); }
@@ -1455,7 +1460,7 @@ function openGuest(t, mini = false) {
 <div class="stage"><iframe class="${s.app}${s.tall ? ' tall' : ''}" src="${esc(s.src)}" title="${esc(t.title)}" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
 <div class="deck"><div class="what"><h2><bdi>${esc(t.title)}</bdi></h2><p>${esc(t.artist || '')}</p></div>
 <div class="keys" dir="ltr">${more ? key('gprev', 'اللي قبلها', 'prev') : ''}<a class="sq" href="${esc(t.url)}" target="_blank" rel="noopener" dir="rtl">افتح في ${esc(s.name)}</a>${more ? key('gnext', 'اللي بعدها', 'next') : ''}</div>
-<p class="calm">${inTube ? 'تتكرر لين توقفها، وتنتقل بينها من أزرار YouTube. ' : ''}صغّرها وتكمل وأنت تتنقل في يومي. ولو طلعت من يومي أو قفلت الجوال، ممكن يوقفها ${esc(s.name)}.</p></div>`;
+${s.app === 'youtube' && !inTube ? backBox(t) : ''}<p class="calm">${inTube ? 'تتكرر لين توقفها، وتنتقل بينها من أزرار YouTube. ' : ''}صغّرها وتكمل وأنت تتنقل في يومي.${s.app === 'youtube' && !inTube ? '' : ` ولو طلعت من يومي أو قفلت الجوال، ممكن يوقفها ${esc(s.name)}.`}</p></div>`;
   $('guest').hidden = false;
   size(mini);
   if (tab() === 'music') render();
@@ -2281,7 +2286,7 @@ if (!oob && !DEMO) {
     try { render(); } catch (e) { console.error(e); }
   }
 }
-if (CHECK) import('./check.js?v=32');
+if (CHECK) import('./check.js?v=33');
 else {
   document.addEventListener('visibilitychange', () => refresh());
   addEventListener('pageshow', () => refresh());
