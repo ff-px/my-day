@@ -1,10 +1,11 @@
-import { onUser, enter, reset, leave, resetEmail, setPass, dbFor, saving, passed, verify, forget, remind } from './store.js?v=20';
-import { merge, parse, needsOk } from './inbox.js?v=20';
-import { read } from './sentence.js?v=20';
-import { ratios, num } from './ratios.js?v=20';
-import { rewriteText, deckText, readRewrite } from './training.js?v=20';
-import { pack, unpack } from './backup.js?v=20';
-import { plan, SPAN, works, address, unplug } from './alerts.js?v=20';
+import { onUser, enter, reset, leave, resetEmail, setPass, dbFor, saving, passed, verify, forget, remind } from './store.js?v=21';
+import { merge, parse, needsOk } from './inbox.js?v=21';
+import { read } from './sentence.js?v=21';
+import { ratios, num } from './ratios.js?v=21';
+import { rewriteText, deckText, cvText, storyText, readRewrite } from './training.js?v=21';
+import { pack, unpack } from './backup.js?v=21';
+import { nudgeText, postDraft, postPrompt, finished, prepText, readPoints } from './words.js?v=21';
+import { plan, SPAN, works, address, unplug } from './alerts.js?v=21';
 
 const $ = id => document.getElementById(id);
 const DEMO = 'demo' in document.documentElement.dataset; // نسخة التجربة ما تغير إعدادات الجهاز
@@ -34,6 +35,7 @@ const HATS = [
   ['other', 'البدائل', 'فيه طريقة أسهل أو أصغر توصلك لنفس الشي؟'],
   ['next', 'أول خطوة', 'وش أول خطوة تقدر تسويها هالأسبوع؟']
 ];
+const WAIT = 3; // كم يوم ننتظر قبل المتابعة
 const VERDICT = { later: ['مؤجلة', 'c-amber'], no: ['صرفت النظر', 'c-gray'] };
 // قوالب المشاريع: خطوات جاهزة تعدلها مثل ما تبي
 const PLANS = {
@@ -149,9 +151,10 @@ const kindOf = e => KIND[e.kind] ? e.kind : 'other';
 const tone = e => { const c = catOf(e); return c ? tint(c.color) : kindOf(e); };
 const norm = s => String(s ?? '').toLowerCase().replace(/[\u064b-\u0652\u0640]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').trim();
 const isWith = (p, name, email) => !!(p.email && email && norm(p.email) === norm(email)) || !!(name && norm(p.name) === norm(name));
+const namesOf = e => String(e.with || '').split(/[،,]/).map(x => x.trim()).filter(Boolean); // الموعد ممكن يكون مع أكثر من شخص
 const between = p => ({
   replies: [...waiting(), ...awaiting()].filter(r => isWith(p, r.from, r.email)),
-  events: coming().filter(x => isWith(p, x.e.with))
+  events: coming().filter(x => namesOf(x.e).some(n => isWith(p, n)))
 });
 
 /* ---------- قطع الواجهة ---------- */
@@ -177,34 +180,42 @@ const inProject = (col, id) => data[col].filter(o => o.project === id);
 const projTag = o => { const p = projOf(o); return p && sub() !== p.id ? `<span class="tag auto">${esc(p.title)}</span> ` : ''; };
 const catTag = o => { const c = catOf(o); return c ? `<span class="tag ${tint(c.color)}">${esc(c.name)}</span> ` : ''; };
 const kindTag = e => catTag(e) + (catOf(e) && e.kind !== 'exam' ? '' : `<span class="tag ${kindOf(e)}">${KIND[kindOf(e)]}</span>`);
-const eventRow = (e, left) => '<li>' + btn('events', e.id, 'row', `<small>${esc(left ?? (e.until && !e.time ? 'فترة' : span(e.time, e.end)))}</small><span><strong>${esc(e.title)}</strong>${kindTag(e)} ${projTag(e)}${auto(e)} <small>${esc(join([range(e), left != null && e.time ? span(e.time, e.end) : '', e.with ? 'مع ' + e.with : '', e.place, e.repeat && e.repeat !== 'none' ? REP[e.repeat] : '']))}</small>${e.note ? `<small style="display:block">${esc(e.note)}</small>` : ''}</span>`) + '</li>';
+// الموعد يفتح صفحته، والاختبار والمناسبة يفتحون للتعديل
+const eventBtn = (e, cls, html) => kindOf(e) === 'appt' ? `<a class="${cls}" href="#meet/${esc(encodeURIComponent(e.id))}">${html}</a>` : btn('events', e.id, cls, html);
+const eventRow = (e, left) => '<li>' + eventBtn(e, 'row', `<small>${esc(left ?? (e.until && !e.time ? 'فترة' : span(e.time, e.end)))}</small><span><strong>${esc(e.title)}</strong>${kindTag(e)} ${projTag(e)}${auto(e)} <small>${esc(join([range(e), left != null && e.time ? span(e.time, e.end) : '', e.with ? 'مع ' + e.with : '', e.place, e.repeat && e.repeat !== 'none' ? REP[e.repeat] : '']))}</small>${e.note ? `<small style="display:block">${esc(e.note)}</small>` : ''}</span>`) + '</li>';
 const classRow = c => '<li>' + btn('classes', c.id, 'row', `<small>${esc(span(c.start, c.end))}</small><span><strong>${esc(c.title)}</strong><small>${esc(join(['من الجدول', c.place]))}</small></span>`) + '</li>';
 // إيميل الشخص من الرسالة نفسها، أو من خانة الأشخاص إذا أضفت الرد بيدك
 const emailOf = r => r.email || (r.from && data.people.find(p => p.email && norm(p.name) === norm(r.from))?.email) || '';
 const mailDay = r => r.received && r.src !== 'chat' ? iso(new Date(r.received)) : '';
 const mailTime = r => { const n = new Date(r.received); return t12(pad(n.getHours()) + ':' + pad(n.getMinutes())); };
 const replyRow = (r, left) => '<li>' + btn('replies', r.id, 'row', `<small>${esc(left ?? (r.wait ? 'تابع' : 'رد'))}</small><span><strong>${esc(r.title)}</strong><span class="tag ${r.wait ? 'auto' : 'reply'}">${r.wait ? (r.done ? 'ردوا' : 'تنتظر ردهم') : r.done ? 'رديت' : 'ينتظر ردك'}</span> <small>${esc(join([r.from, left == null && mailDay(r) && (r.wait ? 'أرسلت ' : 'وصلك ') + dlong(mailDay(r))]))}</small></span>`) + '</li>';
+const ripeRow = r => `<li><button type="button" class="row" data-nudge="${esc(r.id)}"><small>تابع</small><span><strong>${esc(r.title)}</strong><span class="tag auto">ما جاك رد</span> <small>${esc(join([r.from, 'رسالة المتابعة جاهزة']))}</small></span></button></li>`;
 const noteCard = n => `<article class="card"><div class="cardtop"><div><h3>${esc(n.title || 'ملاحظة')}</h3>${catTag(n)}${projTag(n)}${n.pinned ? '<small>مثبتة</small>' : ''}</div>${btn('notes', n.id, 'edit', 'تعديل')}</div><p>${rich(n.body)}</p></article>`;
 const linkCard = l => {
   const text = `${esc(l.title)}<small>${esc(String(l.url || '').replace(/^https:\/\/(www\.)?/i, '').slice(0, 48))}</small>`;
   return `<div class="link">${/^https:\/\//i.test(l.url || '') ? `<a href="${esc(l.url)}" target="_blank" rel="noopener">${text}</a>` : `<div>${text}</div>`}${btn('links', l.id, 'edit', 'تعديل')}</div>`;
 };
-const dueText = r => { const n = diff(today(), r.due); return n < 0 ? `<span class="late">${r.wait ? 'صار وقت تتابعهم' : 'متأخر ' + days(-n)}</span>` : away(n); };
+const dueText = r => { const n = diff(today(), r.due); return r.wait && n <= 0 ? '<span class="late">صار وقت تتابعهم</span>' : n < 0 ? `<span class="late">متأخر ${days(-n)}</span>` : away(n); };
+const ripe = r => r.wait && !r.done && !!r.due && r.due <= today(); // جا وقت المتابعة
+const times = n => n === 1 ? 'مرة' : n === 2 ? 'مرتين' : n + (n <= 10 ? ' مرات' : ' مرة');
 const replyCard = r => {
   const mail = emailOf(r), rows = [];
   if (mail) rows.push(['الإيميل', `<span dir="ltr">${esc(mail)}</span><button type="button" class="edit" data-copy="${esc(mail)}">انسخ</button>`]);
   if (mailDay(r)) rows.push([r.wait ? 'أرسلته' : 'وصلك', `${dlong(mailDay(r))}، ${mailTime(r)}`]);
   if (r.subject) rows.push(['عنوانه', `<bdi>${esc(r.subject)}</bdi>`]);
   if (r.due) rows.push([r.wait ? 'المتابعة' : 'التذكير', dueText(r)]);
+  if (r.nudged?.length) rows.push(['تابعتهم', `${times(r.nudged.length)}، آخرها ${away(diff(today(), r.nudged.at(-1)))}`]);
   return `<article class="card reply-card"><div class="cardtop"><div><h3>${esc(r.title)}</h3><small>${esc(r.from || '')}</small></div>${btn('replies', r.id, 'edit', 'تعديل')}</div>${r.note ? `<p>${rich(r.note)}</p>` : ''}${rows.length ? `<dl class="contact">${rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>` : ''}
-<div class="acts"><button type="button" class="yes" data-done="${esc(r.id)}">${r.wait ? 'ردوا علي' : 'رديت'}</button>${/^https:\/\/mail\.google\.com\//.test(r.url || '') ? `<a class="sq" href="${esc(r.url)}" target="_blank" rel="noopener">افتح الإيميل</a>` : ''}<button type="button" class="sq" data-later="${esc(r.id)}">ذكرني بكرة</button></div></article>`;
+<div class="acts">${ripe(r) ? `<button type="button" class="yes" data-nudge="${esc(r.id)}">رسالة المتابعة</button>` : ''}<button type="button" class="${ripe(r) ? 'sq' : 'yes'}" data-done="${esc(r.id)}">${r.wait ? 'ردوا علي' : 'رديت'}</button>${r.wait && !ripe(r) ? `<button type="button" class="sq" data-nudge="${esc(r.id)}">تابعهم الحين</button>` : ''}${/^https:\/\/mail\.google\.com\//.test(r.url || '') ? `<a class="sq" href="${esc(r.url)}" target="_blank" rel="noopener">افتح الإيميل</a>` : ''}<button type="button" class="sq" data-later="${esc(r.id)}">ذكرني بكرة</button></div></article>`;
 };
-const personCard = p => {
+const openReply = r => btn('replies', r.id, '', `<span class="tag ${r.wait ? 'auto' : 'reply'}">${r.wait ? 'تنتظره' : 'رد'}</span><span>${esc(r.title)}</span>`);
+// skip: الموعد اللي فاتح صفحته، ما نكرره في بطاقة الشخص
+const personCard = (p, skip) => {
   const b = between(p), rows = [];
   if (p.email) rows.push(['الإيميل', `<a href="mailto:${esc(encodeURIComponent(p.email).replace(/%40/g, '@'))}" dir="ltr">${esc(p.email)}</a>`]);
   if (p.phone) rows.push(['رقمه', `<a href="tel:${esc(p.phone.replace(/[^\d+]/g, ''))}" dir="ltr">${esc(p.phone)}</a>`]);
   if (p.social) rows.push(['حسابه', /^https:\/\//i.test(p.social) ? `<a href="${esc(p.social)}" target="_blank" rel="noopener" dir="ltr">${esc(p.social.replace(/^https:\/\/(www\.)?/i, ''))}</a>` : `<span dir="ltr">${esc(p.social)}</span>`]);
-  const open = [...b.replies.map(r => btn('replies', r.id, '', `<span class="tag ${r.wait ? 'auto' : 'reply'}">${r.wait ? 'تنتظره' : 'رد'}</span><span>${esc(r.title)}</span>`)), ...b.events.map(({ e, s }) => btn('events', e.id, '', `<span class="tag ${tone(e)}">${away(diff(today(), s))}</span><span>${esc(e.title)}</span>`))];
+  const open = [...b.replies.map(openReply), ...b.events.filter(x => x.e.id !== skip).map(({ e, s }) => eventBtn(e, '', `<span class="tag ${tone(e)}">${away(diff(today(), s))}</span><span>${esc(e.title)}</span>`))];
   return `<article class="card"><div class="cardtop"><span class="face" aria-hidden="true">${esc([...String(p.name || '؟').trim()][0])}</span><div><h3>${esc(p.name)}</h3><small>${esc(p.role || '')}</small></div>${btn('people', p.id, 'edit', 'تعديل')}</div>${rows.length ? `<dl class="contact">${rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>` : ''}${p.note ? `<p>${rich(p.note)}</p>` : ''}${open.length ? `<div class="between">${open.join('')}</div>` : ''}</article>`;
 };
 
@@ -248,7 +259,7 @@ const typeOf = (col, v) => col === 'events' ? kindOf(v) : col === 'replies' ? (v
 const pendCard = x => {
   const v = x.next, p = v.project && data.projects.find(o => o.id === v.project), rows = [
     ['القسم', v.kind === 'exam' ? 'الاختبارات' : PART[x.type]], ['اليوم', v.date && (v.until ? range(v) : dlong(v.date))], ['الوقت', v.time && span(v.time, v.end)], ['المكان', v.place && esc(v.place)], ['مع', v.with && esc(v.with)],
-    ['مين', v.from && esc(v.from)], ['التسليم', x.type === 'projects' && v.due && dlong(v.due)], ['التذكير', x.type === 'replies' && v.due && dlong(v.due)], ['المشروع', p && esc(p.title)], ['الخطوات', v.steps?.length && esc(v.steps.map(s => s.t).join('، '))], ['الرابط', web(v.url) && `<a href="${esc(v.url)}" target="_blank" rel="noopener">افتحه</a>`], ['تفاصيل', (v.note || v.about || v.role || v.title && v.body) && esc(v.note || v.about || v.role || v.body)]
+    ['مين', v.from && esc(v.from)], ['التسليم', x.type === 'projects' && v.due && dlong(v.due)], ['التذكير', x.type === 'replies' && v.due && dlong(v.due)], ['المشروع', p && esc(p.title)], ['الخطوات', v.steps?.length && esc(v.steps.map(s => s.t).join('، '))], ['النقاط', v.points?.length && esc(v.points.map(s => s.t).join('، '))], ['الرابط', web(v.url) && `<a href="${esc(v.url)}" target="_blank" rel="noopener">افتحه</a>`], ['تفاصيل', (v.note || v.about || v.role || v.title && v.body) && esc(v.note || v.about || v.role || v.body)]
   ].filter(r => r[1]);
   return `<article class="card pend"><h3>${esc(String(nameOf(v)).slice(0, 140))}</h3>${x.old ? '<small>تحديث لشي موجود عندك</small>' : ''}<dl class="contact">${rows.map(([k, t]) => `<div><dt>${k}</dt><dd>${t}</dd></div>`).join('')}</dl><div class="acts"><button type="button" class="yes" data-ok="${esc(x.box)}">أضفه</button><button type="button" class="sq" data-fix="${esc(x.box)}">عدّل أول</button><button type="button" class="edit" data-no="${esc(x.box)}">لا تضيفه</button></div></article>`;
 };
@@ -310,6 +321,7 @@ function hero() {
     : `<h1>${esc(hijri)}</h1><p class="next">${got.events ? 'ما عندك مواعيد جاية' : 'أهلًا'}</p>`;
   const chips = [
     w.length ? `<a href="#replies">${w.length === 1 ? 'رد واحد ينتظرك' : w.length === 2 ? 'ردين ينتظرونك' : w.length + ' ردود تنتظرك'}</a>` : '',
+    next && kindOf(next.e) === 'appt' ? `<a href="#meet/${esc(encodeURIComponent(next.e.id))}">تجهّز له</a>` : '',
     exam && exam !== next && !examMode() ? `<a href="#exams">${/^اختبار/.test(exam.e.title) ? '' : 'اختبار '}${esc(exam.e.title)} ${away(diff(today(), exam.s))}</a>` : ''
   ].join('');
   return `<section class="hero"><div><div class="num">${d.getDate()}</div><p>${DAYS[d.getDay()]}، ${MON[d.getMonth()]}</p></div><div>${text}${chips ? `<div class="chips">${chips}</div>` : ''}</div></section>`;
@@ -326,7 +338,7 @@ const V = {
     const box = (title, body) => `<section class="box"><h2>${title}</h2>${body}</section>`;
     const projects = active().slice(0, 4), wd = new Date().getDay();
     // يومك أول، وبعده الاختبارات، وبعدها الباقي
-    return hero() + weekStrip() + quickBar() + pendBox() + `<div class="cols now"><div>${box('جدول اليوم', list ? `<ul class="list">${list}</ul>` : '<p class="calm">يومك فاضي.</p>')}</div><div>${due.length ? box('ردود ومتابعات', `<ul class="list">${due.map(r => replyRow(r)).join('')}</ul>`) : ''}</div></div>` + examBox()
+    return hero() + weekStrip() + quickBar() + pendBox() + `<div class="cols now"><div>${box('جدول اليوم', list ? `<ul class="list">${list}</ul>` : '<p class="calm">يومك فاضي.</p>')}</div><div>${due.length ? box('ردود ومتابعات', `<ul class="list">${due.map(r => ripe(r) ? ripeRow(r) : replyRow(r)).join('')}</ul>`) : ''}</div></div>` + examBox()
       + `<div class="cols"><div>${next ? box('بكرة', `<ul class="list">${next}</ul>`) : ''}${pinned.length ? box('ملاحظات مثبتة', `<div class="cards">${pinned.map(noteCard).join('')}</div>`) : ''}`
       + (projects.length ? box('مشاريعي', `<ul class="list">${projects.map(projectRow).join('')}</ul>`) : '')
       + '</div><div>'
@@ -391,7 +403,7 @@ const V = {
     const [big, sub] = !per ? [] : on < 1 ? [1 - on, (1 - on > 10 ? 'يوم' : 'أيام') + ' ويبدأ'] : [len - on + 1, (len - on + 1 > 10 ? 'يوم' : 'أيام') + ' وينتهي'];
     return `<div class="head"><h2>سجل التدريب</h2>${data.logs.some(l => l.date === t) ? '' : `<button type="button" class="go" data-new="log" data-on="${t}">سجّل اليوم</button>`}</div>
 <div class="stats"><div><b>${n}</b><small>${n > 10 ? 'يوم مسجل' : 'أيام مسجلة'}</small></div><div><b>${Math.round(total * 10) / 10}</b><small>ساعة</small></div>${per ? `<div><b>${big}</b><small>${sub}</small></div>` : ''}</div>${per && on > 0 ? `<div class="prog" role="img" aria-label="مضى ${on} من ${len} يوم"><i style="width:${on / len * 100}%"></i></div>` : ''}
-<details class="kit"><summary>التقرير والعرض</summary><div class="acts"><button type="button" class="sq" id="report">تقرير للطباعة</button><button type="button" class="sq" id="copylog">انسخ النص</button></div><div class="tools"><section><h3>الصياغة الرسمية</h3><p class="calm">تنحفظ جنب كلامك، وكلامك يبقى مثل ما كتبته.</p><div class="acts"><button type="button" class="sq" id="copyformal">1. انسخ لكلاود</button><button type="button" class="sq" id="pasteformal">2. الصق الصياغة</button></div></section><section><h3>العرض الختامي</h3><p class="calm">كلاود يسوي منه عرض PowerPoint لحاله، بدون ما يغير سجلك.</p><div class="acts"><button type="button" class="sq" id="copydeck">انسخ لكلاود</button></div></section></div></details>
+<details class="kit"><summary>التقرير والعرض</summary><div class="acts"><button type="button" class="sq" id="report">تقرير للطباعة</button><button type="button" class="sq" id="copylog">انسخ النص</button></div><div class="tools"><section><h3>الصياغة الرسمية</h3><p class="calm">تنحفظ جنب كلامك، وكلامك يبقى مثل ما كتبته.</p><div class="acts"><button type="button" class="sq" id="copyformal">1. انسخ لكلاود</button><button type="button" class="sq" id="pasteformal">2. الصق الصياغة</button></div></section><section><h3>العرض الختامي</h3><p class="calm">كلاود يسوي منه عرض PowerPoint لحاله، بدون ما يغير سجلك.</p><div class="acts"><button type="button" class="sq" id="copydeck">انسخ لكلاود</button></div></section><section><h3>السيرة ولينكدإن</h3><p class="calm">كلاود يطلع من سجلك نقاط للسيرة أو منشور عن تدريبك، بالعربي والإنجليزي.</p><div class="acts"><button type="button" class="sq" id="copycv">انسخ لنقاط السيرة</button><button type="button" class="sq" id="copystory">انسخ للمنشور</button></div></section></div></details>
 ${list.some(l => l.formal) ? `<div class="kinds switch" role="group" aria-label="وش تعرض"><button type="button" data-words="mine" aria-pressed="${!showFormal}">كلامي</button><button type="button" data-words="formal" aria-pressed="${showFormal}">الصياغة الرسمية</button></div>` : ''}` + Object.entries(weeks).map(([w, l]) => `<h3 class="group">أسبوع ${dshort(w)}</h3><div class="cards wide">${l.map(logCard).join('')}</div>`).join('');
   },
   prefs() {
@@ -408,6 +420,10 @@ ${list.some(l => l.formal) ? `<div class="kinds switch" role="group" aria-label=
     for (let i = 0; i < cells; i++) grid += dayCell(plus(start, i), 'day');
     const list = [...eventsOn(sel).map(e => [e.time || '', eventRow(e)]), ...classesOn(D(sel).getDay()).map(c => [c.start || '', classRow(c)]), ...projectsOn(sel).map(p => ['', projectRow(p)]), ...repliesOn(sel).map(r => ['~', replyRow(r)])].sort((a, b) => a[0].localeCompare(b[0])).map(x => x[1]).join('');
     return `<div class="cal"><section><div class="head"><h2>${MON[m - 1]} ${y}</h2><button type="button" class="sq" data-mv="-1">السابق</button><button type="button" class="sq" data-mv="0">اليوم</button><button type="button" class="sq" data-mv="1">التالي</button></div><div class="grid" id="grid">${grid}</div></section><section><h3>${dlong(sel)}</h3><small>${away(diff(t, sel))}</small>${list ? `<ul class="list">${list}</ul>` : '<p style="padding-block:14px">ما عندك شي في هذا اليوم.</p>'}<button type="button" class="sq" style="margin-top:12px" data-new="appt" data-on="${sel}">إضافة في هذا اليوم</button></section></div>`;
+  },
+  meet(id) {
+    const e = data.events.find(x => x.id === id);
+    return e ? meet(e) : got.events ? head('الموعد') + '<div class="empty"><p>هذا الموعد محذوف.</p><a href="#agenda">ارجع لمواعيدك</a></div>' : '';
   },
   agenda() {
     const next = coming(), old = data.events.filter(e => !nextOf(e)).sort((a, b) => String(b.date).localeCompare(String(a.date)));
@@ -476,19 +492,56 @@ function project(p) {
   const all = stepsOf(p), ev = coming().filter(x => x.e.project === p.id), old = inProject('events', p.id).filter(e => !nextOf(e)), notes = inProject('notes', p.id), links = inProject('links', p.id), docs = inProject('files', p.id), firms = inProject('companies', p.id), id = esc(p.id), nx = all.findIndex(x => !x.done);
   const sec = (title, type, body) => `<section class="box"><div class="head"><h2>${title}</h2><button type="button" class="sq" data-new="${type}" data-project="${id}">أضف ${TYPES[type]}</button></div>${body}</section>`;
   return `<a class="lnk up" href="#projects">كل المشاريع</a><div class="head"><h2>${esc(p.title)}</h2>${btn('projects', p.id, 'sq', 'تعديل')}<button type="button" class="sq" data-claude="${id}">انسخ لكلاود</button></div>
-<p class="hint">${[catTag(p), p.state && p.state !== 'active' ? STATE[p.state] : '', p.due ? dlong(p.due) + '، ' + dueNote(p) : '', p.people ? 'مع ' + esc(p.people) : ''].filter(Boolean).join('، ')}</p>${p.about ? `<p class="about">${rich(p.about)}</p>` : ''}${nx < 0 || p.state === 'done' ? '' : `<section class="up-next"><div><small>الخطوة الجاية</small><strong>${esc(all[nx].t)}</strong></div><button type="button" class="go" data-step="${nx}" data-pid="${id}">خلصتها</button></section>`}
+<p class="hint">${[catTag(p), p.state && p.state !== 'active' ? STATE[p.state] : '', p.due ? dlong(p.due) + '، ' + dueNote(p) : '', p.people ? 'مع ' + esc(p.people) : ''].filter(Boolean).join('، ')}</p>${p.about ? `<p class="about">${rich(p.about)}</p>` : ''}${finished(p) ? `<section class="up-next"><div><small>خلصت المشروع</small><strong>اكتب عنه في لينكدإن</strong></div><button type="button" class="go" data-post="${id}">${p.post?.text ? 'افتح المنشور' : 'اكتب المنشور'}</button></section>` : nx < 0 || p.state === 'done' ? '' : `<section class="up-next"><div><small>الخطوة الجاية</small><strong>${esc(all[nx].t)}</strong></div><button type="button" class="go" data-step="${nx}" data-pid="${id}">خلصتها</button></section>`}
 <div class="cols"><div><section class="box"><h2>الخطوات</h2>${bar(p)}${all.length ? '' : `<div class="plans"><span>ابدأ بقالب</span>${Object.entries(PLANS).map(([k, x]) => `<button type="button" data-fill="${k}" data-pid="${id}">${x[0]}</button>`).join('')}</div>`}<ul class="steps">${all.map((x, i) => `<li><button type="button" class="tick c-green" data-step="${i}" data-pid="${id}" aria-pressed="${!!x.done}" aria-label="${esc(x.t)}">${x.done ? icon('habits') : ''}</button><span${x.done ? ' class="did"' : ''}>${esc(x.t)}</span><button type="button" class="x" data-unstep="${i}" data-pid="${id}" aria-label="احذف خطوة ${esc(x.t)}">${icon('close')}</button></li>`).join('')}</ul><form class="inline" data-form="step" data-pid="${id}"><label for="newstep">خطوة جديدة</label><input id="newstep" type="text" autocomplete="off" enterkeyhint="done" placeholder="اكتب الخطوة هنا"><button class="sq">أضف</button></form></section>
 ${firms.length || p.plan0 === 'value' ? sec('الشركات', 'company', firms.length ? `<div class="cards firms">${firms.map(companyCard).join('')}</div>` : '<p class="calm">اكتب أرقام قوائم الشركة، والموقع يحسب نسبها ويوضح معناها.</p>') : ''}
 ${sec('الملفات', 'file', (web(p.folder) ? `<p class="calm"><a href="${esc(p.folder)}" target="_blank" rel="noopener">افتح مجلد المشروع في Drive</a></p>` : '') + (docs.length ? files(docs) : '<p class="calm">ملفات المشروع تطلع هنا، ومنها اللي نشتغل عليه في كلاود.</p>'))}</div>
-<div>${sec('المواعيد', 'appt', ev.length ? `<ul class="list">${ev.map(({ e, s }) => eventRow(e, dshort(s))).join('')}</ul>` : '<p class="calm">ما فيه مواعيد جاية لهذا المشروع.</p>')}${past('مواعيد فاتت', old, e => eventRow(e, dshort(e.date)))}${sec('الملاحظات', 'note', notes.length ? `<div class="cards">${notes.map(noteCard).join('')}</div>` : '')}${sec('الروابط', 'link', links.length ? `<div class="cards">${links.map(linkCard).join('')}</div>` : '')}${firms.length || p.plan0 === 'value' ? '' : `<button type="button" class="sq" data-new="company" data-project="${id}">أضف بطاقة شركة</button>`}</div></div>`;
+<div>${sec('المواعيد', 'appt', ev.length ? `<ul class="list">${ev.map(({ e, s }) => eventRow(e, dshort(s))).join('')}</ul>` : '<p class="calm">ما فيه مواعيد جاية لهذا المشروع.</p>')}${past('مواعيد فاتت', old, e => eventRow(e, dshort(e.date)))}${sec('الملاحظات', 'note', notes.length ? `<div class="cards">${notes.map(noteCard).join('')}</div>` : '')}${sec('الروابط', 'link', links.length ? `<div class="cards">${links.map(linkCard).join('')}</div>` : '')}${firms.length || p.plan0 === 'value' ? '' : `<button type="button" class="sq" data-new="company" data-project="${id}">أضف بطاقة شركة</button>`}${finished(p) ? '' : `<section class="box"><h2>منشور لينكدإن</h2><p class="calm">ينكتب من بيانات المشروع وخطواته اللي خلصتها، وتعدله قبل ما تنسخه.</p><button type="button" class="sq" data-post="${id}">${p.post?.text ? 'افتح المنشور' : 'اكتب المنشور'}</button></section>`}</div></div>`;
+}
+
+/* ورقة الاجتماع: كل شي عندك عن الموعد في صفحة وحدة */
+const pointsOf = e => Array.isArray(e.points) ? e.points : [];
+const whoOf = e => namesOf(e).map(name => data.people.find(p => isWith(p, name)) || { name });
+// ملاحظات وأفكار فيها اسم الشخص، أو تتبع نفس المشروع
+function around(e, who) {
+  const p = projOf(e), keys = [...who.map(x => x.name), p?.title].map(norm).filter(x => x.length > 2), says = x => { const t = norm(x); return keys.some(k => t.includes(k)); };
+  return { notes: data.notes.filter(n => e.project && n.project === e.project || says(`${n.title || ''} ${n.body}`)).slice(0, 4), ideas: data.ideas.filter(i => i.verdict !== 'no' && says(i.body)).slice(0, 4) };
+}
+const openWith = who => who.flatMap(p => between(p).replies);
+function prepOf(e) {
+  const who = whoOf(e), p = projOf(e), s = nextOf(e) || e.date, { notes, ideas } = around(e, who);
+  return {
+    title: e.title, when: join([dlong(s), span(e.time, e.end)]), place: e.place, note: e.note, who, open: openWith(who).map(r => (r.wait ? 'أنتظر منه: ' : 'ينتظر ردي على: ') + r.title + (r.note ? '، ' + r.note : '')),
+    project: p && { title: p.title, about: p.about, due: p.due && dlong(p.due), left: stepsOf(p).filter(x => !x.done).map(x => x.t) },
+    points: pointsOf(e).map(x => x.t), extra: [...notes.map(n => join([n.title, n.body])), ...ideas.map(i => i.body)]
+  };
+}
+// اقتراحات من بياناتك، تختفي إذا أضفتها
+function hintsFor(e, who) {
+  const p = projOf(e), step = p && stepsOf(p).find(x => !x.done), has = new Set(pointsOf(e).map(x => norm(x.t)));
+  return [...openWith(who).map(r => (r.wait ? 'أسأل عن: ' : 'أرد على: ') + r.title), step && 'الخطوة الجاية في المشروع: ' + step.t, ...(p ? inProject('files', p.id).filter(f => f.state !== 'done' && f.note).map(f => `${f.name}: ${f.note}`) : [])].filter(x => x && !has.has(norm(x.slice(0, 200)))).slice(0, 5);
+}
+function addPoints(id, list) {
+  const e = data.events.find(x => x.id === id);
+  if (e) quiet('events', id, { points: [...pointsOf(e), ...list.map(t => ({ t: t.slice(0, 200), done: false }))].slice(0, 60) });
+}
+function meet(e) {
+  const who = whoOf(e), p = projOf(e), s = nextOf(e) || e.date, all = pointsOf(e), hints = hintsFor(e, who), { notes, ideas } = around(e, who), id = esc(e.id);
+  const box = (t, body) => `<section class="box"><h2>${t}</h2>${body}</section>`;
+  return `<a class="lnk up" href="#agenda">كل المواعيد</a><div class="head"><h2>${esc(e.title)}</h2>${btn('events', e.id, 'sq', 'تعديل')}</div>
+<p class="hint">${[catTag(e), away(diff(today(), s)), dlong(s), esc(span(e.time, e.end)), esc(e.place || '')].filter(Boolean).join('، ')}</p>${e.note ? `<p class="about">${rich(e.note)}</p>` : ''}
+<div class="cols"><div>${box('وش بنتكلم عنه', `<ul class="steps">${all.map((x, i) => `<li><button type="button" class="tick c-green" data-point="${i}" aria-pressed="${!!x.done}" aria-label="${esc(x.t)}">${x.done ? icon('habits') : ''}</button><span${x.done ? ' class="did"' : ''}>${esc(x.t)}</span><button type="button" class="x" data-unpoint="${i}" aria-label="احذف نقطة ${esc(x.t)}">${icon('close')}</button></li>`).join('')}</ul><form class="inline" data-form="point"><label for="newpoint">نقطة جديدة</label><input id="newpoint" type="text" autocomplete="off" enterkeyhint="done" placeholder="اكتب النقطة هنا"><button class="sq">أضف</button></form>${hints.length ? `<div class="hints"><small>من بياناتك، اضغط وتنضاف</small>${hints.map(t => `<button type="button" data-hint="${esc(t)}">${esc(t)}</button>`).join('')}</div>` : ''}`)}
+${box('خل كلاود يجهزك', `<p class="calm">ينسخ كل اللي في هذي الصفحة. الصقه في محادثة كلاود، ويعطيك ملخص ونقاط وأسئلة متوقعة. وإذا نسخت نقاطه ولصقتها في الخانة فوق، كل سطر يصير نقطة.</p><button type="button" class="sq" data-meet="${id}">انسخ لكلاود</button>`)}</div>
+<div>${who.length ? box(who.length > 1 ? 'الأشخاص' : 'مين بتقابل', `<div class="cards">${who.map(x => x.id ? personCard(x, e.id) : `<article class="card"><h3>${esc(x.name)}</h3>${between(x).replies.length ? `<div class="between">${between(x).replies.map(openReply).join('')}</div>` : ''}<button type="button" class="edit" data-new="person" data-name="${esc(x.name)}">أضف بياناته</button></article>`).join('')}</div>`) : box('مين بتقابل', `<p class="calm">ما كتبت اسم الشخص في الموعد. إذا كتبته، يطلع لك هنا رقمه واللي بينكم.</p>${btn('events', e.id, 'sq', 'أضف الشخص')}`)}
+${p ? box('المشروع', `<div class="cards">${projectCard(p)}</div>`) : ''}${notes.length || ideas.length ? box('ملاحظات وأفكار لها علاقة', `<div class="cards">${notes.map(noteCard).join('')}${ideas.map(i => `<article class="card"><small>فكرة</small><p>${rich(i.body)}</p></article>`).join('')}</div>`) : ''}</div></div>`;
 }
 
 function find(q) {
-  const hit = o => norm(Object.entries(o).filter(([k]) => !['id', 'url', 'received', 'cat', 'done', 'doneAt', 'color', 'src', 'project', 'folder', 'versions', 'steps', 'state', 'updated', 'created', 'think', 'verdict', 'formal', 'plan0'].includes(k) || (k === 'url' && !o.mail)).map(x => x[1]).join(' ') + ' ' + (catOf(o)?.name || '') + ' ' + stepsOf(o).map(x => x.t).join(' ') + ' ' + Object.values(o.think || {}).join(' ')).includes(norm(q));
+  const hit = o => norm(Object.entries(o).filter(([k]) => !['id', 'url', 'received', 'cat', 'done', 'doneAt', 'color', 'src', 'project', 'folder', 'versions', 'steps', 'state', 'updated', 'created', 'think', 'verdict', 'formal', 'plan0', 'post', 'nudged', 'points'].includes(k) || (k === 'url' && !o.mail)).map(x => x[1]).join(' ') + ' ' + (catOf(o)?.name || '') + ' ' + [...stepsOf(o), ...pointsOf(o)].map(x => x.t).join(' ') + ' ' + Object.values(o.think || {}).join(' ')).includes(norm(q));
   const r = Object.fromEntries(Object.entries(data).filter(([c]) => c !== 'cats' && c !== 'prefs').map(([c, l]) => [c, l.filter(hit)]));
   const part = (t, l, card) => l.length ? `<h3 class="group">${t}</h3><div class="cards">${l.map(card).join('')}</div>` : '';
   const rows = r.events.map(e => eventRow(e, e.date ? dlong(nextOf(e) || e.date) : '')).join('') + r.classes.map(classRow).join('') + r.replies.map(x => replyRow(x)).join('');
-  return head('نتائج البحث') + (rows ? `<ul class="list">${rows}</ul>` : '') + part('مشاريع', r.projects, projectCard) + part('ملفات', r.files, fileCard) + part('شركات', r.companies, companyCard) + part('أفكار', r.ideas, ideaCard) + part('أشخاص', r.people, personCard) + part('ملاحظات', r.notes, noteCard) + part('سجل التدريب', r.logs, logCard) + part('عادات', r.habits, habitCard) + part('روابط', r.links, linkCard) + (Object.values(r).some(l => l.length) ? '' : '<div class="empty">ما لقيت شي بهذي الكلمة.</div>');
+  return head('نتائج البحث') + (rows ? `<ul class="list">${rows}</ul>` : '') + part('مشاريع', r.projects, projectCard) + part('ملفات', r.files, fileCard) + part('شركات', r.companies, companyCard) + part('أفكار', r.ideas, ideaCard) + part('أشخاص', r.people, p => personCard(p)) + part('ملاحظات', r.notes, noteCard) + part('سجل التدريب', r.logs, logCard) + part('عادات', r.habits, habitCard) + part('روابط', r.links, linkCard) + (Object.values(r).some(l => l.length) ? '' : '<div class="empty">ما لقيت شي بهذي الكلمة.</div>');
 }
 
 /* ---------- الرسم والتنقل ---------- */
@@ -498,7 +551,7 @@ const accent = () => { const a = data.prefs.find(p => p.id === 'site')?.accent; 
 let installer = null;
 
 function render() {
-  const a = document.activeElement, keep = a?.dataset?.day ? `[data-day="${a.dataset.day}"]` : a?.dataset?.mv ? `[data-mv="${a.dataset.mv}"]` : a?.dataset?.tick ? `[data-tick="${CSS.escape(a.dataset.tick)}"][data-day-of="${a.dataset.dayOf}"]` : a?.dataset?.accent ? `[data-accent="${a.dataset.accent}"]` : '', t = tab(), q = $('q').value.trim(), w = waiting().length;
+  const a = document.activeElement, keep = a?.dataset?.day ? `[data-day="${a.dataset.day}"]` : a?.dataset?.mv ? `[data-mv="${a.dataset.mv}"]` : a?.dataset?.tick ? `[data-tick="${CSS.escape(a.dataset.tick)}"][data-day-of="${a.dataset.dayOf}"]` : a?.dataset?.accent ? `[data-accent="${a.dataset.accent}"]` : '', at = tab(), t = at === 'meet' ? 'agenda' : at, q = $('q').value.trim(), w = waiting().length;
   // اللي تكتبه في خانات الصفحة يبقى لو تحدثت البيانات وأنت تكتب
   const typed = [...$('view').querySelectorAll('.inline input')].map(x => [x.id, x.value, x === a && [x.selectionStart, x.selectionEnd]]);
   const item = cls => ([id, name]) => `<a class="${cls}${cls && FIRST.includes(id) ? ' first' : ''}" href="#${id}"${id === t && !q ? ' aria-current="page"' : ''}>${icon(id)}<span>${name}</span>${id === 'replies' && w ? `<b class="count" aria-label="${w} تنتظر ردك">${w}</b>` : id === 'today' && pending.length ? `<b class="count" aria-label="${pending.length} ينتظر موافقتك">${pending.length}</b>` : ''}</a>`;
@@ -508,7 +561,7 @@ function render() {
   $('tabs').innerHTML = TABS.slice(0, MAIN).map(item('')).join('') + `<button type="button" id="moreb" aria-haspopup="dialog"${TABS.slice(MAIN).some(x => x[0] === t) && !q ? ' aria-current="page"' : ''}>${icon('more')}<span>المزيد</span></button>`;
   $('more').innerHTML = FIRST.map((f, i) => { const at = k => TABS.findIndex(x => x[0] === k); return `<h3>${GROUPS[f]}</h3><div class="tiles">${TABS.slice(at(f), FIRST[i + 1] ? at(FIRST[i + 1]) : undefined).map(item('item')).join('')}</div>`; }).join('') + `<button type="button" class="item" id="out2">${icon('out')}<span>خروج</span></button>`;
   $('names').innerHTML = data.people.map(p => `<option value="${esc(p.name)}">`).join('');
-  $('view').innerHTML = q ? find(q) : V[t](sub());
+  $('view').innerHTML = q ? find(q) : V[at](sub());
   for (const [id, v, at] of typed) { const x = $(id); if (!x) continue; if (v) x.value = v; if (at) { x.focus({ preventScroll: true }); x.setSelectionRange(...at); } }
   if (keep) $('view').querySelector(keep)?.focus({ preventScroll: true });
 }
@@ -607,7 +660,7 @@ function open(type, id, v, more = {}) {
   if (!id && !['kind', 'say'].includes(document.activeElement?.id)) [...$('form').elements].find(e => e.type !== 'date' && e.name)?.focus();
 }
 // المشروع يبدأ بدون موعد تسليم، عشان ما ينحفظ موعد ما اخترته
-const blank = (on, type) => ({ date: on || (tab() === 'calendar' ? sel : today()), due: type === 'project' ? '' : plus(today(), 1), day: new Date().getDay(), repeat: 'none', goal: 7, state: 'active', y0: new Date().getFullYear() - 2, y1: new Date().getFullYear() - 1 });
+const blank = (on, type) => ({ date: on || (tab() === 'calendar' ? sel : today()), due: type === 'project' ? '' : plus(today(), type === 'wait' ? WAIT : 1), day: new Date().getDay(), repeat: 'none', goal: 7, state: 'active', y0: new Date().getFullYear() - 2, y1: new Date().getFullYear() - 1 });
 const add = (type, v = {}, more = {}) => open(type, null, { ...blank(v.date, type), ...v }, { base: v, from: type, ...more });
 // الجملة تعبي الخانات، وأنت تراجعها وتحفظ
 function fromText(text) {
@@ -684,6 +737,7 @@ async function del() {
     await drop(COL[type], id);
     $('dlg').close();
     if (type === 'project' && sub() === id) location.hash = 'projects';
+    if (tab() === 'meet' && sub() === id) location.hash = 'agenda';
     toast('انحذف', () => ref.set(old).catch(e => toast(why(e))));
   } catch { ferr('ما انحذف. جرّب مرة ثانية.'); } finally { busy = false; }
 }
@@ -728,6 +782,11 @@ async function bring() {
   } finally { busy = false; if ($('bring')) $('bring').disabled = false; }
 }
 const copy = (t, msg) => navigator.clipboard.writeText(t).then(() => toast(msg), () => toast('المتصفح منع النسخ. جرّب من متصفح ثاني.'));
+// داخل النافذة الزر نفسه يقول النتيجة، لأن الشريط السفلي يكون وراها
+function copyHere(b, t, msg) {
+  const name = b.dataset.name ||= b.textContent;
+  navigator.clipboard.writeText(t).then(() => msg, () => 'ما قدرنا ننسخه، انسخه بيدك').then(x => { b.textContent = x; clearTimeout(b.back); b.back = setTimeout(() => b.textContent = name, 2500); });
+}
 async function saveFormal() {
   if (!db) return ferr('الموقع مو متصل بالحفظ حاليًا. انتظر ثواني وجرّب.');
   const { found, missed } = readRewrite(values().text, data.logs);
@@ -762,11 +821,12 @@ function reminders() {
     for (const e of eventsOn(s)) if (!e.until || s === e.date) days.push({ title: (e.kind === 'exam' && !/^اختبار/.test(e.title) ? 'اختبار ' : '') + e.title, date: s, time: e.time, when: 'الساعة ' + t12(e.time), place: e.place });
     for (const p of projectsOn(s)) days.push({ title: 'تسليم ' + p.title, date: s });
   }
+  for (const r of awaiting()) if (r.due >= today()) days.push({ ask: true, title: r.from ? 'تابع مع ' + r.from : 'وقت المتابعة', date: r.due, text: 'ما جاك رد على: ' + r.title });
   return plan(days, alerts().hide);
 }
 const alertsBox = () => {
   if (!remind && !DEMO) return '';
-  const on = plugged(), sure = '<p class="calm">يوصلك إشعار قبل كل موعد بيوم، وقبله بساعة، حتى لو الموقع مسكر. والموعد اللي بدون وقت تذكيره الساعة 6 المساء قبله بيوم.</p>';
+  const on = plugged(), sure = '<p class="calm">يوصلك إشعار قبل كل موعد بيوم، وقبله بساعة، حتى لو الموقع مسكر. والموعد اللي بدون وقت تذكيره الساعة 6 المساء قبله بيوم. وإذا انتظرت رد وما جاك، نذكرك تتابعه الساعة 10 الصباح.</p>';
   let h = '';
   if (DEMO) h = '<p class="calm">تتفعل من حسابك، مو من نسخة التجربة.</p>';
   else if (plugging) h = '<button type="button" class="go" disabled>لحظة…</button>';
@@ -833,6 +893,62 @@ async function exit() {
   if (plug() && remind) { toast('لحظة…'); await Promise.race([plugOut(), new Promise(r => setTimeout(r, 5000))]); }
   leave();
 }
+
+/* ---------- رسالة المتابعة ومنشور المشروع ---------- */
+let sheet = null; // { kind, id }
+const EN = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long' });
+function paper(kind, id, html) {
+  sheet = { kind, id };
+  $('paper').innerHTML = html;
+  if (!$('paper').open) $('paper').showModal();
+}
+function nudge(r) {
+  const sent = mailDay(r) && { ar: dlong(mailDay(r)), en: EN.format(D(mailDay(r))) }, mail = emailOf(r);
+  paper('nudge', r.id, `<h3 id="pt" tabindex="-1" autofocus>رسالة المتابعة</h3><p class="calm">الموقع ما يرسل شي. عدّلها، وانسخها، وأرسلها بنفسك.</p>${mail ? `<p class="calm">إيميله: <span dir="ltr">${esc(mail)}</span></p>` : ''}<label for="ptext">الرسالة</label><textarea id="ptext" dir="auto" rows="9">${esc(nudgeText(r, sent, r.nudged?.length))}</textarea>
+<div class="acts"><button type="button" class="go" data-paper="copy">انسخ الرسالة</button>${/^https:\/\/mail\.google\.com\//.test(r.url || '') ? `<a class="sq" href="${esc(r.url)}" target="_blank" rel="noopener">افتح الإيميل</a>` : ''}<button type="button" class="sq" data-paper="nudged">تابعتهم، ذكرني بعد ${days(WAIT)}</button><button type="button" class="edit last" data-paper="close">إغلاق</button></div>`);
+}
+function post(p) {
+  const x = p.post || {};
+  paper('post', p.id, `<h3 id="pt" tabindex="-1" autofocus>منشور لينكدإن</h3><p class="calm">${esc(p.title)}</p><label for="presult">وش النتيجة اللي وصلت لها؟ (اختياري)</label><input id="presult" type="text" autocomplete="off" value="${esc(x.result)}"><label for="plearned">وش أهم شي تعلمته؟ (اختياري)</label><input id="plearned" type="text" autocomplete="off" value="${esc(x.learned)}">
+<div class="acts"><button type="button" class="${x.text ? 'sq' : 'go'}" data-paper="write">${x.text ? 'اكتبه من جديد' : 'اكتب المنشور'}</button></div><div id="pout"${x.text ? '' : ' hidden'}><label for="ptext">المنشور</label><textarea id="ptext" dir="auto" rows="12">${esc(x.text)}</textarea><p class="calm">راجعه قبل ما تنشره، وتأكد إن ما فيه معلومات سرية.</p><div class="acts"><button type="button" class="go" data-paper="copy">انسخ المنشور</button><button type="button" class="sq" data-paper="claude">انسخ لكلاود يصيغه</button></div></div><div class="acts"><button type="button" class="edit last" data-paper="close">إغلاق</button></div>`);
+}
+const answersOf = () => ({ result: $('presult').value.trim().slice(0, 500), learned: $('plearned').value.trim().slice(0, 500) });
+function keepPost() {
+  const p = sheet?.kind === 'post' && data.projects.find(x => x.id === sheet.id);
+  if (!p) return;
+  const v = { ...answersOf(), text: $('ptext').value.trim().slice(0, 4000) }, old = p.post || {};
+  if (['result', 'learned', 'text'].some(k => (old[k] || '') !== v[k])) quiet('projects', p.id, { post: v });
+}
+$('paper').addEventListener('click', e => {
+  const b = e.target.closest('button'), k = b?.dataset.paper;
+  if (!k || !sheet) return;
+  const p = data.projects.find(x => x.id === sheet.id);
+  if (k === 'close') $('paper').close();
+  else if (k === 'copy') { copyHere(b, $('ptext').value, 'انتسخ'); keepPost(); }
+  else if (k === 'nudged') {
+    const r = data.replies.find(x => x.id === sheet.id);
+    $('paper').close();
+    if (r) patch('replies', r.id, { due: plus(today(), WAIT), nudged: [...(r.nudged || []), today()].slice(-20) }, `بنذكرك بعد ${days(WAIT)} إذا ما جاك رد`);
+  } else if (!p) $('paper').close();
+  else if (k === 'write') {
+    $('ptext').value = postDraft(p, answersOf());
+    $('pout').hidden = false;
+    b.className = 'sq';
+    b.textContent = 'اكتبه من جديد';
+    keepPost();
+    $('ptext').scrollIntoView({ block: 'nearest' });
+  } else if (k === 'claude') { copyHere(b, postPrompt(p, answersOf(), $('ptext').value.trim()), 'انتسخ، الصقه في محادثة كلاود'); keepPost(); }
+});
+$('paper').addEventListener('close', () => { keepPost(); sheet = null; });
+// النقاط الملصوقة من كلاود: كل سطر يصير نقطة
+$('view').addEventListener('paste', e => {
+  if (e.target.id !== 'newpoint') return;
+  const l = readPoints(e.clipboardData?.getData('text') || '');
+  if (l.length < 2) return;
+  e.preventDefault();
+  addPoints(sub(), l);
+  toast(`انضافت ${l.length} ${l.length > 10 ? 'نقطة' : 'نقاط'}`);
+});
 
 /* ---------- وضع القرار ---------- */
 // الفكرة تصير مشروع: إجاباتك تنتقل معها، وأول خطوة كتبتها تصير أول خطوة فيه
@@ -959,6 +1075,18 @@ $('view').addEventListener('click', e => {
   else if (b.id === 'copyformal') { const need = data.logs.filter(l => !l.formal || stale(l)), l = need.length ? need : data.logs; copy(rewriteText(l, data.logs), `انتسخ ${days(new Set(l.map(x => x.date)).size)}، الصقه في محادثة كلاود`); }
   else if (b.id === 'pasteformal') open('formal', null, {});
   else if (b.id === 'copydeck') copy(deckText(data.logs, data.prefs.find(x => x.id === 'report')), 'انتسخ، الصقه في محادثة كلاود');
+  else if (b.id === 'copycv') copy(cvText(data.logs, data.prefs.find(x => x.id === 'report')), 'انتسخ، الصقه في محادثة كلاود');
+  else if (b.id === 'copystory') copy(storyText(data.logs, data.prefs.find(x => x.id === 'report')), 'انتسخ، الصقه في محادثة كلاود');
+  else if (s.nudge) { const x = data.replies.find(o => o.id === s.nudge); if (x) nudge(x); }
+  else if (s.post) { const p = data.projects.find(o => o.id === s.post); if (p) post(p); }
+  else if (s.meet) { const e = data.events.find(o => o.id === s.meet); if (e) copy(prepText(prepOf(e)), 'انتسخ، الصقه في محادثة كلاود'); }
+  else if (s.hint) addPoints(sub(), [s.hint]);
+  else if (s.point || s.unpoint) {
+    const e = data.events.find(x => x.id === sub()), i = +(s.point ?? s.unpoint), all = e ? pointsOf(e).map(x => ({ ...x })) : [];
+    if (!all[i]) return;
+    if (s.unpoint) { all.splice(i, 1); patch('events', e.id, { points: all }, 'انحذفت النقطة'); }
+    else { all[i].done = !all[i].done; quiet('events', e.id, { points: all }); }
+  }
   else if (s.words) { showFormal = s.words === 'formal'; render(); }
   else if (b.id === 'alerton') plugIn();
   else if (b.id === 'alertoff') plugOut().then(() => { render(); toast('وقفت التذكيرات على هذا الجهاز.'); });
@@ -975,7 +1103,7 @@ $('view').addEventListener('click', e => {
   else if (s.copy) copy(s.copy, 'انتسخ الإيميل، الصقه في بحث Gmail');
   else if (s.done) patch('replies', s.done, { done: true, doneAt: today() }, 'تمام، انتقل لـ"خلصت"');
   else if (s.later) patch('replies', s.later, { due: plus(today(), 1) }, 'بذكّرك بكرة');
-  else if (s.new) add(s.new, { ...(s.on && { date: s.on }), ...(s.project && { project: s.project }) });
+  else if (s.new) add(s.new, { ...(s.on && { date: s.on }), ...(s.project && { project: s.project }), ...(s.name && { name: s.name }) });
   else if (s.step || s.unstep) {
     const p = data.projects.find(x => x.id === s.pid), i = +(s.step ?? s.unstep), all = p ? stepsOf(p).map(x => ({ ...x })) : [];
     if (!all[i]) return;
@@ -1009,6 +1137,7 @@ $('view').addEventListener('submit', e => {
   x.value = '';
   if (f.dataset.form === 'quick') { add('appt'); $('say').value = text; fromText(text); }
   else if (f.dataset.form === 'idea') db.collection('ideas').doc().set({ body: text, created: new Date().toISOString() }).then(() => toast('انحفظت الفكرة'), er => { $('newidea').value = text; toast(why(er)); });
+  else if (f.dataset.form === 'point') addPoints(sub(), [text]);
   else { const p = data.projects.find(o => o.id === f.dataset.pid); if (p) quiet('projects', p.id, { steps: [...stepsOf(p), { t: text, done: false }] }); }
 });
 // سحب الشهر بالإصبع: الشهر الجاي على اليسار
@@ -1026,8 +1155,8 @@ let stay = false, was = '';
 const draft = () => JSON.stringify([$('say').value, values()]);
 addEventListener('hashchange', () => {
   if (stay) { stay = false; return; }
-  const d = $('think').open ? $('think') : $('dlg').open ? $('dlg') : null;
-  if (d) { stay = true; history.forward(); if (d === $('dlg') && draft() === was) d.close(); return; }
+  const d = ['think', 'paper', 'dlg'].map($).find(x => x.open);
+  if (d) { stay = true; history.forward(); if (d === $('paper') || d === $('dlg') && draft() === was) d.close(); return; }
   if ($('more').open) $('more').close();
   move(render); scrollTo(0, 0);
 });
@@ -1190,7 +1319,7 @@ function stop() {
   for (const c in data) { data[c] = []; delete got[c]; delete gone[c]; }
   opened = null;
   $('q').value = '';
-  for (const id of ['dlg', 'more', 'think']) if ($(id).open) $(id).close();
+  for (const id of ['dlg', 'more', 'think', 'paper']) if ($(id).open) $(id).close();
   $('toast').hidden = true;
   clearInterval(ticking);
   status(); render(); // ما تبقى بيانات في الصفحة بعد الخروج

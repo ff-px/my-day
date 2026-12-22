@@ -14,7 +14,7 @@ const count = v => Number.isInteger(v) && v >= 1 && v <= 7 ? v : undefined;
 const steps = v => Array.isArray(v) ? v.slice(0, 60).map(x => ({ t: text(200)(x?.t ?? x), done: x?.done === true })).filter(x => x.t) : undefined;
 
 const FIELDS = {
-  events: { title: text(200), date: match(DATE), until: match(DATE), src: oneOf(['mail', 'chat']), project: text(80), time: match(TIME), end: match(TIME), place: text(300), with: text(120), note: text(1000), kind: oneOf(['appt', 'exam', 'other']), received: text(40) },
+  events: { title: text(200), date: match(DATE), until: match(DATE), src: oneOf(['mail', 'chat']), project: text(80), points: steps, time: match(TIME), end: match(TIME), place: text(300), with: text(120), note: text(1000), kind: oneOf(['appt', 'exam', 'other']), received: text(40) },
   replies: { title: text(200), from: text(120), email: text(200), subject: text(200), due: match(DATE), note: text(1000), url: match(MAIL), done: flag, wait: flag, src: oneOf(['mail', 'chat']), received: text(40) },
   people: { name: text(120), role: text(200), email: text(200), phone: text(40), social: text(200), received: text(40) },
   projects: { title: text(200), about: text(1000), due: match(DATE), people: text(300), folder: match(WEB), steps, src: oneOf(['chat']), received: text(40) },
@@ -43,6 +43,7 @@ export function merge(type, raw, old) {
     }
   } else if (old) {
     if (Date.parse(v.received) <= Date.parse(old.received)) return null;
+    if (type === 'events' && v.points) v.points = mergeSteps(old.points, v.points, v.received.slice(0, 10));
     if (type === 'projects' && v.steps) v.steps = mergeSteps(old.steps, v.steps, v.received.slice(0, 10));
     if (type === 'files') {
       v.updated = v.received;

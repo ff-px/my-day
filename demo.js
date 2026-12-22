@@ -8,9 +8,9 @@ const FILE = 'https://drive.google.com/demo/';
 const step = (t, n) => n === undefined ? { t, done: false } : { t, done: true, doneAt: day(n) };
 const cell = {
   events: {
-    a1: { title: 'اجتماع مع المشرف', date: day(0), time: '10:00', end: '11:00', place: 'المكتب', kind: 'appt', repeat: 'none', project: 'p1' },
+    a1: { title: 'اجتماع مع المشرف', date: day(0), time: '10:00', end: '11:00', place: 'المكتب', with: 'د. خالد', kind: 'appt', repeat: 'none', project: 'p1' },
     a2: { title: 'النادي', date: day(0), time: '18:30', kind: 'other', repeat: 'none' },
-    a3: { title: 'عرض المشروع', date: day(2), time: '17:00', place: 'القاعة 4', kind: 'appt', repeat: 'none', project: 'p1' },
+    a3: { title: 'عرض المشروع', date: day(2), time: '17:00', place: 'القاعة 4', with: 'د. خالد، نورة', note: 'عرض أولي قدام المشرف، مدته 15 دقيقة.', points: [{ t: 'نبدأ بأهم نتيجة في الاستبيان', done: false }, { t: 'مين يعرض أي جزء', done: true }], kind: 'appt', repeat: 'none', project: 'p1' },
     a4: { title: 'عشاء العائلة', date: day(3), time: '20:00', kind: 'other', repeat: 'none' },
     a5: { title: 'موعد الجوازات', date: day(5), time: '09:30', kind: 'appt', repeat: 'none' },
     x1: { title: 'المحاسبة', date: day(4), time: '08:00', end: '10:00', place: 'قاعة 12', kind: 'exam', repeat: 'none' },
@@ -25,7 +25,8 @@ const cell = {
   },
   projects: {
     p1: { title: 'مشروع التخرج', about: 'دراسة عن تجربة العميل في المتاجر الإلكترونية', due: day(20), state: 'active', people: 'نورة، خالد', steps: [step('أجمع الدراسات السابقة', -6), step('أكتب خطة البحث', -1), step('أوزع الاستبيان'), step('أحلل النتائج'), step('أجهز العرض')] },
-    p2: { title: 'خطة التسويق', about: 'خطة إطلاق منتج جديد', due: day(8), state: 'active', steps: [step('أختار المنتج', -2), step('أكتب الخطة')] }
+    p2: { title: 'خطة التسويق', about: 'خطة إطلاق منتج جديد', due: day(8), state: 'active', steps: [step('أختار المنتج', -2), step('أكتب الخطة')] },
+    p3: { title: 'تقرير مادة الإحصاء', about: 'تحليل بيانات مبيعات متجر صغير', state: 'done', people: 'نورة', steps: [step('أجمع البيانات', -9), step('أحلل المبيعات', -5), step('أكتب التقرير', -3)] }
   },
   files: {
     f1: { name: 'خطة البحث.docx', url: FILE + '1', project: 'p1', state: 'done', updated: at(-1) },
@@ -41,7 +42,7 @@ const cell = {
   },
   replies: {
     r1: { title: 'أرسل له الخطة بعد التعديل', from: 'د. خالد', subject: 'خطة البحث', note: 'طلب نسخة فيها منهجية الاستبيان قبل اجتماعكم.', due: day(0), done: false, wait: false, received: at(-1) },
-    r2: { title: 'موافقة على القاعة', from: 'شؤون الطلاب', note: 'أرسلت لهم طلب حجز القاعة 4 ليوم العرض.', due: day(1), done: false, wait: true, received: at(-1) }
+    r2: { title: 'موافقة على القاعة', from: 'شؤون الطلاب', note: 'أرسلت لهم طلب حجز القاعة 4 ليوم العرض.', due: day(0), done: false, wait: true, received: at(-3) }
   },
   people: {
     k1: { name: 'د. خالد', role: 'مشرف مشروع التخرج', email: 'khalid@example.com' },

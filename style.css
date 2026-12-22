@@ -146,6 +146,7 @@ li+li{border-top:1px solid var(--line)}
 .reply-card .contact{margin-bottom:0}
 .reply-card .contact .edit{min-height:32px}
 .hint{color:var(--soft);margin:-4px 10px 14px}
+.up~.hint{margin-inline:0}
 .late{color:var(--rose);font-weight:500}
 .reply-card .sq{background:var(--raise);text-decoration:none;display:grid;place-items:center;min-height:44px}
 .yes{background:var(--ink);color:var(--bg);border-radius:12px;padding:6px 18px;font-weight:500}
@@ -158,8 +159,8 @@ li+li{border-top:1px solid var(--line)}
 .contact dd{margin:0;overflow-wrap:anywhere}
 .contact a{color:var(--blue);text-underline-offset:4px}
 .between{margin-top:14px;padding-top:12px;border-top:1px solid var(--line);display:grid;gap:4px}
-.between button{display:flex;gap:8px;align-items:baseline;text-align:start;width:100%;min-height:40px;padding:4px 0}
-.between button:hover{text-decoration:underline;text-underline-offset:4px}
+.between button,.card .between a{display:flex;color:inherit;text-decoration:none;gap:8px;align-items:baseline;text-align:start;width:100%;min-height:40px;padding:4px 0}
+.between button:hover,.card .between a:hover{text-decoration:underline;text-underline-offset:4px}
 .between .tag{flex:none}
 
 /* اليوم والعادات */
@@ -254,7 +255,7 @@ a.yes{display:inline-grid;place-items:center;min-height:44px;text-decoration:non
 .chart[class*=" c-"]{background:none;color:inherit}
 .chart[class*=" c-"] div i{background:light-dark(oklch(.62 calc(.15*var(--k,1)) var(--t)),oklch(.72 calc(.13*var(--k,1)) var(--t)))}
 .goal{position:absolute;inset-inline:0;border-top:2px dashed var(--soft);opacity:.6}
-.tools{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:20px}
+.tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin-bottom:20px}
 .tools section{background:var(--panel);border-radius:18px;padding:16px 18px}
 .tools .sq{background:var(--raise)}
 .kit{margin:14px 0 8px}
@@ -269,6 +270,18 @@ a.yes{display:inline-grid;place-items:center;min-height:44px;text-decoration:non
 .stats button:hover{background:var(--line)}
 .stats .bad:hover{background:var(--rosebg)}
 .switch{margin:0 0 4px}
+
+/* رسالة المتابعة والمنشور */
+#paper h3{font-size:24px;margin-top:4px;outline:none}
+#paper label{display:block;margin:12px 0 6px;font-weight:500}
+#paper .acts{margin-top:14px}
+#paper .last{margin-inline-start:auto}
+#paper .sq{text-decoration:none;display:grid;place-items:center}
+/* ورقة الاجتماع */
+.hints{display:grid;gap:8px;justify-items:start;margin-top:14px}
+.hints button{text-align:start;padding:8px 14px;border-radius:12px;border:1px dashed var(--soft);overflow-wrap:anywhere}
+.hints button::before{content:"+ ";font-weight:700}
+.hints button:hover{background:var(--panel)}
 
 /* وضع القرار */
 #think h3{font-size:24px;margin-top:4px}

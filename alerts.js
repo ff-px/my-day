@@ -2,10 +2,11 @@
 const DAY = 1440, SPAN = 90, MAX = 150, GRACE = 6; // بالدقايق، والأيام اللي نجهزها قدام، وأكبر عدد، ومهلة عشان ما يضيع تذكير جا وقته الحين
 const minutes = (date, time) => { const [y, m, d] = date.split('-').map(Number), [h, n] = (time || '00:00').split(':').map(Number); return Math.floor(new Date(y, m - 1, d, h, n) / 60000); };
 
-// days: [{ title, date, time, when, place }]، و when هو الوقت مكتوب للقراءة. يرجع [وقت الإرسال، بداية الموعد، العنوان، النص]
+// days: [{ title, date, time, when, place }]، و when هو الوقت مكتوب للقراءة. أو { ask, title, date, text } لمتابعة رد ما جاك. يرجع [وقت الإرسال، بداية الموعد، العنوان، النص]
 export function plan(days, hide, now = Math.floor(Date.now() / 60000)) {
   const out = [];
   for (const x of days) {
+    if (x.ask) { out.push([minutes(x.date, '10:00'), minutes(x.date, '22:00'), hide ? 'يومي' : x.title.slice(0, 80), hide ? 'تنتظر رد من أحد، وصار وقت تتابعه' : x.text.slice(0, 160)]); continue; }
     const start = minutes(x.date, x.time), title = hide ? 'يومي' : x.title.slice(0, 80), place = (x.place || '').slice(0, 50), at = [x.time && x.when, place].filter(Boolean).join('، ');
     if (x.time) {
       out.push([start - DAY, start, title, hide ? 'عندك موعد بكرة' : 'بكرة ' + at], [start - 60, start, title, hide ? 'عندك موعد بعد ساعة تقريبًا' : 'بعد ساعة تقريبًا، ' + at]);

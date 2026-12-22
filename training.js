@@ -40,3 +40,20 @@ export const deckText = (all, info = {}) => `سو لي عرض PowerPoint ختا�
 ${[['المتدرب', info.name], ['جهة التدريب', info.org], ['القسم', info.dept], ['المشرف', info.boss]].filter(x => x[1]).map(([k, v]) => `${k}: ${v}`).join('\n')}
 
 ${keyed(all).map(block).join('\n\n')}`;
+
+const facts = info => [['جهة التدريب', info.org], ['القسم', info.dept]].filter(x => x[1]).map(([k, v]) => `${k}: ${v}`).join('\n');
+const HONEST = '- اعتمد على السجل اللي تحت بس، ولا تضيف أي رقم أو إنجاز ما كتبته. اللي ناقص اسألني عنه.';
+
+export const cvText = (all, info = {}) => `طلع لي من سجل تدريبي التعاوني نقاط للسيرة الذاتية.
+- من 4 إلى 6 نقاط بالإنجليزي، وتحتها نفسها بالعربي. كل نقطة سطر واحد يبدأ بفعل يوضح وش أنجزت.
+- اجمع الأعمال المتشابهة في نقطة وحدة، وابدأ بالأهم.
+${[HONEST, facts(info)].filter(Boolean).join('\n')}
+
+${keyed(all).map(block).join('\n\n')}`;
+
+export const storyText = (all, info = {}) => `اكتب لي منشور لينكدإن عن تدريبي التعاوني.
+- بالعربي، وتحته نسخة إنجليزية. أسلوب بسيط ومهني بدون مبالغة، ومن 80 إلى 150 كلمة.
+${HONEST}
+- نبهني إذا فيه شي ممكن يكون سري وما ينفع ينتشر.${facts(info) && '\n' + facts(info)}
+
+${keyed(all).map(block).join('\n\n')}`;
