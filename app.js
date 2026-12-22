@@ -1,18 +1,18 @@
 import config from './config.js?v=4';
-import { onUser, enter, reset, leave, resetEmail, setPass, dbFor, saving, passed, verify, forget, remind, stays, onFail, login, revoke, lastCopy, keepCopy, wipe } from './store.js?v=30';
-import { DAYS, MON, pad, iso, D, plus, diff, today, nowTime, t12, span, dlong, dshort, days, away, weekStart, REP, repeats, inWeeks, occurs, times, repText, mins, clockOf, slot, clash, free, spread } from './days.js?v=30';
-import { norm, wordsOf, score, paint } from './search.js?v=30';
-import pages from './pages.js?v=30';
-import { stock, trial, pin, current, tidy } from './update.js?v=30';
-import { merge, parse, needsOk } from './inbox.js?v=30';
-import { read } from './sentence.js?v=30';
-import { ratios, num } from './ratios.js?v=30';
-import { rewriteText, deckText, cvText, storyText, readRewrite } from './training.js?v=30';
-import { pack, unpack } from './backup.js?v=30';
-import { nudgeText, postDraft, postPrompt, finished, prepText, readPoints, askLink, askFits } from './words.js?v=30';
-import { islamic, matches, newsPrompt, isNews } from './occasions.js?v=30';
-import * as M from './music.js?v=30';
-import { plan, SPAN, works, address, unplug } from './alerts.js?v=30';
+import { onUser, enter, reset, leave, resetEmail, setPass, dbFor, saving, passed, verify, forget, remind, stays, onFail, login, revoke, lastCopy, keepCopy, wipe } from './store.js?v=31';
+import { DAYS, MON, pad, iso, D, plus, diff, today, nowTime, t12, span, dlong, dshort, days, away, weekStart, REP, repeats, inWeeks, occurs, times, repText, mins, clockOf, slot, clash, free, spread } from './days.js?v=31';
+import { norm, wordsOf, score, paint } from './search.js?v=31';
+import pages from './pages.js?v=31';
+import { stock, trial, pin, current, tidy } from './update.js?v=31';
+import { merge, parse, needsOk } from './inbox.js?v=31';
+import { read } from './sentence.js?v=31';
+import { ratios, num } from './ratios.js?v=31';
+import { rewriteText, deckText, cvText, storyText, readRewrite } from './training.js?v=31';
+import { pack, unpack } from './backup.js?v=31';
+import { nudgeText, postDraft, postPrompt, finished, prepText, readPoints, askLink, askFits } from './words.js?v=31';
+import { islamic, matches, newsPrompt, isNews } from './occasions.js?v=31';
+import * as M from './music.js?v=31';
+import { plan, SPAN, works, address, unplug } from './alerts.js?v=31';
 
 const VERSION = Number(new URL(import.meta.url).searchParams.get('v'));
 const $ = id => document.getElementById(id);
@@ -23,15 +23,15 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0)
 
 /* ---------- الثوابت ---------- */
 // مرتبة بمجموعات: يومك، ثم شغلك، ثم دراستك، ثم الباقي. FIRST أول قسم في كل مجموعة
-const TABS = [['today', 'اليوم'], ['calendar', 'التقويم'], ['agenda', 'المواعيد'], ['replies', 'الردود'], ['tasks', 'المهام'], ['projects', 'المشاريع'], ['ideas', 'الأفكار'], ['notes', 'الملاحظات'], ['links', 'الروابط'], ['exams', 'الاختبارات'], ['week', 'الجدول'], ['logs', 'سجل التدريب'], ['habits', 'العادات'], ['music', 'الأغاني'], ['news', 'الأخبار'], ['people', 'الأشخاص'], ['review', 'مراجعة الأسبوع'], ['prefs', 'التخصيص']];
+const TABS = [['today', 'اليوم'], ['calendar', 'التقويم'], ['agenda', 'المواعيد'], ['replies', 'الردود'], ['tasks', 'المهام'], ['projects', 'المشاريع'], ['ideas', 'الأفكار'], ['notes', 'الملاحظات'], ['links', 'الروابط'], ['exams', 'الاختبارات'], ['week', 'الجدول'], ['logs', 'سجل التدريب'], ['habits', 'العادات'], ['music', 'الأغاني'], ['news', 'الأخبار'], ['people', 'الأشخاص'], ['review', 'مراجعة الأسبوع'], ['prefs', 'الإعدادات']];
 const FIRST = ['tasks', 'exams', 'habits'];
 const GROUPS = { tasks: 'شغلي', exams: 'الدراسة والتدريب', habits: 'متابعتي' };
 const MAIN = 4; // أول أربعة تطلع تحت في الجوال، والباقي في "المزيد"
 const KIND = { appt: 'موعد', exam: 'اختبار', other: 'شخصي' };
 const FIXED = { islam: ['مناسبة إسلامية', 'c-green'], match: ['مباراة', 'c-amber'] }; // يجيبها الموقع لحاله، وما تتعدل
-const TYPES = { appt: 'موعد', task: 'مهمة', exam: 'اختبار', other: 'مناسبة شخصية', cls: 'حصة بالجدول', note: 'ملاحظة', link: 'رابط', person: 'شخص', reply: 'تذكير بالرد', wait: 'أنتظر ردهم', habit: 'عادة', log: 'يوم تدريب', project: 'مشروع', file: 'ملف', idea: 'فكرة', company: 'بطاقة شركة', cat: 'تصنيف', song: 'أغنية' };
-const COL = { appt: 'events', task: 'tasks', exam: 'events', other: 'events', cls: 'classes', note: 'notes', link: 'links', person: 'people', reply: 'replies', wait: 'replies', habit: 'habits', log: 'logs', project: 'projects', file: 'files', idea: 'ideas', company: 'companies', cat: 'cats', report: 'prefs', formal: 'logs', song: 'songs' };
-const TYPE_OF = { tasks: 'task', classes: 'cls', notes: 'note', links: 'link', people: 'person', habits: 'habit', logs: 'log', projects: 'project', files: 'file', ideas: 'idea', companies: 'company', cats: 'cat', songs: 'song' };
+const TYPES = { appt: 'موعد', task: 'مهمة', exam: 'اختبار', other: 'مناسبة شخصية', cls: 'حصة بالجدول', note: 'ملاحظة', link: 'رابط', person: 'شخص', reply: 'تذكير بالرد', wait: 'أنتظر ردهم', habit: 'عادة', log: 'يوم تدريب', project: 'مشروع', file: 'ملف', idea: 'فكرة', company: 'بطاقة شركة', cat: 'تصنيف', song: 'أغنية', mix: 'بلاي ليست' };
+const COL = { appt: 'events', task: 'tasks', exam: 'events', other: 'events', cls: 'classes', note: 'notes', link: 'links', person: 'people', reply: 'replies', wait: 'replies', habit: 'habits', log: 'logs', project: 'projects', file: 'files', idea: 'ideas', company: 'companies', cat: 'cats', report: 'prefs', formal: 'logs', song: 'songs', mix: 'mixes' };
+const TYPE_OF = { tasks: 'task', classes: 'cls', notes: 'note', links: 'link', people: 'person', habits: 'habit', logs: 'log', projects: 'project', files: 'file', ideas: 'idea', companies: 'company', cats: 'cat', songs: 'song', mixes: 'mix' };
 const NEW_ON = { tasks: 'task', exams: 'exam', week: 'cls', notes: 'note', links: 'link', people: 'person', replies: 'reply', habits: 'habit', logs: 'log', projects: 'project', ideas: 'idea', prefs: 'cat', music: 'song' };
 const STATE = { active: 'شغال عليه', paused: 'موقف مؤقتًا', done: 'خلص' };
 // وضع القرار: كل سؤال زاوية، وكلها تتخطى
@@ -67,6 +67,7 @@ const FORM = {
   link: [['title', 'الاسم', 'text', 1], ['url', 'الرابط', 'url', 1], ['group', 'التصنيف', 'text'], ['project', 'المشروع', 'proj']],
   song: [['url', 'رابط الأغنية', 'url', 1], ['title', 'اسمها', 'text'], ['artist', 'الفنان', 'text']],
   tune: [['title', 'اسمها', 'text', 1], ['artist', 'الفنان', 'text']],
+  mix: [['title', 'اسم البلاي ليست', 'text', 1], ['ids', 'أغانيها', 'songs']],
   person: [['name', 'الاسم', 'text', 1], ['role', 'مين هو (صفته أو جهته)', 'text'], ['email', 'الإيميل', 'email'], ['phone', 'رقمه', 'tel'], ['social', 'حسابه (إنستقرام أو غيره)', 'text'], ['note', 'ملاحظات عنه', 'area']],
   reply: [['title', 'وش الموضوع', 'text', 1], ['from', 'ترد على مين', 'person'], ['email', 'إيميله', 'email'], ['due', 'ذكرني يوم', 'date', 1], ['note', 'ملخص الموضوع', 'area']],
   wait: [['title', 'وش تنتظر منهم', 'text', 1], ['from', 'من مين', 'person'], ['email', 'إيميله', 'email'], ['due', 'ذكرني أتابعهم يوم', 'date', 1], ['note', 'ملخص الموضوع', 'area']],
@@ -125,7 +126,7 @@ const ICON = {
 const icon = n => `<svg viewBox="0 0 24 24" aria-hidden="true"${n === 'more' ? ' style="stroke-width:3.5"' : ''}><path d="${ICON[n]}"/></svg>`;
 
 /* ---------- البيانات ---------- */
-const data = { events: [], classes: [], notes: [], links: [], people: [], replies: [], habits: [], logs: [], projects: [], files: [], ideas: [], companies: [], cats: [], prefs: [], songs: [], tasks: [] };
+const data = { events: [], classes: [], notes: [], links: [], people: [], replies: [], habits: [], logs: [], projects: [], files: [], ideas: [], companies: [], cats: [], prefs: [], songs: [], mixes: [], tasks: [] };
 let pending = []; // اللي جا من محادثة كلاود وينتظر موافقتك
 const gone = {}; // بنود جت من الإيميل وانحذفت، نتذكرها عشان ما ترجع
 const got = {}, fresh = {}; // got: وصلنا شي نعرضه ونعدله، و fresh: جا من السيرفر نفسه
@@ -154,7 +155,7 @@ const findNext = e => {
   return times(e, today(), 2).find(s => !over(e, s)) || null;
 };
 const byTime = (a, b) => (a.time || a.start || '').localeCompare(b.time || b.start || '');
-// المناسبات الإسلامية ومباريات النصر: مو من بياناتك، وتقدر تخفيها من التخصيص
+// المناسبات الإسلامية ومباريات النصر: مو من بياناتك، وتقدر تخفيها من الإعدادات
 let feed = {}, fixedAt = '', islam = [], games = [];
 const shows = k => (data.prefs.find(p => p.id === 'site')?.[k] ?? !(DEMO && k === 'match')) !== false;
 function fixed() {
@@ -247,11 +248,16 @@ const personCard = (p, skip) => {
 const songs = () => [...M.tunes, ...[...data.songs].sort((a, b) => String(a.created || '').localeCompare(String(b.created || '')))];
 const plays = t => t.local || M.source(t.url).kind === 'audio'; // تشتغل من الموقع نفسه، مو بمشغل تطبيق ثاني
 const artOf = t => /^(https:\/\/|data:image\/)/.test(t?.art || '') ? `<img src="${esc(t.art)}" alt="" loading="lazy">` : icon('music');
-const songRow = t => {
-  const s = t.local ? null : M.source(t.url), st = M.state(), on = (guestSong || st.now)?.id === t.id;
+const songRow = (t, m) => {
+  const s = t.local ? null : M.source(t.url), st = M.state(), on = (guestSong ? !inTube && guestSong : st.now)?.id === t.id;
   const body = `<span class="art">${artOf(t)}</span><span><strong><bdi>${esc(t.title)}</bdi></strong><small>${esc(join([t.artist, s?.name]))}</small></span>`;
-  return `<li${on ? ' class="on"' : ''}>${s?.kind === 'out' && web(t.url) ? `<a href="${esc(t.url)}" target="_blank" rel="noopener">${body}</a>` : `<button type="button" data-song="${esc(t.id)}"${on ? ' aria-current="true"' : ''}>${body}</button>`}${btn(t.local ? 'tunes' : 'songs', t.id, 'edit', 'تعديل')}</li>`;
+  return `<li${on ? ' class="on"' : ''}>${s?.kind === 'out' && web(t.url) ? `<a href="${esc(t.url)}" target="_blank" rel="noopener">${body}</a>` : `<button type="button" data-song="${esc(t.id)}"${on ? ' aria-current="true"' : ''}>${body}</button>`}${m ? `<button type="button" class="edit" data-unmix="${esc(t.id)}" aria-label="شيل من البلاي ليست: ${esc(t.title)}">شيلها</button>` : btn(t.local ? 'tunes' : 'songs', t.id, 'edit', 'تعديل')}</li>`;
 };
+/* البلاي ليست: أرقام أغاني بترتيبها. الملفات محفوظة في جهاز واحد، فاللي مو في هذا الجهاز نعدّه ولا نشيله من القائمة */
+const mixIds = m => Array.isArray(m?.ids) ? m.ids : [];
+const mixSongs = m => { const l = songs(); return mixIds(m).map(id => l.find(t => t.id === id)).filter(Boolean); };
+const songsText = n => n === 1 ? 'أغنية' : n === 2 ? 'أغنيتين' : n + (n <= 10 ? ' أغاني' : ' أغنية');
+const mixRow = m => `<li${mixOn?.id === m.id && (guestSong || M.state().now) ? ' class="on"' : ''}><a href="#music/${esc(encodeURIComponent(m.id))}"><span class="art">${artOf(mixSongs(m).find(t => t.art))}</span><span><strong><bdi>${esc(m.title)}</bdi></strong><small>${mixIds(m).length ? songsText(mixIds(m).length) : 'فاضية'}</small></span></a>${mixSongs(m).length ? `<button type="button" class="round" data-mix="${esc(m.id)}" aria-label="شغّل: ${esc(m.title)}">${icon('play')}</button>` : ''}</li>`;
 
 /* المشاريع والملفات */
 const web = u => /^https:\/\//i.test(u || '');
@@ -472,11 +478,11 @@ ${list.some(l => l.formal) ? `<div class="kinds switch" role="group" aria-label=
   },
   prefs() {
     const now = accent();
-    return head('التخصيص') + alertsBox() + lookBox() + `<section class="box"><h3>لون الموقع</h3><div class="swatches">${ACCENTS.map(c => `<button type="button" class="swatch" data-accent="${c}" aria-pressed="${c === now}"><i class="dot a-${c}"></i>${COLORS[c]}</button>`).join('')}</div></section>
+    return head('الإعدادات') + updateBox() + alertsBox() + lookBox() + `<section class="box"><h3>لون الموقع</h3><div class="swatches">${ACCENTS.map(c => `<button type="button" class="swatch" data-accent="${c}" aria-pressed="${c === now}"><i class="dot a-${c}"></i>${COLORS[c]}</button>`).join('')}</div></section>
 <section class="box"><h3>تصنيفاتي</h3><p class="calm">تختارها لأي موعد أو ملاحظة، ولونها يطلع في التقويم.</p>${data.cats.length ? `<div class="swatches">${data.cats.map(c => btn('cats', c.id, 'swatch', `<i class="dot ${tint(c.color)}"></i>${esc(c.name)}`)).join('')}</div>` : ''}<button type="button" class="sq" data-new="cat">أضف تصنيف</button></section>`
       + `<section class="box"><h3>وش يطلع في تقويمك</h3><p class="calm">تطلع في التقويم وفي يومك، وتذكيراتها مثل باقي مواعيدك.${feed.checked ? ' آخر تحديث لجدول المباريات ' + dshort(feed.checked) + '.' : ''}</p>${[['islam', 'المناسبات الإسلامية'], ['match', 'مباريات النصر']].map(([k, t]) => `<label class="chk"><input type="checkbox" data-show="${k}"${shows(k) ? ' checked' : ''}><span>${t}</span></label>`).join('')}</section>`
       + (DEMO ? '' : PG.devices(devicesNow(), me)) + `<section class="box"><h3>سلة المحذوفات</h3><p class="calm">أي شي تحذفه يبقى فيها ${PG.KEEP} يوم وترجعه بضغطة.</p><a class="sq" href="#trash">افتح السلة${binNow().length ? ` (${binNow().length})` : ''}</a></section>`
-      + backupBox() + updateBox()
+      + backupBox()
       + (canInstall() ? `<section class="box"><h3>ثبّته كتطبيق</h3>${installer ? '<p class="calm">يطلع لك مع تطبيقاتك ويفتح بدون شريط المتصفح.</p><button type="button" class="go" id="install">ثبّت</button>' : `<p class="calm">${isApple() ? 'افتح الموقع في Safari، اضغط زر المشاركة، ثم "إضافة إلى الشاشة الرئيسية".' : 'من جوالك: في iPhone افتحه في Safari، اضغط زر المشاركة ثم "إضافة إلى الشاشة الرئيسية". في أندرويد افتحه في Chrome، ومن القائمة اختر "تثبيت التطبيق".'} أول مرة تفتحه من الأيقونة ادخل برمزك وعلّم على "خلني داخل".</p>`}</section>` : '');
   },
   news() {
@@ -539,12 +545,15 @@ ${list.some(l => l.formal) ? `<div class="kinds switch" role="group" aria-label=
     const n = [...data.notes].sort((a, b) => !!b.pinned - !!a.pinned || String(b.updated || '').localeCompare(String(a.updated || '')));
     return head('ملاحظاتي') + (n.length ? `<div class="cards">${n.map(noteCard).join('')}</div>` : empty('ما كتبت ملاحظات للحين.', 'note'));
   },
-  music() {
-    const all = songs(), own = all.filter(plays), apps = all.filter(t => !plays(t));
+  music(id) {
+    const mix = id && data.mixes.find(x => x.id === id);
+    if (mix) return mixPage(mix);
+    const all = songs(), mixes = [...data.mixes].sort((a, b) => String(a.title).localeCompare(String(b.title), 'ar')), own = all.filter(plays), apps = all.filter(t => !plays(t));
     return head('الأغاني') + `<div class="feed"><button type="button" class="go" id="upload">${icon('upload')}ارفع من جهازك</button><form class="inline" data-form="song"><label for="newsong">رابط أغنية</label><input id="newsong" type="text" inputmode="url" dir="ltr" autocomplete="off" enterkeyhint="go" placeholder="https://"><button class="sq">أضف الرابط</button></form></div>
 <p class="calm">الملفات تنحفظ في هذا الجهاز فقط، والروابط تطلع لك في كل أجهزتك.</p>`
-      + (own.length ? `<div class="head sec"><h2>أغانيك</h2><button type="button" class="go" id="playall">شغّل الكل</button></div><ul class="songs">${own.map(songRow).join('')}</ul>` : '')
-      + (apps.length ? `<div class="head sec"><h2>من التطبيقات</h2></div><ul class="songs">${apps.map(songRow).join('')}</ul>` : '')
+      + (all.length || mixes.length ? `<div class="head sec"><h2>البلاي ليست</h2><button type="button" class="sq" data-new="mix">بلاي ليست جديدة</button></div>` + (mixes.length ? `<ul class="songs">${mixes.map(mixRow).join('')}</ul>` : '<p class="calm">اختر أغاني وحطها مع بعض، وتشتغل وتتكرر لين توقفها.</p>') : '')
+      + (own.length ? `<div class="head sec"><h2>أغانيك</h2><button type="button" class="go" id="playall">شغّل الكل</button></div><ul class="songs">${own.map(t => songRow(t)).join('')}</ul>` : '')
+      + (apps.length ? `<div class="head sec"><h2>من التطبيقات</h2></div><ul class="songs">${apps.map(t => songRow(t)).join('')}</ul>` : '')
       + (all.length ? '' : `<div class="empty">${icon('music')}<p>ما أضفت أغاني للحين. ارفع ملف من جهازك، أو الصق رابط من YouTube أو Spotify أو Apple Music أو SoundCloud.</p></div>`);
   },
   links() {
@@ -555,6 +564,18 @@ ${list.some(l => l.formal) ? `<div class="kinds switch" role="group" aria-label=
     return head('روابط تهمني') + Object.keys(groups).sort().map(k => `<h3 class="group" style="margin-bottom:10px">${esc(k.trim() || 'عام')}</h3><div class="cards">${groups[k].sort((a, b) => String(a.title).localeCompare(String(b.title), 'ar')).map(linkCard).join('')}</div>`).join('');
   }
 };
+
+// الملفات والروابط كل نوع يدور لحاله، لأن اللي من التطبيقات توقف إذا طلعت من يومي
+function mixPage(m) {
+  const all = mixSongs(m), own = all.filter(plays), tube = all.filter(t => !plays(t) && M.tubeId(t.url)), rest = all.filter(t => !plays(t) && !M.tubeId(t.url)), lost = mixIds(m).length - all.length;
+  const part = (title, note, l) => l.length ? `<div class="head sec"><h2>${title}</h2></div><p class="calm">${note}</p><ul class="songs">${l.map(t => songRow(t, m)).join('')}</ul>` : '';
+  return `<a class="lnk up" href="#music">الأغاني</a><div class="head"><h2><bdi>${esc(m.title)}</bdi></h2>${btn('mixes', m.id, 'sq', 'عدّلها')}${all.length ? `<button type="button" class="go" data-mix="${esc(m.id)}">شغّلها</button>` : ''}</div>`
+    + part('ملفاتك', 'تتكرر لين توقفها، وتكمل حتى لو طلعت من يومي.', own)
+    + part('من YouTube', 'تتكرر لين توقفها، ويومي لازم يبقى مفتوح.', tube)
+    + part('من تطبيقات ثانية', 'كل وحدة تشتغل لحالها، ويومي لازم يبقى مفتوح.', rest)
+    + (all.length ? '' : `<div class="empty">${icon('music')}<p>ما فيها أغاني للحين. اضغط "عدّلها" واختر أغانيها.</p></div>`)
+    + (lost ? `<p class="calm">فيها ${songsText(lost)} مو في هذا الجهاز. الملفات تشتغل في الجهاز اللي رفعتها منه.</p>` : '');
+}
 
 // أعمدة أسبوعية: [تسمية تحت العمود، القيمة، وصف كامل]
 const columns = (label, l, tone, top) => { const max = Math.max(top || 0, ...l.map(x => x[1]), 1); return `<div class="chart ${tone}" role="img" aria-label="${esc(label + ': ' + l.map(x => x[2]).join('، '))}">${top ? `<i class="goal" style="bottom:calc(22px + (100% - 44px)*${top / max})"></i>` : ''}${l.map(([t, n, full]) => `<div title="${esc(full)}"><b>${n || ''}</b><i style="height:calc((100% - 44px)*${n / max})"></i><small>${t}</small></div>`).join('')}</div>`; };
@@ -636,7 +657,7 @@ ${box('خل كلاود يجهزك', `<p class="calm">ينسخ كل اللي في
 ${p ? box('المشروع', `<div class="cards">${projectCard(p)}</div>`) : ''}${notes.length || ideas.length ? box('ملاحظات وأفكار لها علاقة', `<div class="cards">${notes.map(noteCard).join('')}${ideas.map(i => `<article class="card"><small>فكرة</small><p>${rich(i.body)}</p></article>`).join('')}</div>`) : ''}</div></div>`;
 }
 
-const HIDE = new Set(['id', 'url', 'received', 'cat', 'done', 'doneAt', 'color', 'src', 'project', 'folder', 'versions', 'steps', 'state', 'updated', 'created', 'think', 'verdict', 'formal', 'plan0', 'post', 'nudged', 'points', 'art', 'local', 'added', 'days', 'skip', 'stop', 'repeat', 'history', 'move', 'mail', 'gone', 'kind', 'wait', 'pinned', 'goal']);
+const HIDE = new Set(['id', 'ids', 'url', 'received', 'cat', 'done', 'doneAt', 'color', 'src', 'project', 'folder', 'versions', 'steps', 'state', 'updated', 'created', 'think', 'verdict', 'formal', 'plan0', 'post', 'nudged', 'points', 'art', 'local', 'added', 'days', 'skip', 'stop', 'repeat', 'history', 'move', 'mail', 'gone', 'kind', 'wait', 'pinned', 'goal']);
 const textOf = o => Object.entries(o).filter(([k]) => !HIDE.has(k) || (k === 'url' && !o.mail)).map(x => x[1]).join(' ') + ' ' + (catOf(o)?.name || '') + ' ' + [...stepsOf(o), ...pointsOf(o)].map(x => x.t).join(' ') + ' ' + Object.values(o.think || {}).join(' ');
 // أوامر تطلع فوق النتايج: "أضف موعد مع خالد" أو "افتح المهام"
 const DO = /^\s*(?:أضف|اضف|ضيف|ضف|سجل|سجّل|حط|ذكرني)\s+(.+)$/u;
@@ -662,7 +683,7 @@ function find(q) {
   const part = (t, l, card) => l.length ? `<h3 class="group">${t}</h3><div class="cards">${l.map(card).join('')}</div>` : '';
   const rows = [...r.events, ...r.fixed].map(e => eventRow(e, e.date ? dlong(nextOf(e) || e.date) : '')).join('') + r.classes.map(classRow).join('') + r.replies.map(x => replyRow(x)).join('') + r.tasks.map(x => `<li>${btn('tasks', x.id, 'row', `<small>${x.done ? 'خلصت' : PG.dueOf(x) ? away(diff(today(), PG.dueOf(x))) : 'مهمة'}</small><span><strong>${esc(x.title)}</strong><span class="tag auto">مهمة</span> ${projTag(x)}<small>${esc(x.note || '')}</small></span>`)}</li>`).join('');
   const some = rows || Object.values(r).some(l => l.length), cmds = commands(q, tokens);
-  return cmds + (some ? head('نتائج البحث') + (exact ? '' : `<p class="calm">ما لقينا "${esc(q)}" بالضبط، وهذي أقرب نتايج.</p>`) : '') + (rows ? `<ul class="list">${rows}</ul>` : '') + part('مشاريع', r.projects, projectCard) + part('ملفات', r.files, fileCard) + part('شركات', r.companies, companyCard) + part('أفكار', r.ideas, ideaCard) + part('أشخاص', r.people, p => personCard(p)) + part('ملاحظات', r.notes, noteCard) + part('سجل التدريب', r.logs, logCard) + part('عادات', r.habits, habitCard) + part('روابط', r.links, linkCard) + (r.songs.length ? `<h3 class="group">أغاني</h3><ul class="songs">${r.songs.map(songRow).join('')}</ul>` : '') + (some || cmds ? '' : '<div class="empty">ما لقيت شي بهذي الكلمة.</div>');
+  return cmds + (some ? head('نتائج البحث') + (exact ? '' : `<p class="calm">ما لقينا "${esc(q)}" بالضبط، وهذي أقرب نتايج.</p>`) : '') + (rows ? `<ul class="list">${rows}</ul>` : '') + part('مشاريع', r.projects, projectCard) + part('ملفات', r.files, fileCard) + part('شركات', r.companies, companyCard) + part('أفكار', r.ideas, ideaCard) + part('أشخاص', r.people, p => personCard(p)) + part('ملاحظات', r.notes, noteCard) + part('سجل التدريب', r.logs, logCard) + (r.mixes.length ? `<h3 class="group">بلاي ليست</h3><ul class="songs">${r.mixes.map(mixRow).join('')}</ul>` : '') + part('عادات', r.habits, habitCard) + part('روابط', r.links, linkCard) + (r.songs.length ? `<h3 class="group">أغاني</h3><ul class="songs">${r.songs.map(songRow).join('')}</ul>` : '') + (some || cmds ? '' : '<div class="empty">ما لقيت شي بهذي الكلمة.</div>');
 }
 
 /* ---------- الرسم والتنقل ---------- */
@@ -796,6 +817,7 @@ function field([name, label, type, must], v) {
   if (type === 'chk') return `<label class="chk"><input type="checkbox" ${attr}${v ? ' checked' : ''}><span>${label}</span></label>`;
   if (type === 'color') return `<fieldset class="swatches"><legend>${label}</legend>${Object.entries(COLORS).map(([k, x]) => `<label class="swatch"><input type="radio" name="${name}" value="${k}"${k === (v || 'orange') ? ' checked' : ''}><i class="dot c-${k}"></i>${x}</label>`).join('')}</fieldset>`;
   if (type === 'rep') return repField(v);
+  if (type === 'songs') { const l = songs(), on = new Set(cur.ids); return `<fieldset id="picks"><legend>${label}</legend>${l.length ? `<p class="calm">تشتغل بترتيب اختيارك لها.</p>${l.map(t => `<label class="chk"><input type="checkbox" value="${esc(t.id)}"${on.has(t.id) ? ' checked' : ''}><span><bdi>${esc(t.title)}</bdi><small>${esc(join([t.artist, t.local ? 'ملف' : M.source(t.url).name]))}</small></span></label>`).join('')}` : '<p class="calm">ما عندك أغاني للحين. أضفها من صفحة الأغاني أول.</p>'}</fieldset>`; }
   if (type === 'cat') type = { '': 'بدون', ...Object.fromEntries(data.cats.map(c => [c.id, esc(c.name)])) };
   if (type === 'proj') {
     const l = data.projects.filter(p => p.state !== 'done' || p.id === v);
@@ -808,7 +830,7 @@ function field([name, label, type, must], v) {
     : `<input type="${ltr || type === 'person' ? 'text' : type}" ${attr} value="${esc(v)}"${ltr ? ` dir="ltr" inputmode="${ltr}"` : ''}${type === 'person' ? ' list="names" autocomplete="off"' : ''}>`;
   return `<label${half}><span>${label}${must || pick ? '' : ' (اختياري)'}</span>${input}</label>`;
 }
-const values = () => ({ ...Object.fromEntries([...$('form').elements].filter(e => e.name && (e.type !== 'radio' || e.checked)).map(e => [e.name, e.type === 'checkbox' ? e.checked : e.value.trim()])), ...($('rep') && { days: repDays(), skip: cur.skip }) });
+const values = () => ({ ...Object.fromEntries([...$('form').elements].filter(e => e.name && (e.type !== 'radio' || e.checked)).map(e => [e.name, e.type === 'checkbox' ? e.checked : e.value.trim()])), ...($('rep') && { days: repDays(), skip: cur.skip }), ...($('picks') && { ids: [...cur.ids] }) });
 
 /* التكرار: أيام الأسبوع، وآخر يوم، والمرات الملغية */
 const repDays = () => [...$('rep').querySelectorAll('[data-wd][aria-pressed=true]')].map(b => +b.dataset.wd);
@@ -875,11 +897,11 @@ function fields(type, v) {
 }
 // more: idea = الفكرة اللي تتحول، box = بند ينتظر موافقتك
 function open(type, id, v, more = {}) {
-  cur = { ...more, type, id, days: v.days || [], stop: v.stop || '', skip: v.skip || [] };
+  cur = { ...more, type, id, days: v.days || [], stop: v.stop || '', skip: v.skip || [], ids: [...mixIds(v)] };
   if (type === 'task' && id) v = { ...v, date: PG.dueOf(v) };
   const report = type === 'report', formal = type === 'formal', tune = type === 'tune', step = type === 'step', edit = id && !cur.box;
   $('dt').textContent = report ? 'بيانات التقرير' : formal ? 'الصياغة الرسمية' : (edit ? 'تعديل ' : 'إضافة ') + (tune ? 'أغنية' : step ? 'خطوة' : TYPES[type]);
-  $('sayl').hidden = !!id || formal || type === 'company' || type === 'song';
+  $('sayl').hidden = !!id || formal || ['company', 'song', 'mix'].includes(type);
   if (!$('dlg').open) $('say').value = '';
   const kinds = report || formal || tune || step ? [] : Object.keys(TYPES).filter(k => !id || COL[k] === COL[type]);
   $('kinds').innerHTML = kinds.length > 4 ? `<label><span>وش تضيف؟</span><select id="kind">${kinds.map(k => `<option value="${k}"${k === type ? ' selected' : ''}>${TYPES[k]}</option>`).join('')}</select></label>` : kinds.length > 1 ? kinds.map(k => `<button type="button" data-k="${k}" aria-pressed="${k === type}">${TYPES[k]}</button>`).join('') : '';
@@ -935,6 +957,7 @@ async function save() {
     if (v.hours < 0 || v.hours > 24) return ferr('الساعات لازم تكون من 0 إلى 24.');
   }
   if (type === 'note') v.updated = new Date().toISOString();
+  if (type === 'mix' && !v.ids.length) return ferr('اختر أغنية وحدة على الأقل.');
   // المهمة المتكررة لها يوم أصلي (date)، ويوم حالي (move) يتغير كل ما خلصت أو تأجلت
   const task = type === 'task' && data.tasks.find(x => x.id === id), same = task && v.date === PG.dueOf(task) && task.repeat === v.repeat && String(task.days || '') === String(v.days);
   if (same) v.date = task.date || '';
@@ -960,7 +983,7 @@ async function save() {
     if (!v.title || was.url !== v.url) { const x = await M.about(v.url); v.title ||= x.title; v.artist ||= x.artist; v.art = x.art; }
     if (!id) v.created = new Date().toISOString();
   }
-  if (type === 'idea' && !id) v.created = new Date().toISOString();
+  if (['idea', 'mix'].includes(type) && !id) v.created = new Date().toISOString();
   const { idea, box } = cur, held = box && pending.find(x => x.box === box);
   try {
     await (id ? db.doc(col + '/' + id) : db.collection(col).doc()).set({ ...(held ? held.next : id ? bare(col, id) : {}), ...v });
@@ -1032,6 +1055,7 @@ async function del() {
     $('dlg').close();
     if (type === 'song') { M.gone(id); if (guestSong?.id === id) closeGuest(); }
     if (type === 'project' && sub() === id) location.hash = 'projects';
+    if (type === 'mix' && sub() === id) location.hash = 'music';
     if (tab() === 'meet' && sub() === id) location.hash = 'agenda';
     if (tab() === 'people' && sub() === id) location.hash = 'people';
     toast('انحذف، وتلقاه في السلة 30 يوم', () => undrop(col, id, old).catch(e => toast(why(e))));
@@ -1153,7 +1177,7 @@ function reminders() {
   for (const r of awaiting()) if (r.due >= today()) days.push({ ask: true, title: r.from ? 'تابع مع ' + r.from : 'وقت المتابعة', date: r.due, text: 'ما جاك رد على: ' + r.title });
   const l = plan(days, alerts().hide);
   // دخل جهاز جديد؟ ينضاف له إشعار بعد دقيقتين من الدخول
-  for (const d of gadgets) { const at = Math.floor(Date.parse(d.since) / 60000); if (!d.off && Date.now() / 60000 - at < 12) l.unshift([at + 2, at + 720, 'دخول جديد على حسابك', `${d.name}. إذا مو أنت، افتح التخصيص وطلّعه وغيّر رمزك.`]); }
+  for (const d of gadgets) { const at = Math.floor(Date.parse(d.since) / 60000); if (!d.off && Date.now() / 60000 - at < 12) l.unshift([at + 2, at + 720, 'دخول جديد على حسابك', `${d.name}. إذا مو أنت، افتح الإعدادات وطلّعه وغيّر رمزك.`]); }
   return l.slice(0, 150);
 }
 const alertsBox = () => {
@@ -1370,19 +1394,30 @@ async function addTunes(list) {
   const r = await M.addFiles(list), n = r.ok === 1 ? 'أغنية' : r.ok === 2 ? 'أغنيتين' : r.ok + (r.ok <= 10 ? ' أغاني' : ' أغنية');
   toast(join([r.ok && 'انضافت ' + n, r.full && 'امتلت مساحة الموقع في الجهاز، والباقي ما انضاف', r.bad && (r.bad === 1 ? 'فيه ملف ما ينفع يشتغل' : 'فيه ملفات ما تنفع تشتغل')]) || 'ما انضاف شي');
 }
-function playSong(id) {
-  const t = songs().find(x => x.id === id);
+let mixOn = null, inTube = false; // البلاي ليست الشغالة، وهل YouTube هو اللي يمشي فيها
+function playSong(id, mix = null) {
+  const t = songs().find(x => x.id === id), same = mixOn?.id === mix?.id;
   if (!t) return;
-  if (!plays(t)) return guestSong?.id === id ? size(false) : openGuest(t);
-  if (M.state().now?.id !== id) M.play(songs(), id);
+  mixOn = mix;
+  if (!plays(t)) return guestSong?.id === id && same ? size(false) : openGuest(t);
+  if (mix) M.loop();
+  if (M.state().now?.id !== id || !same) M.play(mix ? mixSongs(mix) : songs(), id);
   openPlayer();
+}
+function playMix(id) {
+  const m = data.mixes.find(x => x.id === id), l = mixSongs(m);
+  if (l.length) playSong((l.find(plays) || l.find(t => M.tubeId(t.url)) || l[0]).id, m); // الملفات أول، لأنها ما توقف إذا طلعت
+}
+function unmix(id) {
+  const m = data.mixes.find(x => x.id === sub()), was = m && mixIds(m);
+  if (m) patch('mixes', m.id, { ids: was.filter(x => x !== id) }, 'انشالت من البلاي ليست');
 }
 const key = (act, name, ic, more = '') => `<button type="button" data-pl="${act}" aria-label="${name}"${more}>${icon(ic)}</button>`;
 function openPlayer() {
   if (!M.state().now) return;
   closeGuest(); listed = false;
   $('player').innerHTML = `<div class="wash" id="plwash" aria-hidden="true"></div>
-<header>${key('close', 'صغّر المشغل', 'down')}<span>يشتغل الحين</span>${key('list', 'قائمة التشغيل', 'list', ' aria-pressed="false"')}</header>
+<header>${key('close', 'صغّر المشغل', 'down')}<span>${mixOn ? `<bdi>${esc(mixOn.title)}</bdi>` : 'يشتغل الحين'}</span>${key('list', 'قائمة التشغيل', 'list', ' aria-pressed="false"')}</header>
 <div class="stage"><div class="art" id="plart"></div><ol class="songs" id="pllist" hidden></ol></div>
 <div class="deck"><div class="what"><h2 id="pltitle"></h2><p id="plartist"></p></div>
 <div class="seek" dir="ltr"><input type="range" id="plseek" min="0" max="1000" value="0" step="1" aria-label="مكانك في الأغنية"><span id="plat">0:00</span><span id="pllong"></span></div>
@@ -1394,7 +1429,7 @@ function openPlayer() {
 
 /* أغاني التطبيقات (YouTube وغيره): المشغل كبير أو صغير، والأغنية تكمل وأنت تتنقل.
    الإطار ما يتحرك من مكانه في الصفحة، لأنه لو تحرك ترجع الأغنية من أولها. و YouTube يشترط إنه يبقى ظاهر ومقاسه 200 على الأقل */
-const guests = () => songs().filter(t => !t.local && M.source(t.url).kind === 'embed');
+const guests = () => (mixOn ? mixSongs(mixOn) : songs()).filter(t => !t.local && M.source(t.url).kind === 'embed' && !(mixOn && M.tubeId(t.url)));
 const small = () => $('guest').classList.contains('small');
 function size(mini) {
   $('guest').classList.toggle('small', mini);
@@ -1403,23 +1438,25 @@ function size(mini) {
   if (mini) lock?.release(); else { awake(); $('guest').querySelector('[data-pl=small]')?.focus(); }
 }
 function openGuest(t, mini = false) {
-  const s = M.source(t.url), more = guests().length > 1;
+  const s = M.source(t.url), tube = mixOn && M.tubeId(t.url) ? mixSongs(mixOn).filter(x => !x.local && M.tubeId(x.url)) : [], more = !tube.length && guests().length > 1;
+  if (tube.length) { const i = tube.findIndex(x => x.id === t.id), all = [...tube.slice(i), ...tube.slice(0, i)]; s.src = M.tubeMix(all.map(x => M.tubeId(x.url))); }
   M.stop();
-  guestSong = t;
+  guestSong = t; inTube = tube.length > 1;
+  if (inTube) t = { ...t, title: mixOn.title, artist: songsText(tube.length) + ' من YouTube' }; // YouTube ينتقل لحاله، فما نعرف وش اللي شغالة الحين
   $('guest').innerHTML = `<div class="wash" aria-hidden="true">${t.art ? artOf(t) : ''}</div>
 <header>${key('small', 'صغّر المشغل والأغنية تكمل', 'down')}<span>${esc(s.name)}</span>${key('gstop', 'سكّر الأغنية', 'close')}</header>
 <div class="gbar"><button type="button" class="on" data-pl="big" aria-label="كبّر المشغل: ${esc(t.title)}"><strong dir="auto">${esc(t.title)}</strong></button>${more ? key('gnext', 'اللي بعدها', 'next') : ''}${key('gstop', 'سكّر الأغنية', 'close')}</div>
 <div class="stage"><iframe class="${s.app}${s.tall ? ' tall' : ''}" src="${esc(s.src)}" title="${esc(t.title)}" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
 <div class="deck"><div class="what"><h2><bdi>${esc(t.title)}</bdi></h2><p>${esc(t.artist || '')}</p></div>
 <div class="keys" dir="ltr">${more ? key('gprev', 'اللي قبلها', 'prev') : ''}<a class="sq" href="${esc(t.url)}" target="_blank" rel="noopener" dir="rtl">افتح في ${esc(s.name)}</a>${more ? key('gnext', 'اللي بعدها', 'next') : ''}</div>
-<p class="calm">صغّرها وتكمل وأنت تتنقل في يومي. ولو طلعت من يومي أو قفلت الجوال، ممكن يوقفها ${esc(s.name)}.</p></div>`;
+<p class="calm">${inTube ? 'تتكرر لين توقفها، وتنتقل بينها من أزرار YouTube. ' : ''}صغّرها وتكمل وأنت تتنقل في يومي. ولو طلعت من يومي أو قفلت الجوال، ممكن يوقفها ${esc(s.name)}.</p></div>`;
   $('guest').hidden = false;
   size(mini);
   if (tab() === 'music') render();
 }
 function closeGuest() {
   if (!guestSong) return;
-  guestSong = null;
+  guestSong = null; inTube = false;
   $('guest').hidden = true; $('guest').innerHTML = '';
   size(true);
   if (tab() === 'music') render();
@@ -1454,7 +1491,7 @@ function paintPlayer(e) {
     $('mini').hidden = !st.now;
     ROOT.toggleAttribute('data-music', !!st.now);
     $('mini').innerHTML = st.now ? `<button type="button" class="on" data-pl="open" aria-label="افتح المشغل"><span class="art">${artOf(st.now)}</span><span><strong><bdi>${esc(st.now.title)}</bdi></strong><small>${esc(st.now.artist || '')}</small></span></button>${key('toggle', st.playing ? 'إيقاف مؤقت' : 'تشغيل', st.playing ? 'pause' : 'play')}${key('stop', 'سكّر المشغل', 'close')}` : '';
-    const row = [st.now?.id, tab()].join();
+    const row = [st.now?.id, mixOn?.id, tab()].join();
     if (row !== drawn) { drawn = row; if (tab() === 'music') render(); }
   }
   if (!t) { if (open) $('player').close(); return; }
@@ -1486,12 +1523,13 @@ $('player').addEventListener('close', () => { $('player').innerHTML = ''; lock?.
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-pl],[data-jump]'), k = b?.dataset.pl;
   if (!b) return;
+  if (k === 'stop') mixOn = null;
   if (b.dataset.jump) M.jump(b.dataset.jump);
   else if (k === 'close') $('player').close();
   else if (k === 'open') openPlayer();
   else if (k === 'list') { listed = !listed; paintPlayer(); if (listed) $('pllist').querySelector('.on')?.scrollIntoView({ block: 'center' }); }
   else if (k === 'small' || k === 'big') size(k === 'small');
-  else if (k === 'gstop') closeGuest();
+  else if (k === 'gstop') { mixOn = null; closeGuest(); }
   else if (k === 'gprev') near(-1);
   else if (k === 'gnext') near(1);
   else ({ toggle: M.toggle, next: M.next, prev: M.prev, mix: M.mix, again: M.again, stop: M.stop })[k]();
@@ -1595,6 +1633,7 @@ $('dlg').addEventListener('click', e => {
   else if (s.free) moveTo(s.free);
 });
 for (const x of ['input', 'change']) $('form').addEventListener(x, e => { if (['date', 'time', 'end', 'repeat', 'stop', 'until'].includes(e.target.name)) { if (x === 'change' || e.target.name === 'repeat') paintRep(); paintClash(); } });
+$('form').addEventListener('change', e => { if (e.target.closest('#picks')) { const id = e.target.value; cur.ids = e.target.checked ? [...cur.ids, id] : cur.ids.filter(x => x !== id); } });
 $('kinds').addEventListener('change', e => switchKind(e.target.value));
 $('say').addEventListener('input', e => fromText(e.target.value));
 $('say').addEventListener('keydown', e => { if (e.key !== 'Enter') return;
@@ -1664,8 +1703,10 @@ $('view').addEventListener('click', e => {
   else if (b.id === 'alertoff') plugOut().then(() => { render(); toast('وقفت التذكيرات على هذا الجهاز.'); });
   else if (b.id === 'alerttest') plugTest();
   else if (b.id === 'upload') $('tunes').click();
-  else if (b.id === 'playall') { M.play(songs()); openPlayer(); }
-  else if (s.song) playSong(s.song);
+  else if (b.id === 'playall') { mixOn = null; M.play(songs()); openPlayer(); }
+  else if (s.mix) playMix(s.mix);
+  else if (s.unmix) unmix(s.unmix);
+  else if (s.song) playSong(s.song, tab() === 'music' && data.mixes.find(x => x.id === sub()) || null);
   else if (b.id === 'backup') backup();
   else if (b.id === 'restore') $('pick').click();
   else if (b.id === 'bring') bring();
@@ -2178,8 +2219,9 @@ paintTheme();
 
 /* ---------- التحديث ---------- */
 // كل ما فتحت الموقع أو رجعت له نسأل عن آخر نسخة. الجديدة تنزل وتنفحص على جهازك في صفحة مخفية، وما تنفتح لك إلا إذا نجحت
-const FRESH = 'my-day-fresh', TRIAL = 'my-day-trial';
-const writing = () => busy || lift || M.state().playing || guestSong || oob || saving() || document.querySelector('dialog[open]') || [...document.querySelectorAll('input:not([type=checkbox], [type=radio]), textarea')].some(x => x.offsetParent && !x.closest('dialog') && x.value !== x.defaultValue);
+const FRESH = 'my-day-fresh', TRIAL = 'my-day-trial', FROM = 'my-day-from';
+const editing = () => busy || lift || oob || saving() || document.querySelector('dialog[open]') || [...document.querySelectorAll('input:not([type=checkbox], [type=radio]), textarea')].some(x => x.offsetParent && !x.closest('dialog') && x.value !== x.defaultValue);
+const writing = () => editing() || M.state().playing || guestSong;
 const lastTrial = () => { try { return JSON.parse(localStorage.getItem(TRIAL)); } catch { return null; } };
 let asked = 0, trying = false;
 async function refresh(force) {
@@ -2188,8 +2230,8 @@ async function refresh(force) {
   const x = await current().catch(() => null);
   if (!x) return void (force && toast('ما قدرنا نسأل عن نسخة جديدة. تأكد من الاتصال.'));
   const guarded = !DEMO && navigator.serviceWorker?.controller && globalThis.caches;
-  if (x.v < VERSION || x.v === VERSION && !force) return void (force && toast('عندك آخر نسخة'));
-  if (!guarded) { if (x.v > VERSION) reopen(force); else if (force) toast('عندك آخر نسخة'); return; }
+  if (x.v <= VERSION) return void (force && toast(`عندك أجدد نسخة، رقمها ${VERSION}`));
+  if (!guarded) return reopen(force);
   const old = lastTrial();
   // نسخة ما نجحت، ما نعيد فحصها كل مرة
   if (!force && old?.v === x.v && !old.ok && Date.now() - old.at < 216e5) return;
@@ -2201,26 +2243,28 @@ async function refresh(force) {
       localStorage.setItem(TRIAL, JSON.stringify({ v: x.v, at: Date.now(), ...r }));
       if (!r.ok) { if (force) toast('الفحص لقى عطل، وباقي على نسختك الحالية'); return; }
     }
-    if (x.v === VERSION) return void (force && toast('عندك آخر نسخة، وكل الفحوصات ناجحة'));
     try { await pin(x.v); } catch { await stock(x); await pin(x.v); } // ملفاتها انحذفت من الجهاز؟ ننزلها مرة ثانية
     reopen(force);
   } catch (e) { console.warn(e); if (force) toast('ما كمل الفحص. تأكد من الاتصال وجرّب مرة ثانية.'); } finally { trying = false; draw(); }
 }
 function reopen(force) {
-  // تكتب أو تحفظ الحين؟ نفتحها أول ما ترجع للموقع
-  if (writing()) return void (asked = 0);
+  // تكتب أو تحفظ أو تسمع الحين؟ نفتحها أول ما ترجع للموقع. وإذا ضغطت الزر بنفسك، ما ننتظر الأغنية
+  if (force ? editing() : writing()) { asked = 0; return void (force && toast('النسخة الجديدة جاهزة. احفظ اللي تكتبه، واضغط الزر مرة ثانية.')); }
   // محاولة وحدة كل 5 دقايق، عشان ما يدخل في إعادة فتح متكررة
   if (!force && Date.now() - Number(sessionStorage.getItem(FRESH) || 0) < 300000) return;
   sessionStorage.setItem(FRESH, Date.now());
+  if (force) sessionStorage.setItem(FROM, VERSION);
   location.reload();
 }
 async function openAnyway() { const x = lastTrial(); if (x) try { await pin(x.v); location.reload(); } catch { toast('ما قدرنا نفتحها. جرّب مرة ثانية.'); } }
 const updateBox = () => {
   if (DEMO) return '';
   const x = lastTrial(), bad = x && !x.ok && x.v > VERSION;
-  return `<section class="box" id="version"><h3>نسخة الموقع</h3>${bad ? `<section class="pace bad">${icon('warn')}<span><strong>التحديث وقف</strong><small>النسخة ${x.v} فيها عطل، فخليناك على نسختك</small></span></section>` : ''}<p class="calm">نسختك ${VERSION}. أي تحديث يتجرب على جهازك أول، وما ينفتح لك إلا إذا نجح.</p>${x?.list?.length ? `<details class="kit"${bad ? ' open' : ''}><summary>آخر فحص، ${clockAt(x.at)}</summary><ul class="checks">${x.list.map(([t, ok]) => `<li${ok ? '' : ' class="no"'}>${icon(ok ? 'habits' : 'close')}${esc(t)}${ok ? '' : '، ما نجح'}</li>`).join('')}</ul></details>` : ''}<div class="acts"><button type="button" class="sq" id="checknow"${trying ? ' disabled' : ''}>${trying ? 'نفحص…' : 'افحص الحين'}</button>${bad ? '<button type="button" class="edit" id="openanyway">افتح الجديدة على أي حال</button>' : ''}</div></section>`;
+  return `<section class="box" id="version"><h3>تحديث الموقع</h3>${bad ? `<section class="pace bad">${icon('warn')}<span><strong>التحديث وقف</strong><small>النسخة ${x.v} فيها عطل، فخليناك على نسختك</small></span></section>` : ''}<p class="calm">نسختك رقم ${VERSION}. الزر يجيب لك أجدد نسخة ويفتحها، بعد ما يجربها على جهازك.</p>${x?.list?.length ? `<details class="kit"${bad ? ' open' : ''}><summary>آخر فحص، ${clockAt(x.at)}</summary><ul class="checks">${x.list.map(([t, ok]) => `<li${ok ? '' : ' class="no"'}>${icon(ok ? 'habits' : 'close')}${esc(t)}${ok ? '' : '، ما نجح'}</li>`).join('')}</ul></details>` : ''}<div class="acts"><button type="button" class="go" id="checknow"${trying ? ' disabled' : ''}>${trying ? 'نجيب أجدد نسخة…' : 'حدّث الموقع'}</button>${bad ? '<button type="button" class="edit" id="openanyway">افتح الجديدة على أي حال</button>' : ''}</div></section>`;
 };
 onFail(e => toast(why(e)));
+if (Number(sessionStorage.getItem(FROM) || VERSION) < VERSION) toast(`تحدّث الموقع. نسختك الحين رقم ${VERSION}`);
+sessionStorage.removeItem(FROM);
 // آخر مكان في الملف، لأن الصفحة اللي تنرسم ممكن تحتاج أي شي فوق
 if (!oob && !DEMO) {
   const old = lastCopy();
@@ -2231,7 +2275,7 @@ if (!oob && !DEMO) {
     try { render(); } catch (e) { console.error(e); }
   }
 }
-if (CHECK) import('./check.js?v=30');
+if (CHECK) import('./check.js?v=31');
 else {
   document.addEventListener('visibilitychange', () => refresh());
   addEventListener('pageshow', () => refresh());

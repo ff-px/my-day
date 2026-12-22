@@ -24,6 +24,9 @@ export function source(link) {
   if (host === 'soundcloud.com' && parts.length > 1) return app('soundcloud', 'https://w.soundcloud.com/player/?auto_play=true&visual=true&url=' + encodeURIComponent('https://soundcloud.com' + u.pathname), true);
   return { kind: 'out', name: host };
 }
+// بلاي ليست كلها من YouTube: مشغلهم نفسه يمشي عليها ويعيدها، بخيارات موثقة عندهم (playlist و loop)
+export const tubeId = link => source(link).src?.match(/embed\/(?!videoseries)([\w-]{11})\?/)?.[1] || '';
+export const tubeMix = ids => `https://www.youtube-nocookie.com/embed/${ids[0]}?autoplay=1&playsinline=1&rel=0&loop=1&playlist=${(ids.length > 1 ? ids.slice(1) : ids).join(',')}`;
 // اسم الأغنية وصورتها من التطبيق نفسه. لو ما رد، نطلع الاسم من الرابط
 const ASK = { youtube: 'https://www.youtube.com/oembed?format=json&url=', spotify: 'https://open.spotify.com/oembed?url=', soundcloud: 'https://soundcloud.com/oembed?format=json&url=' };
 export async function about(link) {
@@ -219,6 +222,7 @@ export function mix() {
   soon();
   onPaint();
 }
+export const loop = () => { repeat = 'all'; };
 export const again = () => { repeat = repeat === 'all' ? 'one' : repeat === 'one' ? 'off' : 'all'; onPaint(); };
 export function stop() {
   ask++; now = null; queue = []; last = 0;

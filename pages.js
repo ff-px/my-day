@@ -1,6 +1,6 @@
 // أقسام الموقع الجديدة: المهام، وأهم 3 اليوم، والتقويم بالساعات، وصفحة الشخص، وأرقام الشهر، وسلة المحذوفات، والأجهزة.
 // كل دالة ترجع نص الصفحة بس. الضغط والحفظ في app.js، والأدوات المشتركة تجي في k.
-import { D, DAYS, MON, plus, diff, today, nowTime, t12, span, dlong, dshort, days, away, iso, weekStart, repeats, repText, times, mins, slot, lanes } from './days.js?v=30';
+import { D, DAYS, MON, plus, diff, today, nowTime, t12, span, dlong, dshort, days, away, iso, weekStart, repeats, repText, times, mins, slot, lanes } from './days.js?v=31';
 
 export default function pages(k) {
   const { data, esc, icon, btn, join, empty, stepsOf, active, waiting, awaiting, eventsOn, classesOn, projOf, catOf, emailOf } = k;
@@ -179,11 +179,11 @@ ${sum >= 8 && best[0][1] > (best[1]?.[1] || 0) ? `<section class="tip"><strong>�
   }
 
   /* ---------- سلة المحذوفات والأجهزة ---------- */
-  const NAMES = { events: 'موعد', classes: 'حصة بالجدول', notes: 'ملاحظة', links: 'رابط', people: 'شخص', replies: 'رد', habits: 'عادة', logs: 'يوم تدريب', projects: 'مشروع', files: 'ملف', ideas: 'فكرة', companies: 'بطاقة شركة', cats: 'تصنيف', songs: 'أغنية', tasks: 'مهمة', steps: 'خطوة', points: 'نقطة', prefs: 'إعداد' };
+  const NAMES = { events: 'موعد', classes: 'حصة بالجدول', notes: 'ملاحظة', links: 'رابط', people: 'شخص', replies: 'رد', habits: 'عادة', logs: 'يوم تدريب', projects: 'مشروع', files: 'ملف', ideas: 'فكرة', companies: 'بطاقة شركة', cats: 'تصنيف', songs: 'أغنية', mixes: 'بلاي ليست', tasks: 'مهمة', steps: 'خطوة', points: 'نقطة', prefs: 'إعداد' };
   const KEEP = 30;
   function trash(list) {
     const l = [...list].sort((a, b) => b.at.localeCompare(a.at));
-    return `<a class="lnk up" href="#prefs">التخصيص</a>` + head('سلة المحذوفات', l.length ? '<button type="button" class="sq" id="emptybin">فضّها</button>' : '') + `<p class="calm">أي شي تحذفه يبقى هنا ${KEEP} يوم، وترجعه بضغطة. إلا الأغاني اللي رفعتها من جهازك.</p>`
+    return `<a class="lnk up" href="#prefs">الإعدادات</a>` + head('سلة المحذوفات', l.length ? '<button type="button" class="sq" id="emptybin">فضّها</button>' : '') + `<p class="calm">أي شي تحذفه يبقى هنا ${KEEP} يوم، وترجعه بضغطة. إلا الأغاني اللي رفعتها من جهازك.</p>`
       + (l.length ? `<ul class="list bin">${l.map(x => { const left = KEEP - diff(iso(new Date(x.at)), today()); return `<li><span><strong>${esc(String(x.v.title || x.v.name || x.v.body || x.v.did || NAMES[x.col] || '').split('\n')[0].slice(0, 90))}</strong><small>${NAMES[x.col] || ''}، حذفته ${away(-diff(iso(new Date(x.at)), today()))}</small><small${left < 7 ? ' class="late"' : ''}>${left > 0 ? 'ينحذف نهائيًا بعد ' + days(left) : 'ينحذف نهائيًا اليوم'}</small></span><button type="button" class="sq" data-back2="${esc(x.id)}">رجّعه</button></li>`; }).join('')}</ul>` : `<div class="empty">${icon('trash')}<p>السلة فاضية.</p></div>`);
   }
   const ago = at => { const m = Math.round((Date.now() - Date.parse(at)) / 60000); if (m < 5) return 'الحين'; const d = new Date(at), n = diff(iso(d), today()); return n < 2 ? `${away(-n)} ${t12(String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'))}` : dshort(iso(d)); };

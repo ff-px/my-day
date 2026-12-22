@@ -1,10 +1,10 @@
 // فحص النسخة الجديدة قبل ما تنفتح لك (?demo&check): يشتغل في صفحة مخفية وببيانات وهمية، ويرسل النتيجة للصفحة الأصلية.
 // كل فحص يسوي اللي تسويه أنت: يفتح ويضيف ويعدل ويحذف. ولو فشل واحد، تبقى على نسختك الحالية.
-import * as T from './days.js?v=30';
-import { read } from './sentence.js?v=30';
-import { pack, unpack } from './backup.js?v=30';
-import { plan } from './alerts.js?v=30';
-import { wordsOf, score } from './search.js?v=30';
+import * as T from './days.js?v=31';
+import { read } from './sentence.js?v=31';
+import { pack, unpack } from './backup.js?v=31';
+import { plan } from './alerts.js?v=31';
+import { wordsOf, score } from './search.js?v=31';
 
 const $ = q => document.querySelector(q), wait = ms => new Promise(r => setTimeout(r, ms));
 const must = (ok, why) => { if (!ok) throw new Error(why); };
@@ -38,6 +38,15 @@ const CHECKS = {
     await until(() => !row(NAME), 'restore');
     await open('tasks'); must(row(NAME), 'back');
   },
+  'البلاي ليست': async () => {
+    await open('music');
+    type('#newsong', 'https://example.com/f.mp3'); $('#newsong').form.requestSubmit();
+    await until(() => $('[data-new=mix]') && $('[data-song]'), 'song');
+    $('[data-new=mix]').click();
+    await until(() => $('#dlg').open && $('#picks input'), 'dialog');
+    type('#f-title', NAME); $('#picks input').click(); $('#save').click();
+    await until(() => !$('#dlg').open && row(NAME)?.querySelector('[data-mix]'), 'save');
+  },
   'فهم الجملة': () => {
     const x = read('اجتماع مع خالد الخميس 5 العصر', new Date(2026, 11, 22, 9));
     must(x.type === 'appt' && x.v.date === '2026-12-24' && x.v.time === '17:00' && x.v.with === 'خالد', 'sentence');
@@ -52,9 +61,9 @@ const CHECKS = {
   'النسخة الاحتياطية': () => { const x = unpack(pack({ notes: [{ id: 'a', body: 'ب' }] }, 'x'), { notes: [] }); must(x.missing.length === 1 && x.missing[0].v.body === 'ب', 'backup'); },
   // الدخول ما ينفع نجربه بحسابك، فنتأكد إن ملفاته موجودة وتركب على بعضها
   'ملفات الدخول والحفظ': async () => {
-    const text = await (await fetch('./store.js?v=30')).text(), lib = await import(text.match(/from '(\.\/firebase\.js\?v=\d+)'/)[1]);
+    const text = await (await fetch('./store.js?v=31')).text(), lib = await import(text.match(/from '(\.\/firebase\.js\?v=\d+)'/)[1]);
     for (const [, name] of text.matchAll(/\bF\.(\w+)/g)) must(name in lib, name);
-    const need = (await (await fetch('./app.js?v=30')).text()).match(/import \{([^}]+)\} from '\.\/store\.js/)[1].split(',').map(x => x.trim());
+    const need = (await (await fetch('./app.js?v=31')).text()).match(/import \{([^}]+)\} from '\.\/store\.js/)[1].split(',').map(x => x.trim());
     for (const name of need) must(new RegExp(`export (?:const|async function|function) ${name}\\b`).test(text), name);
   }
 };

@@ -419,6 +419,12 @@ label.chk{display:flex;gap:10px;align-items:center}
 .songs li>:first-child>span:last-child,#mini .on>span:last-child{flex:1}
 .songs strong,.songs small,#mini strong,#mini small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .songs strong,#mini strong{font-weight:500}
+.songs .round{width:44px;height:44px;flex:none;display:grid;place-items:center;border-radius:50%;background:var(--ink);color:var(--bg)}
+#picks{border:0;padding:0;margin:0;min-width:0}
+#picks legend{font-size:calc(14px*var(--z));color:var(--soft);padding:0}
+#picks .chk{padding:8px 0}
+#picks .chk span{min-width:0}
+#picks .chk small{display:block;color:var(--soft)}
 .songs .on strong{color:var(--mark);font-weight:700}
 .art{display:grid;place-items:center;overflow:hidden;flex:none;width:52px;height:52px;border-radius:10px;background:var(--hero);color:var(--onhero)}
 .art img{width:100%;height:100%;object-fit:cover}
