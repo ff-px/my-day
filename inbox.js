@@ -12,7 +12,7 @@ const flag = v => typeof v === 'boolean' ? v : undefined;
 
 const FIELDS = {
   events: { title: text(200), date: match(DATE), until: match(DATE), src: oneOf(['mail', 'chat']), time: match(TIME), end: match(TIME), place: text(300), with: text(120), note: text(1000), kind: oneOf(['appt', 'exam', 'other']), received: text(40) },
-  replies: { title: text(200), from: text(120), email: text(200), due: match(DATE), note: text(1000), url: match(MAIL), done: flag, wait: flag, src: oneOf(['mail', 'chat']), received: text(40) },
+  replies: { title: text(200), from: text(120), email: text(200), subject: text(200), due: match(DATE), note: text(1000), url: match(MAIL), done: flag, wait: flag, src: oneOf(['mail', 'chat']), received: text(40) },
   people: { name: text(120), role: text(200), email: text(200), phone: text(40), social: text(200), received: text(40) }
 };
 const NEEDED = { events: ['title', 'date', 'received'], replies: ['title', 'received'], people: ['name', 'received'] };

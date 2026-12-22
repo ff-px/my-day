@@ -1,5 +1,5 @@
-import { onUser, enter, reset, leave, resetEmail, setPass, dbFor } from './store.js?v=7';
-import { merge, parse } from './inbox.js?v=7';
+import { onUser, enter, reset, leave, resetEmail, setPass, dbFor } from './store.js?v=8';
+import { merge, parse } from './inbox.js?v=8';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
@@ -27,8 +27,8 @@ const FORM = {
   note: [['title', 'العنوان', 'text'], ['body', 'الملاحظة', 'area', 1], ['cat', 'التصنيف', 'cat'], ['pinned', 'ثبّتها فوق', 'chk']],
   link: [['title', 'الاسم', 'text', 1], ['url', 'الرابط', 'url', 1], ['group', 'التصنيف', 'text']],
   person: [['name', 'الاسم', 'text', 1], ['role', 'مين هو (صفته أو جهته)', 'text'], ['email', 'الإيميل', 'email'], ['phone', 'رقمه', 'tel'], ['social', 'حسابه (إنستقرام أو غيره)', 'text'], ['note', 'ملاحظات عنه', 'area']],
-  reply: [['title', 'وش الموضوع', 'text', 1], ['from', 'ترد على مين', 'person'], ['due', 'ذكرني يوم', 'date', 1], ['note', 'المطلوب', 'area']],
-  wait: [['title', 'وش تنتظر منهم', 'text', 1], ['from', 'من مين', 'person'], ['due', 'ذكرني أتابعهم يوم', 'date', 1], ['note', 'تفاصيل', 'area']],
+  reply: [['title', 'وش الموضوع', 'text', 1], ['from', 'ترد على مين', 'person'], ['email', 'إيميله', 'email'], ['due', 'ذكرني يوم', 'date', 1], ['note', 'ملخص الموضوع', 'area']],
+  wait: [['title', 'وش تنتظر منهم', 'text', 1], ['from', 'من مين', 'person'], ['email', 'إيميله', 'email'], ['due', 'ذكرني أتابعهم يوم', 'date', 1], ['note', 'ملخص الموضوع', 'area']],
   habit: [['title', 'العادة', 'text', 1], ['goal', 'كم مرة', GOAL], ['color', 'اللون', 'color']],
   log: [['date', 'اليوم', 'date', 1], ['hours', 'كم ساعة', 'number'], ['dept', 'القسم أو المشرف', 'text'], ['did', 'وش سويت', 'area', 1], ['learned', 'وش تعلمت', 'area']],
   cat: [['name', 'اسم التصنيف', 'text', 1], ['color', 'اللون', 'color']]
@@ -129,15 +129,26 @@ const catTag = o => { const c = catOf(o); return c ? `<span class="tag ${tint(c.
 const kindTag = e => catTag(e) + (catOf(e) && e.kind !== 'exam' ? '' : `<span class="tag ${kindOf(e)}">${KIND[kindOf(e)]}</span>`);
 const eventRow = (e, left) => '<li>' + btn('events', e.id, 'row', `<small>${esc(left ?? (e.until && !e.time ? 'فترة' : span(e.time, e.end)))}</small><span><strong>${esc(e.title)}</strong>${kindTag(e)}${auto(e)} <small>${esc(join([range(e), left != null && e.time ? span(e.time, e.end) : '', e.with ? 'مع ' + e.with : '', e.place, e.repeat && e.repeat !== 'none' ? REP[e.repeat] : '']))}</small>${e.note ? `<small style="display:block">${esc(e.note)}</small>` : ''}</span>`) + '</li>';
 const classRow = c => '<li>' + btn('classes', c.id, 'row', `<small>${esc(span(c.start, c.end))}</small><span><strong>${esc(c.title)}</strong><small>${esc(join(['من الجدول', c.place]))}</small></span>`) + '</li>';
-const replyRow = (r, left = r.wait ? 'تابع' : 'رد') => '<li>' + btn('replies', r.id, 'row', `<small>${esc(left)}</small><span><strong>${esc(r.title)}</strong><span class="tag ${r.wait ? 'auto' : 'reply'}">${r.wait ? (r.done ? 'ردوا' : 'تنتظر ردهم') : r.done ? 'رديت' : 'ينتظر ردك'}</span> <small>${esc(r.from || '')}</small></span>`) + '</li>';
+// إيميل الشخص من الرسالة نفسها، أو من خانة الأشخاص إذا أضفت الرد بيدك
+const emailOf = r => r.email || (r.from && data.people.find(p => p.email && norm(p.name) === norm(r.from))?.email) || '';
+const mailDay = r => r.received && r.src !== 'chat' ? iso(new Date(r.received)) : '';
+const mailTime = r => { const n = new Date(r.received); return t12(pad(n.getHours()) + ':' + pad(n.getMinutes())); };
+const replyRow = (r, left) => '<li>' + btn('replies', r.id, 'row', `<small>${esc(left ?? (r.wait ? 'تابع' : 'رد'))}</small><span><strong>${esc(r.title)}</strong><span class="tag ${r.wait ? 'auto' : 'reply'}">${r.wait ? (r.done ? 'ردوا' : 'تنتظر ردهم') : r.done ? 'رديت' : 'ينتظر ردك'}</span> <small>${esc(join([r.from, left == null && mailDay(r) && (r.wait ? 'أرسلت ' : 'وصلك ') + dlong(mailDay(r))]))}</small></span>`) + '</li>';
 const noteCard = n => `<article class="card"><div class="cardtop"><div><h3>${esc(n.title || 'ملاحظة')}</h3>${catTag(n)}${n.pinned ? '<small>مثبتة</small>' : ''}</div>${btn('notes', n.id, 'edit', 'تعديل')}</div><p>${rich(n.body)}</p></article>`;
 const linkCard = l => {
   const text = `${esc(l.title)}<small>${esc(String(l.url || '').replace(/^https:\/\/(www\.)?/i, '').slice(0, 48))}</small>`;
   return `<div class="link">${/^https:\/\//i.test(l.url || '') ? `<a href="${esc(l.url)}" target="_blank" rel="noopener">${text}</a>` : `<div>${text}</div>`}${btn('links', l.id, 'edit', 'تعديل')}</div>`;
 };
-const dueText = r => { const n = diff(today(), r.due); return n < 0 ? `<span class="late">${r.wait ? 'صار وقت تتابعهم' : 'متأخر ' + days(-n)}</span>` : `${r.wait ? 'المتابعة' : 'التذكير'} ${away(n)}`; };
-const replyCard = r => `<article class="card reply-card"><div class="cardtop"><div><h3>${esc(r.title)}</h3><small>${esc(join([r.from, r.received ? (r.wait ? 'أرسلت ' : 'وصلت ') + away(diff(today(), iso(new Date(r.received)))) : '']))}</small></div>${btn('replies', r.id, 'edit', 'تعديل')}</div>${r.note ? `<p>${rich(r.note)}</p>` : ''}<p>${r.due ? dueText(r) : ''}</p>
+const dueText = r => { const n = diff(today(), r.due); return n < 0 ? `<span class="late">${r.wait ? 'صار وقت تتابعهم' : 'متأخر ' + days(-n)}</span>` : away(n); };
+const replyCard = r => {
+  const mail = emailOf(r), rows = [];
+  if (mail) rows.push(['الإيميل', `<span dir="ltr">${esc(mail)}</span><button type="button" class="edit" data-copy="${esc(mail)}">انسخ</button>`]);
+  if (mailDay(r)) rows.push([r.wait ? 'أرسلته' : 'وصلك', `${dlong(mailDay(r))}، ${mailTime(r)}`]);
+  if (r.subject) rows.push(['عنوانه', `<bdi>${esc(r.subject)}</bdi>`]);
+  if (r.due) rows.push([r.wait ? 'المتابعة' : 'التذكير', dueText(r)]);
+  return `<article class="card reply-card"><div class="cardtop"><div><h3>${esc(r.title)}</h3><small>${esc(r.from || '')}</small></div>${btn('replies', r.id, 'edit', 'تعديل')}</div>${r.note ? `<p>${rich(r.note)}</p>` : ''}${rows.length ? `<dl class="contact">${rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>` : ''}
 <div class="acts"><button type="button" class="yes" data-done="${esc(r.id)}">${r.wait ? 'ردوا علي' : 'رديت'}</button>${/^https:\/\/mail\.google\.com\//.test(r.url || '') ? `<a class="sq" href="${esc(r.url)}" target="_blank" rel="noopener">افتح الإيميل</a>` : ''}<button type="button" class="sq" data-later="${esc(r.id)}">ذكرني بكرة</button></div></article>`;
+};
 const personCard = p => {
   const b = between(p), rows = [];
   if (p.email) rows.push(['الإيميل', `<a href="mailto:${esc(encodeURIComponent(p.email).replace(/%40/g, '@'))}" dir="ltr">${esc(p.email)}</a>`]);
@@ -205,7 +216,7 @@ const V = {
       + '</div></div>';
   },
   habits() {
-    return head('عاداتي') + (data.habits.length ? `<div class="cards wide">${data.habits.map(habitCard).join('')}</div>` : empty('اختر عادة تتابعها، مثل الرياضة أو القراءة.', 'habit'));
+    return head('عاداتي') + (data.habits.length ? `<p class="hint">كل عادة تضيفها تظهر لك كل يوم لين تحذفها من "تعديل".</p><div class="cards wide">${data.habits.map(habitCard).join('')}</div>` : empty('أضف العادة مرة وحدة، وتظهر لك كل يوم لين تحذفها.', 'habit'));
   },
   logs() {
     if (!data.logs.length) return head('سجل التدريب') + empty('اكتب كل يوم وش سويت ووش تعلمت، وتلقاه جاهز وقت التقرير.', 'log');
@@ -388,7 +399,7 @@ async function save() {
     if (!/^https:\/\//i.test(v.url)) v.url = 'https://' + v.url;
     try { new URL(v.url); } catch { return ferr('الرابط مو صحيح.'); }
   }
-  if (type === 'person' && v.email && !/^\S+@\S+\.\S+$/.test(v.email)) return ferr('الإيميل مو صحيح.');
+  if (v.email && !/^\S+@\S+\.\S+$/.test(v.email)) return ferr('الإيميل مو صحيح.');
   if (type === 'cls') v.day = +v.day;
   if (type === 'habit') v.goal = +v.goal;
   if (type === 'log') {
@@ -468,6 +479,7 @@ $('view').addEventListener('click', e => {
   else if (b.id === 'install') { installer?.prompt(); installer = null; render(); }
   else if (s.day) { sel = s.day; ym = sel.slice(0, 7); render(); }
   else if (s.mv) go(+s.mv);
+  else if (s.copy) navigator.clipboard.writeText(s.copy).then(() => toast('انتسخ الإيميل، الصقه في بحث Gmail'), () => toast('المتصفح منع النسخ. جرّب من متصفح ثاني.'));
   else if (s.done) patch('replies', s.done, { done: true }, 'تمام، انتقل لـ"خلصت"');
   else if (s.later) patch('replies', s.later, { due: plus(today(), 1) }, 'بذكّرك بكرة');
   else if (s.new) add(s.new, s.on);

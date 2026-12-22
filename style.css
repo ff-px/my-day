@@ -139,6 +139,9 @@ li+li{border-top:1px solid var(--line)}
 /* الردود */
 .reply-card{display:flex;flex-direction:column}
 .reply-card .acts{margin-top:auto;padding-top:14px}
+.reply-card .contact{margin-bottom:0}
+.reply-card .contact .edit{min-height:32px}
+.hint{color:var(--soft);margin:-4px 10px 14px}
 .late{color:var(--rose);font-weight:500}
 .reply-card .sq{background:var(--raise);text-decoration:none;display:grid;place-items:center;min-height:44px}
 .yes{background:var(--ink);color:var(--bg);border-radius:12px;padding:6px 18px;font-weight:500}
