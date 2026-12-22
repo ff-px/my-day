@@ -349,7 +349,7 @@ const V = {
     const t = today(), a = plus(weekStart(t), 7 * back), z = plus(a, 6), end = z < t ? z : t, inside = d => !!d && d >= a && d <= z;
     const li = (left, title, sub) => `<li><div class="row"><small>${left}</small><span><strong>${esc(title)}</strong>${sub ? `<small>${esc(sub)}</small>` : ''}</span></div></li>`;
     const ul = l => `<ul class="list">${l.map(x => x[1]).join('')}</ul>`;
-    const list = l => { l.sort((x, y) => x[0].localeCompare(y[0])); return ul(l.slice(0, 4)) + (l.length > 4 ? `<details class="kit"><summary>الباقي (${l.length - 4})</summary>${ul(l.slice(4))}</details>` : ''); };
+    const list = l => { l.sort((x, y) => x[0].localeCompare(y[0])); return l.length < 6 ? ul(l) : ul(l.slice(0, 4)) + `<details class="kit"><summary>الباقي (${l.length - 4})</summary>${ul(l.slice(4))}</details>`; };
     const box = (title, l, none, at) => `<section class="box" id="r-${at}"><h2>${title}</h2>${l.length ? list(l) : `<p class="calm">${none}</p>`}</section>`;
     const stat = (n, label, at, cls = '') => `<button type="button" class="${cls}" data-to="r-${at}"><b>${n}</b><small>${label}</small></button>`;
     const wd = s => DAYS[D(s).getDay()];
@@ -436,7 +436,7 @@ ${list.some(l => l.formal) ? `<div class="kinds switch" role="group" aria-label=
         const s = plus(t, i), ex = l.filter(e => e.date === s), st = eventsOn(s).filter(e => e.kind !== 'exam' && /مذاكر/.test(e.title)), name = `<em>${i ? DAYS[D(s).getDay()].replace('ال', '') : 'اليوم'}</em><b>${+s.slice(8)}</b>`;
         if (ex.length > 1 && !both) both = ` انتبه، ${dlong(s)} فيه ${ex.length === 2 ? 'اختبارين' : ex.length + ' اختبارات'}.`;
         if (!ex.length) free++;
-        cells.push(ex.length ? `<button type="button" class="exam" data-see="${s}" aria-label="${esc(dlong(s) + '، ' + ex.map(e => 'اختبار ' + e.title).join('، '))}">${name}<i>${ex.length > 1 ? ex.length + ' اختبار' : 'اختبار'}</i></button>`
+        cells.push(ex.length ? `<button type="button" class="exam" data-see="${s}" aria-label="${esc(dlong(s) + '، ' + ex.map(e => 'اختبار ' + e.title).join('، '))}">${name}<i>${ex.length === 1 ? 'اختبار' : ex.length === 2 ? 'اختبارين' : ex.length + ' اختبارات'}</i></button>`
           : st.length ? `<button type="button" class="c-green" data-see="${s}" aria-label="${esc(dlong(s) + '، ' + st[0].title)}">${name}<i>مذاكرة</i></button>`
           : `<button type="button" data-new="appt" data-on="${s}" data-title="${esc('مذاكرة ' + l.find(e => e.date > s).title)}" aria-label="احجز وقت مذاكرة يوم ${dlong(s)}">${name}<i>+</i></button>`);
       }
