@@ -1,4 +1,4 @@
-import * as F from './firebase.js?v=2';
+import * as F from './firebase.js?v=3';
 import config from './config.js';
 
 const app = F.initializeApp(config), auth = F.getAuth(app), fs = F.getFirestore(app);
@@ -20,6 +20,11 @@ export const leave = () => F.signOut(auth);
 export async function enter(email, pass, stay, create) {
   await F.setPersistence(auth, stay ? F.browserLocalPersistence : F.browserSessionPersistence);
   return timed((create ? F.createUserWithEmailAndPassword : F.signInWithEmailAndPassword)(auth, email, full(pass)));
+}
+export async function change(now, next) {
+  const u = auth.currentUser;
+  await timed(F.reauthenticateWithCredential(u, F.EmailAuthProvider.credential(u.email, full(now))));
+  await timed(F.updatePassword(u, full(next)));
 }
 export const resetEmail = code => timed(F.verifyPasswordResetCode(auth, code));
 export const setPass = (code, pass) => timed(F.confirmPasswordReset(auth, code, full(pass)));
