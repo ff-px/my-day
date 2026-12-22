@@ -96,6 +96,7 @@ export const saving = () => false;
 export const dbFor = () => ({ doc, collection });
 export const leave = async () => { location.href = location.pathname; };
 export const forget = () => {};
+export const remind = null;
 export { nothing as enter, nothing as reset, nothing as resetEmail, nothing as setPass, nothing as verify };
 
 const bar = document.createElement('p'), HELLO = 'نسخة تجربة ببيانات وهمية. جرّب وعدّل براحتك، وكل شي يرجع مثل أول إذا حدّثت الصفحة.';

@@ -1,9 +1,10 @@
-import { onUser, enter, reset, leave, resetEmail, setPass, dbFor, saving, passed, verify, forget } from './store.js?v=19';
-import { merge, parse, needsOk } from './inbox.js?v=19';
-import { read } from './sentence.js?v=19';
-import { ratios, num } from './ratios.js?v=19';
-import { rewriteText, deckText, readRewrite } from './training.js?v=19';
-import { pack, unpack } from './backup.js?v=19';
+import { onUser, enter, reset, leave, resetEmail, setPass, dbFor, saving, passed, verify, forget, remind } from './store.js?v=20';
+import { merge, parse, needsOk } from './inbox.js?v=20';
+import { read } from './sentence.js?v=20';
+import { ratios, num } from './ratios.js?v=20';
+import { rewriteText, deckText, readRewrite } from './training.js?v=20';
+import { pack, unpack } from './backup.js?v=20';
+import { plan, SPAN, works, address, unplug } from './alerts.js?v=20';
 
 const $ = id => document.getElementById(id);
 const DEMO = 'demo' in document.documentElement.dataset; // نسخة التجربة ما تغير إعدادات الجهاز
@@ -395,7 +396,7 @@ ${list.some(l => l.formal) ? `<div class="kinds switch" role="group" aria-label=
   },
   prefs() {
     const now = accent();
-    return head('التخصيص') + `<section class="box"><h3>لون الموقع</h3><div class="swatches">${ACCENTS.map(c => `<button type="button" class="swatch" data-accent="${c}" aria-pressed="${c === now}"><i class="dot a-${c}"></i>${COLORS[c]}</button>`).join('')}</div></section>
+    return head('التخصيص') + alertsBox() + `<section class="box"><h3>لون الموقع</h3><div class="swatches">${ACCENTS.map(c => `<button type="button" class="swatch" data-accent="${c}" aria-pressed="${c === now}"><i class="dot a-${c}"></i>${COLORS[c]}</button>`).join('')}</div></section>
 <section class="box"><h3>تصنيفاتي</h3><p class="calm">تختارها لأي موعد أو ملاحظة، ولونها يطلع في التقويم.</p>${data.cats.length ? `<div class="swatches">${data.cats.map(c => btn('cats', c.id, 'swatch', `<i class="dot ${tint(c.color)}"></i>${esc(c.name)}`)).join('')}</div>` : ''}<button type="button" class="sq" data-new="cat">أضف تصنيف</button></section>`
       + backupBox()
       + (canInstall() ? `<section class="box"><h3>ثبّته كتطبيق</h3>${installer ? '<p class="calm">يطلع لك مع تطبيقاتك ويفتح بدون شريط المتصفح.</p><button type="button" class="go" id="install">ثبّت</button>' : `<p class="calm">${isApple() ? 'افتح الموقع في Safari، اضغط زر المشاركة، ثم "إضافة إلى الشاشة الرئيسية".' : 'من جوالك: في iPhone افتحه في Safari، اضغط زر المشاركة ثم "إضافة إلى الشاشة الرئيسية". في أندرويد افتحه في Chrome، ومن القائمة اختر "تثبيت التطبيق".'} أول مرة تفتحه من الأيقونة ادخل برمزك وعلّم على "خلني داخل".</p>`}</section>` : '');
@@ -748,6 +749,91 @@ async function patch(col, id, v, msg) {
   try { await ref.set({ ...old, ...v }); toast(msg, () => ref.set(old).catch(e => toast(why(e)))); } catch (e) { toast(why(e)); }
 }
 
+/* ---------- التذكيرات ---------- */
+// الجوال يفعّلها مرة. وبعدها أي جهاز فاتح فيه الموقع يحدّث القائمة عند السكربت إذا تغيرت مواعيدك
+const PLUG = 'my-day-alerts', TOLD = 'my-day-alerts-told';
+let plugging = false, telling = false, missed = false, tellTimer = 0;
+const alerts = () => data.prefs.find(p => p.id === 'alerts') || {};
+const plug = () => { try { const p = JSON.parse(localStorage.getItem(PLUG)); return p?.uid === guest?.uid ? p : null; } catch { return null; } };
+const plugged = () => works() && Notification.permission === 'granted' && plug();
+function reminders() {
+  const days = [];
+  for (let i = 0, s = today(); i <= SPAN; i++, s = plus(s, 1)) {
+    for (const e of eventsOn(s)) if (!e.until || s === e.date) days.push({ title: (e.kind === 'exam' && !/^اختبار/.test(e.title) ? 'اختبار ' : '') + e.title, date: s, time: e.time, when: 'الساعة ' + t12(e.time), place: e.place });
+    for (const p of projectsOn(s)) days.push({ title: 'تسليم ' + p.title, date: s });
+  }
+  return plan(days, alerts().hide);
+}
+const alertsBox = () => {
+  if (!remind && !DEMO) return '';
+  const on = plugged(), sure = '<p class="calm">يوصلك إشعار قبل كل موعد بيوم، وقبله بساعة، حتى لو الموقع مسكر. والموعد اللي بدون وقت تذكيره الساعة 6 المساء قبله بيوم.</p>';
+  let h = '';
+  if (DEMO) h = '<p class="calm">تتفعل من حسابك، مو من نسخة التجربة.</p>';
+  else if (plugging) h = '<button type="button" class="go" disabled>لحظة…</button>';
+  else if (on) h = '<p class="calm"><b>شغالة على هذا الجهاز.</b></p><div class="acts"><button type="button" class="sq" id="alerttest">أرسل تجربة</button><button type="button" class="sq" id="alertoff">أوقفها هنا</button></div>';
+  else if (!works()) h = `<p class="calm">${isApple() ? canInstall() ? 'على الآيفون لازم يكون الموقع على شاشتك الرئيسية: افتحه في Safari، اضغط زر المشاركة، ثم "إضافة إلى الشاشة الرئيسية"، وافتحه من أيقونته وارجع هنا.' : 'حدّث نظام جهازك إلى iOS 16.4 أو أحدث، وبعدها يطلع لك زر التفعيل هنا.' : 'هذا المتصفح ما يدعم الإشعارات. جرّب Chrome، أو فعّلها من جوالك.'}</p>`;
+  else if (Notification.permission === 'denied') h = '<p class="calm">الإشعارات مقفلة لهذا الموقع. افتح إعدادات جهازك، ثم الإشعارات، ثم "يومي"، واسمح بها وارجع هنا.</p>';
+  else h = `${alerts().on ? '<p class="calm">شغالة على جهاز ثاني، وهذا الجهاز ما يوصله شي.</p>' : ''}<button type="button" class="go" id="alerton">فعّل التنبيهات</button>`;
+  return `<section class="box" id="alerts"><h3>التذكيرات</h3>${sure}${h}${alerts().on && !DEMO ? `<label class="chk"><input type="checkbox" id="alerthide"${alerts().hide ? ' checked' : ''}><span>أخفِ عنوان الموعد في الإشعار</span></label>` : ''}</section>`;
+};
+async function plugIn() {
+  // الطلب أول شي، لأن الآيفون ما يقبله إلا مباشرة بعد الضغطة
+  if (await Notification.requestPermission() !== 'granted') { render(); return toast('ما تفعلت، لأن الإشعارات ما انسمح بها.'); }
+  plugging = busy = true; render();
+  try {
+    const device = await address(), r = await remind(guest, { device, list: reminders(), test: true });
+    if (!r.devices) throw r;
+    localStorage.setItem(PLUG, JSON.stringify({ uid: guest.uid, device, at: Date.now() }));
+    await quiet('prefs', 'alerts', { on: true });
+    toast(r.sent ? 'اشتغلت. بيوصلك إشعار تجربة الحين.' : 'اشتغلت، بس إشعار التجربة ما راح. اضغط "أرسل تجربة".');
+  } catch (e) { console.warn(e); toast('ما اشتغلت التنبيهات. تأكد من الاتصال وجرّب مرة ثانية.'); } finally { plugging = busy = false; render(); }
+}
+async function plugOut() {
+  const p = plug();
+  if (!p) return;
+  localStorage.removeItem(PLUG);
+  const [r] = await Promise.allSettled([remind(guest, { off: p.device }), unplug()]);
+  if (r.value?.devices === 0) await quiet('prefs', 'alerts', { on: false });
+}
+async function plugTest() {
+  const p = plug();
+  toast('نرسل لك إشعار تجربة…');
+  try {
+    const r = await remind(guest, { device: p.device, test: true });
+    toast(r.sent ? 'انرسل. إذا ما وصلك خلال دقيقة، أوقفها وفعّلها من جديد.' : r.error === 'limit' ? 'جربت كثير. ارجع بعد كم ساعة.' : 'ما راح الإشعار. أوقفها وفعّلها من جديد.');
+  } catch { toast('ما ضبط الاتصال. جرّب مرة ثانية.'); }
+}
+const mark = s => { let n = 0; for (const c of s) n = (n * 31 + c.codePointAt(0)) | 0; return s.length + '.' + n; };
+function tellLater() {
+  clearTimeout(tellTimer); tellTimer = 0;
+  if (remind && alerts().on) tellTimer = setTimeout(tellNow, 1200);
+}
+async function tellNow() {
+  clearTimeout(tellTimer); tellTimer = 0;
+  if (telling) return void (missed = true);
+  if (!db || !alerts().on) return;
+  const user = guest, p = plugged(), old = p && Date.now() - p.at > 864e5, list = reminders(), key = mark(user.uid + JSON.stringify(list));
+  if (!old && localStorage.getItem(TOLD) === key) return;
+  telling = true;
+  try {
+    // رقم الجهاز ممكن يتغير، فنتأكد منه مرة كل يوم
+    const device = old ? await address() : undefined, r = await remind(user, { device, list });
+    if (user !== guest || r.error) return;
+    localStorage.setItem(TOLD, key);
+    if (old) localStorage.setItem(PLUG, JSON.stringify({ uid: user.uid, device, at: Date.now() }));
+    if (!r.devices) await quiet('prefs', 'alerts', { on: false });
+  } catch { /* نعيدها مع أول تغيير أو أول ما ترجع للموقع */ } finally {
+    telling = false;
+    if (missed) { missed = false; tellLater(); }
+  }
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { if (got.prefs) tellLater(); } else if (tellTimer) tellNow(); });
+// قبل الخروج نوقف التذكيرات على هذا الجهاز، عشان ما توصل بعد ما تطلع من حسابك
+async function exit() {
+  if (plug() && remind) { toast('لحظة…'); await Promise.race([plugOut(), new Promise(r => setTimeout(r, 5000))]); }
+  leave();
+}
+
 /* ---------- وضع القرار ---------- */
 // الفكرة تصير مشروع: إجاباتك تنتقل معها، وأول خطوة كتبتها تصير أول خطوة فيه
 function ideaToProject(i) {
@@ -850,7 +936,7 @@ document.addEventListener('click', e => {
     if ($('more').open) $('more').close();
     if ($('q').value) { $('q').value = ''; render(); }
   } else if (e.target.closest('#moreb')) $('more').showModal();
-  else if (e.target.closest('#out,#out2')) leave();
+  else if (e.target.closest('#out,#out2')) exit();
   else if (e.target.closest('.theme')) {
     const t = isDark() ? 'light' : 'dark';
     if (!DEMO) try { localStorage.setItem('theme', t); } catch {}
@@ -859,6 +945,7 @@ document.addEventListener('click', e => {
 });
 $('more').addEventListener('click', e => { if (e.target === $('more')) $('more').close(); });
 matchMedia('(prefers-color-scheme:dark)').addEventListener('change', paintTheme);
+$('view').addEventListener('change', e => { if (e.target.id === 'alerthide') quiet('prefs', 'alerts', { hide: e.target.checked }); });
 $('view').addEventListener('click', e => {
   const b = e.target.closest('button');
   if (!b) return;
@@ -873,6 +960,9 @@ $('view').addEventListener('click', e => {
   else if (b.id === 'pasteformal') open('formal', null, {});
   else if (b.id === 'copydeck') copy(deckText(data.logs, data.prefs.find(x => x.id === 'report')), 'انتسخ، الصقه في محادثة كلاود');
   else if (s.words) { showFormal = s.words === 'formal'; render(); }
+  else if (b.id === 'alerton') plugIn();
+  else if (b.id === 'alertoff') plugOut().then(() => { render(); toast('وقفت التذكيرات على هذا الجهاز.'); });
+  else if (b.id === 'alerttest') plugTest();
   else if (b.id === 'backup') backup();
   else if (b.id === 'restore') $('pick').click();
   else if (b.id === 'bring') bring();
@@ -1146,7 +1236,7 @@ function start(user) {
     gone[c] = Object.fromEntries(list.filter(x => x.gone).map(x => [x.id, x]));
     if (!s.metadata.fromCache) got[c] = 1;
     if (all.every(k => got[k])) {
-      clearTimeout(slow); status();
+      clearTimeout(slow); status(); tellLater();
       // الدمج يبدأ بعد ما توصل كل البيانات، عشان ما نكتب فوق شي ما شفناه
       if (!inbox) { inbox = db.collection('inbox').onSnapshot(i => receive(i.docs.map(x => ({ ...x.data(), box: x.id }))), () => {}); subs.push(inbox); } else if (boxed.length) receive(boxed);
     }

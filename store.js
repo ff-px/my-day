@@ -1,5 +1,5 @@
 import * as F from './firebase.js?v=4';
-import config from './config.js?v=2';
+import config from './config.js?v=3';
 
 const app = F.initializeApp(config), auth = F.getAuth(app), fs = F.getFirestore(app);
 auth.languageCode = 'ar';
@@ -44,6 +44,8 @@ export async function verify(user, more) {
   localStorage.setItem(PASS, id);
   return { done: true };
 }
+// قائمة التذكيرات تروح للسكربت اللي يرسلها (remind.gs). keepalive عشان توصل حتى لو طلعت من الموقع بعد الإضافة على طول
+export const remind = config.remind && (async (user, more) => timed(fetch(config.remind, { method: 'POST', keepalive: document.hidden, body: JSON.stringify({ token: await user.getIdToken(), ...more }) }).then(r => r.json()), 30000));
 export async function enter(email, pass, stay) {
   await F.setPersistence(auth, stay ? F.browserLocalPersistence : F.browserSessionPersistence);
   return timed(F.signInWithEmailAndPassword(auth, email, full(pass)));

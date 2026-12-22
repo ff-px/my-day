@@ -1,0 +1,29 @@
+// التذكيرات: يحسب متى ينرسل كل تذكير، ويربط هذا الجهاز بالإشعارات. الإرسال نفسه من remind.gs
+const DAY = 1440, SPAN = 90, MAX = 150, GRACE = 6; // بالدقايق، والأيام اللي نجهزها قدام، وأكبر عدد، ومهلة عشان ما يضيع تذكير جا وقته الحين
+const minutes = (date, time) => { const [y, m, d] = date.split('-').map(Number), [h, n] = (time || '00:00').split(':').map(Number); return Math.floor(new Date(y, m - 1, d, h, n) / 60000); };
+
+// days: [{ title, date, time, when, place }]، و when هو الوقت مكتوب للقراءة. يرجع [وقت الإرسال، بداية الموعد، العنوان، النص]
+export function plan(days, hide, now = Math.floor(Date.now() / 60000)) {
+  const out = [];
+  for (const x of days) {
+    const start = minutes(x.date, x.time), title = hide ? 'يومي' : x.title.slice(0, 80), place = (x.place || '').slice(0, 50), at = [x.time && x.when, place].filter(Boolean).join('، ');
+    if (x.time) {
+      out.push([start - DAY, start, title, hide ? 'عندك موعد بكرة' : 'بكرة ' + at], [start - 60, start, title, hide ? 'عندك موعد بعد ساعة تقريبًا' : 'بعد ساعة تقريبًا، ' + at]);
+    } else out.push([start - 360, start, title, hide ? 'عندك موعد بكرة' : at ? 'بكرة، ' + at : 'بكرة']); // بدون وقت: الساعة 6 المساء قبله بيوم
+  }
+  return out.filter(x => x[0] > now - GRACE).sort((a, b) => a[0] - b[0]).slice(0, MAX);
+}
+export { SPAN };
+
+export const works = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+// رقم هذا الجهاز عند خدمة الإشعارات. الملف كبير، فما ينزل إلا إذا فعّلت التنبيهات
+export async function address() {
+  const [sdk, { default: config }, reg] = await Promise.all([import('./messaging.js?v=1'), import('./config.js?v=3'), navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready)]);
+  const { emulator, gate, remind, ...app } = config;
+  return sdk.getToken(sdk.getMessaging(sdk.initializeApp(app, 'alerts')), { serviceWorkerRegistration: reg });
+}
+// يوقف الإشعارات على هذا الجهاز حتى لو السكربت ما رد
+export async function unplug() {
+  const reg = await navigator.serviceWorker?.getRegistration();
+  await (await reg?.pushManager.getSubscription())?.unsubscribe();
+}
