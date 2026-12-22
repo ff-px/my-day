@@ -109,6 +109,7 @@ async function details(file) {
 
 /* ---------- الملفات المحفوظة في الجهاز ---------- */
 export let tunes = [];
+export let safe = null; // هل وعدنا المتصفح إنه ما يمسح الملفات لحاله؟ Safari يمسحها بعد 7 أيام بدون استعمال، إلا إذا الموقع مثبت كتطبيق
 let base = null, sounds = null, changed = () => {}; // sounds: نسخة التجربة تحفظ في الذاكرة بس
 const wait = r => new Promise((yes, no) => { r.onsuccess = () => yes(r.result); r.onerror = () => no(r.error); });
 const both = fn => new Promise((yes, no) => { const t = base.transaction(['info', 'sound'], 'readwrite'); t.oncomplete = yes; t.onerror = t.onabort = () => no(t.error); fn(t.objectStore('info'), t.objectStore('sound')); });
@@ -119,24 +120,41 @@ export async function openTunes(uid, onChange, memory) {
   const r = indexedDB.open('my-day-music-' + uid, 1);
   r.onupgradeneeded = () => { r.result.createObjectStore('info', { keyPath: 'id' }); r.result.createObjectStore('sound'); };
   const d = await wait(r), l = await wait(d.transaction('info').objectStore('info').getAll());
-  return () => { base = d; tunes = l; order(); changed(); }; // اللي فتحه يتأكد إن الحساب ما تغير
+  return () => { base = d; tunes = l; order(); changed(); if (l.length) guard(); }; // اللي فتحه يتأكد إن الحساب ما تغير
 }
 export function closeTunes() { stop(); base?.close(); base = sounds = null; tunes = []; }
-// يرجع كم ملف انضاف، وكم ملف ما ينفع، وهل امتلت المساحة
+async function guard() {
+  const s = navigator.storage;
+  try { safe = await s.persisted() || await s.persist(); } catch { safe = null; }
+  changed();
+}
+// الملف يشتغل فعلًا؟ نعرف وقت الرفع، مو وأنت تسوق. يرجع null إذا المتصفح ما جاوب
+const probe = blob => new Promise(end => {
+  const a = new Audio(), url = URL.createObjectURL(blob), done = x => { clearTimeout(late); a.removeAttribute('src'); a.load(); URL.revokeObjectURL(url); end(x); }, late = setTimeout(done, 4000, null);
+  a.onloadedmetadata = () => done(true); // المدة ما نشيكها، لأن AAC و Opus يعطون صفر في البداية
+  a.onerror = () => done(false);
+  a.preload = 'metadata'; a.src = url;
+});
+// يرجع كم ملف انضاف، وكم ملف ما ينفع، وكم ملف موجود من قبل، وهل امتلت المساحة
 export async function addFiles(files) {
-  const out = { ok: 0, bad: 0, full: false }, db = base, mem = sounds;
+  const out = { ok: 0, bad: 0, same: 0, full: false }, db = base, mem = sounds;
+  let ask = true;
   if (!db && !mem) return { ...out, bad: files.length };
-  navigator.storage?.persist?.().catch(() => {});
   for (const f of files) {
     if (!/^audio\//.test(f.type) && !/\.(mp3|m4a|aac|wav|ogg|opus|flac)$/i.test(f.name)) { out.bad++; continue; }
+    if (tunes.some(t => t.file === f.name && t.size === f.size)) { out.same++; continue; }
     try {
-      const x = { id: 'f-' + crypto.randomUUID(), local: true, added: Date.now() + out.ok / 1000, ...await details(f) }, s = { buf: await f.arrayBuffer(), type: f.type || 'audio/mpeg' };
+      const works = !f.size ? false : ask ? await probe(f) : null;
+      if (works === null) ask = false; // ما جاوب مرة؟ ما نأخر الباقي
+      if (works === false) { out.bad++; continue; }
+      const x = { id: 'f-' + crypto.randomUUID(), local: true, added: Date.now() + out.ok / 1000, file: f.name, size: f.size, ...await details(f) }, s = { buf: await f.arrayBuffer(), type: f.type || 'audio/mpeg' };
       if (db !== base || mem !== sounds) return out; // طلع من الحساب
       if (mem) mem.set(x.id, s); else await both((i, o) => { i.put(x); o.put(s, x.id); });
       tunes.push(x); out.ok++;
     } catch (e) { console.warn(e); if (e?.name === 'QuotaExceededError') { out.full = true; break; } out.bad++; }
   }
   order(); changed();
+  if (out.ok && db) guard();
   return out;
 }
 export async function editTune(id, v) {
@@ -159,13 +177,14 @@ export function gone(id) { queue = queue.filter(t => t.id !== id); if (now?.id =
 const box = new Audio();
 // الآيفون يسكّر الصوت إذا وصلت أغنية لنهايتها والموقع مو قدامك، وما يفتحه للي بعدها. فنخليها تعيد نفسها، وأول ما ترجع لأولها ننتقل للي بعدها
 box.loop = true;
+let began = 0, later = 0; // متى بدت آخر أغنية، ومؤقت اللي تنتظر دورها
 let last = 0; // آخر مكان وصلته الأغنية. لو رجعت قبله بدون ما نرجعها إحنا، يعني خلصت
 // نقول للآيفون إن هذا مشغل أغاني، عشان ما يوقفه إذا طلعت من التطبيق أو قفلت الجوال
 const role = x => { try { if (navigator.audioSession) navigator.audioSession.type = x; } catch {} };
 let queue = [], now = null, repeat = 'all', mixed = false, onPaint = () => {}, onFail = () => {}, ask = 0, lost = 0;
 const ready = new Map(); // id ← رابط جاهز للتشغيل. اللي بعدها يتجهز قبل ما تخلص الحالية، عشان تشتغل على طول والجوال مقفل
 export const listen = (paint, fail) => { onPaint = paint; onFail = fail; };
-export const state = () => ({ now, queue, repeat, mixed, playing: !!now && !box.paused, at: box.currentTime || 0, long: Number.isFinite(box.duration) ? box.duration : 0 });
+export const state = () => ({ now, queue, repeat, mixed, playing: !!now && !box.paused, at: later ? 0 : box.currentTime || 0, long: Number.isFinite(box.duration) ? box.duration : 0 });
 const canPlay = t => t.local || source(t.url).kind === 'audio';
 const step = n => { const i = queue.findIndex(t => t.id === now?.id); return queue.length ? queue[(i + n + queue.length) % queue.length] : null; };
 async function load(t) {
@@ -174,7 +193,8 @@ async function load(t) {
   const s = sounds ? sounds.get(t.id) : base && await wait(base.transaction('sound').objectStore('sound').get(t.id));
   if (s && !ready.has(t.id)) ready.set(t.id, URL.createObjectURL(new Blob([s.buf], { type: s.type })));
 }
-const near = () => [step(1), step(2), step(-1)];
+// الملف الكبير ما يتجهز إلا إذا هو الجاي، عشان ذاكرة الجوال ما تمتلي ويسكّر الموقع
+const near = () => [step(1), ...[step(2), step(-1)].filter(t => !(t?.size > 3e7))];
 const soon = () => Promise.all(near().map(load)).then(tidyUp, () => {});
 function tidyUp() {
   const keep = new Set([now, ...near()].map(t => t?.id));
@@ -186,7 +206,7 @@ function card() {
 }
 const start = () => { role('playback'); return box.play().catch(e => { if (e.name !== 'AbortError') onPaint(); }); };
 function begin() {
-  last = 0;
+  clearTimeout(later); later = 0; last = 0; began = Date.now();
   box.src = ready.get(now.id);
   start(); card(); onPaint();
   soon();
@@ -195,6 +215,10 @@ function to(t) {
   if (!t) return;
   now = t;
   const mine = ++ask;
+  // تضغط "التالي" ورا بعض؟ نشغّل اللي وقفت عليها بس، لأن تبديل الصوت بسرعة يعلّق المتصفح
+  clearTimeout(later); later = 0;
+  const early = began + 250 - Date.now();
+  if (ready.has(t.id) && early > 0) { later = setTimeout(begin, early); card(); return onPaint(); }
   if (ready.has(t.id)) return begin(); // بدون انتظار، وإلا الجوال المقفل يوقف التشغيل
   box.pause(); onPaint();
   load(t).then(() => { if (mine !== ask) return; if (ready.has(t.id)) begin(); else fail(); }, () => { if (mine === ask) fail(); });
@@ -214,7 +238,7 @@ export function play(list, id) {
 export const jump = id => to(queue.find(t => t.id === id));
 export const next = () => to(step(1));
 export const prev = () => { if (box.currentTime > 4) seek(0); else to(step(-1)); };
-export const toggle = () => { if (!now) return; if (box.paused) start(); else box.pause(); };
+export const toggle = () => { if (!now) return; if (later) return begin(); if (box.paused) start(); else box.pause(); };
 export const seek = s => { box.currentTime = last = Math.max(0, Math.min(s, box.duration || 0)); place(); };
 export function mix() {
   mixed = !mixed;
@@ -225,7 +249,7 @@ export function mix() {
 export const loop = () => { repeat = 'all'; };
 export const again = () => { repeat = repeat === 'all' ? 'one' : repeat === 'one' ? 'off' : 'all'; onPaint(); };
 export function stop() {
-  ask++; now = null; queue = []; last = 0;
+  ask++; now = null; queue = []; last = 0; clearTimeout(later); later = 0;
   box.pause(); box.removeAttribute('src'); box.load();
   for (const u of ready.values()) if (u.startsWith('blob:')) URL.revokeObjectURL(u);
   ready.clear(); role('auto'); card(); onPaint();
@@ -234,6 +258,7 @@ const place = () => { try { if (box.duration > 0 && Number.isFinite(box.duration
 for (const e of ['play', 'pause', 'timeupdate', 'durationchange']) box.addEventListener(e, () => onPaint(e));
 box.addEventListener('playing', () => { lost = 0; place(); keys(); });
 function over() {
+  if (later) return; // اللي نسمعها الحين مو اللي اخترتها
   const at = box.currentTime, back = now && at < 3 && last > at + 1 && last > box.duration / 2;
   last = at;
   if (!back) return;

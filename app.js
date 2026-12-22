@@ -1,18 +1,18 @@
 import config from './config.js?v=4';
-import { onUser, enter, reset, leave, resetEmail, setPass, dbFor, saving, passed, verify, forget, remind, stays, onFail, login, revoke, lastCopy, keepCopy, wipe } from './store.js?v=31';
-import { DAYS, MON, pad, iso, D, plus, diff, today, nowTime, t12, span, dlong, dshort, days, away, weekStart, REP, repeats, inWeeks, occurs, times, repText, mins, clockOf, slot, clash, free, spread } from './days.js?v=31';
-import { norm, wordsOf, score, paint } from './search.js?v=31';
-import pages from './pages.js?v=31';
-import { stock, trial, pin, current, tidy } from './update.js?v=31';
-import { merge, parse, needsOk } from './inbox.js?v=31';
-import { read } from './sentence.js?v=31';
-import { ratios, num } from './ratios.js?v=31';
-import { rewriteText, deckText, cvText, storyText, readRewrite } from './training.js?v=31';
-import { pack, unpack } from './backup.js?v=31';
-import { nudgeText, postDraft, postPrompt, finished, prepText, readPoints, askLink, askFits } from './words.js?v=31';
-import { islamic, matches, newsPrompt, isNews } from './occasions.js?v=31';
-import * as M from './music.js?v=31';
-import { plan, SPAN, works, address, unplug } from './alerts.js?v=31';
+import { onUser, enter, reset, leave, resetEmail, setPass, dbFor, saving, passed, verify, forget, remind, stays, onFail, login, revoke, lastCopy, keepCopy, wipe } from './store.js?v=32';
+import { DAYS, MON, pad, iso, D, plus, diff, today, nowTime, t12, span, dlong, dshort, days, away, weekStart, REP, repeats, inWeeks, occurs, times, repText, mins, clockOf, slot, clash, free, spread } from './days.js?v=32';
+import { norm, wordsOf, score, paint } from './search.js?v=32';
+import pages from './pages.js?v=32';
+import { stock, trial, pin, current, tidy } from './update.js?v=32';
+import { merge, parse, needsOk } from './inbox.js?v=32';
+import { read } from './sentence.js?v=32';
+import { ratios, num } from './ratios.js?v=32';
+import { rewriteText, deckText, cvText, storyText, readRewrite } from './training.js?v=32';
+import { pack, unpack } from './backup.js?v=32';
+import { nudgeText, postDraft, postPrompt, finished, prepText, readPoints, askLink, askFits } from './words.js?v=32';
+import { islamic, matches, newsPrompt, isNews } from './occasions.js?v=32';
+import * as M from './music.js?v=32';
+import { plan, SPAN, works, address, unplug } from './alerts.js?v=32';
 
 const VERSION = Number(new URL(import.meta.url).searchParams.get('v'));
 const $ = id => document.getElementById(id);
@@ -256,8 +256,10 @@ const songRow = (t, m) => {
 /* البلاي ليست: أرقام أغاني بترتيبها. الملفات محفوظة في جهاز واحد، فاللي مو في هذا الجهاز نعدّه ولا نشيله من القائمة */
 const mixIds = m => Array.isArray(m?.ids) ? m.ids : [];
 const mixSongs = m => { const l = songs(); return mixIds(m).map(id => l.find(t => t.id === id)).filter(Boolean); };
+// أغنية انحذفت ما تنحسب، وملف من جهاز ثاني ينحسب
+const mixAway = m => mixIds(m).filter(id => id.startsWith('f-') && !M.tunes.some(t => t.id === id)).length;
 const songsText = n => n === 1 ? 'أغنية' : n === 2 ? 'أغنيتين' : n + (n <= 10 ? ' أغاني' : ' أغنية');
-const mixRow = m => `<li${mixOn?.id === m.id && (guestSong || M.state().now) ? ' class="on"' : ''}><a href="#music/${esc(encodeURIComponent(m.id))}"><span class="art">${artOf(mixSongs(m).find(t => t.art))}</span><span><strong><bdi>${esc(m.title)}</bdi></strong><small>${mixIds(m).length ? songsText(mixIds(m).length) : 'فاضية'}</small></span></a>${mixSongs(m).length ? `<button type="button" class="round" data-mix="${esc(m.id)}" aria-label="شغّل: ${esc(m.title)}">${icon('play')}</button>` : ''}</li>`;
+const mixRow = m => `<li${mixOn?.id === m.id && (guestSong || M.state().now) ? ' class="on"' : ''}><a href="#music/${esc(encodeURIComponent(m.id))}"><span class="art">${artOf(mixSongs(m).find(t => t.art))}</span><span><strong><bdi>${esc(m.title)}</bdi></strong><small>${(n => n ? songsText(n) : 'فاضية')(mixSongs(m).length + mixAway(m))}</small></span></a>${mixSongs(m).length ? `<button type="button" class="round" data-mix="${esc(m.id)}" aria-label="شغّل: ${esc(m.title)}">${icon('play')}</button>` : ''}</li>`;
 
 /* المشاريع والملفات */
 const web = u => /^https:\/\//i.test(u || '');
@@ -552,7 +554,7 @@ ${list.some(l => l.formal) ? `<div class="kinds switch" role="group" aria-label=
     return head('الأغاني') + `<div class="feed"><button type="button" class="go" id="upload">${icon('upload')}ارفع من جهازك</button><form class="inline" data-form="song"><label for="newsong">رابط أغنية</label><input id="newsong" type="text" inputmode="url" dir="ltr" autocomplete="off" enterkeyhint="go" placeholder="https://"><button class="sq">أضف الرابط</button></form></div>
 <p class="calm">الملفات تنحفظ في هذا الجهاز فقط، والروابط تطلع لك في كل أجهزتك.</p>`
       + (all.length || mixes.length ? `<div class="head sec"><h2>البلاي ليست</h2><button type="button" class="sq" data-new="mix">بلاي ليست جديدة</button></div>` + (mixes.length ? `<ul class="songs">${mixes.map(mixRow).join('')}</ul>` : '<p class="calm">اختر أغاني وحطها مع بعض، وتشتغل وتتكرر لين توقفها.</p>') : '')
-      + (own.length ? `<div class="head sec"><h2>أغانيك</h2><button type="button" class="go" id="playall">شغّل الكل</button></div><ul class="songs">${own.map(t => songRow(t)).join('')}</ul>` : '')
+      + (own.length ? `<div class="head sec"><h2>أغانيك</h2><button type="button" class="go" id="playall">شغّل الكل</button></div>${M.safe === false && isApple() && canInstall() ? `<p class="calm">الآيفون ممكن يمسح ملفاتك لو ما فتحت يومي 7 أيام. <a class="lnk" href="#prefs">ثبّته كتطبيق</a> وارفعها منه، وتبقى عندك.</p>` : ''}<ul class="songs">${own.map(t => songRow(t)).join('')}</ul>` : '')
       + (apps.length ? `<div class="head sec"><h2>من التطبيقات</h2></div><ul class="songs">${apps.map(t => songRow(t)).join('')}</ul>` : '')
       + (all.length ? '' : `<div class="empty">${icon('music')}<p>ما أضفت أغاني للحين. ارفع ملف من جهازك، أو الصق رابط من YouTube أو Spotify أو Apple Music أو SoundCloud.</p></div>`);
   },
@@ -567,7 +569,7 @@ ${list.some(l => l.formal) ? `<div class="kinds switch" role="group" aria-label=
 
 // الملفات والروابط كل نوع يدور لحاله، لأن اللي من التطبيقات توقف إذا طلعت من يومي
 function mixPage(m) {
-  const all = mixSongs(m), own = all.filter(plays), tube = all.filter(t => !plays(t) && M.tubeId(t.url)), rest = all.filter(t => !plays(t) && !M.tubeId(t.url)), lost = mixIds(m).length - all.length;
+  const all = mixSongs(m), own = all.filter(plays), tube = all.filter(t => !plays(t) && M.tubeId(t.url)), rest = all.filter(t => !plays(t) && !M.tubeId(t.url)), lost = mixAway(m);
   const part = (title, note, l) => l.length ? `<div class="head sec"><h2>${title}</h2></div><p class="calm">${note}</p><ul class="songs">${l.map(t => songRow(t, m)).join('')}</ul>` : '';
   return `<a class="lnk up" href="#music">الأغاني</a><div class="head"><h2><bdi>${esc(m.title)}</bdi></h2>${btn('mixes', m.id, 'sq', 'عدّلها')}${all.length ? `<button type="button" class="go" data-mix="${esc(m.id)}">شغّلها</button>` : ''}</div>`
     + part('ملفاتك', 'تتكرر لين توقفها، وتكمل حتى لو طلعت من يومي.', own)
@@ -1041,7 +1043,11 @@ async function delTune() {
   const b = $('del');
   if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'أكيد؟ اضغط مرة ثانية'; return; }
   busy = true;
-  try { await M.dropTune(cur.id); $('dlg').close(); toast('انحذفت من هذا الجهاز'); } catch { ferr('ما انحذفت. جرّب مرة ثانية.'); } finally { busy = false; }
+  try {
+    await M.dropTune(cur.id);
+    for (const m of data.mixes) if (mixIds(m).includes(cur.id)) quiet('mixes', m.id, { ids: mixIds(m).filter(x => x !== cur.id) });
+    $('dlg').close(); toast('انحذفت من هذا الجهاز');
+  } catch { ferr('ما انحذفت. جرّب مرة ثانية.'); } finally { busy = false; }
 }
 async function del() {
   if (busy) return;
@@ -1392,7 +1398,7 @@ async function addSong(text) {
 async function addTunes(list) {
   toast('نحفظ الأغاني…');
   const r = await M.addFiles(list), n = r.ok === 1 ? 'أغنية' : r.ok === 2 ? 'أغنيتين' : r.ok + (r.ok <= 10 ? ' أغاني' : ' أغنية');
-  toast(join([r.ok && 'انضافت ' + n, r.full && 'امتلت مساحة الموقع في الجهاز، والباقي ما انضاف', r.bad && (r.bad === 1 ? 'فيه ملف ما ينفع يشتغل' : 'فيه ملفات ما تنفع تشتغل')]) || 'ما انضاف شي');
+  toast(join([r.ok && 'انضافت ' + n, r.full && 'امتلت مساحة الموقع في الجهاز، والباقي ما انضاف', r.same && (r.same === 1 ? 'فيه أغنية موجودة عندك من قبل' : 'فيه أغاني موجودة عندك من قبل'), r.bad && (r.bad === 1 ? 'فيه ملف خربان أو ما ينفع يشتغل' : `فيه ${r.bad === 2 ? 'ملفين خربانين أو ما ينفعون' : 'ملفات خربانة أو ما تنفع'}`)]) || 'ما انضاف شي');
 }
 let mixOn = null, inTube = false; // البلاي ليست الشغالة، وهل YouTube هو اللي يمشي فيها
 function playSong(id, mix = null) {
@@ -2275,7 +2281,7 @@ if (!oob && !DEMO) {
     try { render(); } catch (e) { console.error(e); }
   }
 }
-if (CHECK) import('./check.js?v=31');
+if (CHECK) import('./check.js?v=32');
 else {
   document.addEventListener('visibilitychange', () => refresh());
   addEventListener('pageshow', () => refresh());
