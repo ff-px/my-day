@@ -1,0 +1,115 @@
+// نسخة التجربة (?demo): نفس دوال store.js، بس كل شي في ذاكرة الصفحة وببيانات وهمية.
+// ما تتصل بـ Firebase ولا بأي حساب، وأي تعديل يختفي مع تحديث الصفحة.
+const ago = n => new Date(Date.now() + n * 864e5);
+const day = n => { const d = ago(n), p = x => String(x).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`; };
+const at = n => ago(n).toISOString();
+const FILE = 'https://drive.google.com/demo/';
+
+const step = (t, n) => n === undefined ? { t, done: false } : { t, done: true, doneAt: day(n) };
+const cell = {
+  events: {
+    a1: { title: 'اجتماع مع المشرف', date: day(0), time: '10:00', end: '11:00', place: 'المكتب', kind: 'appt', repeat: 'none', project: 'p1' },
+    a2: { title: 'النادي', date: day(0), time: '18:30', kind: 'other', repeat: 'none' },
+    a3: { title: 'عرض المشروع', date: day(2), time: '17:00', place: 'القاعة 4', kind: 'appt', repeat: 'none', project: 'p1' },
+    a4: { title: 'عشاء العائلة', date: day(3), time: '20:00', kind: 'other', repeat: 'none' },
+    a5: { title: 'موعد الجوازات', date: day(5), time: '09:30', kind: 'appt', repeat: 'none' },
+    x1: { title: 'المحاسبة', date: day(4), time: '08:00', end: '10:00', place: 'قاعة 12', kind: 'exam', repeat: 'none' },
+    x2: { title: 'الإحصاء', date: day(6), time: '13:00', end: '15:00', place: 'قاعة 3', kind: 'exam', repeat: 'none' },
+    x3: { title: 'التسويق', date: day(9), time: '08:00', end: '10:00', place: 'قاعة 7', kind: 'exam', repeat: 'none' }
+  },
+  classes: {
+    c1: { title: 'المحاسبة', day: 0, start: '08:00', end: '09:15', place: 'قاعة 12' },
+    c2: { title: 'التسويق', day: 1, start: '10:00', end: '11:15', place: 'قاعة 7' },
+    c3: { title: 'المحاسبة', day: 2, start: '08:00', end: '09:15', place: 'قاعة 12' },
+    c4: { title: 'الإحصاء', day: 3, start: '13:00', end: '14:15', place: 'قاعة 3' }
+  },
+  projects: {
+    p1: { title: 'مشروع التخرج', about: 'دراسة عن تجربة العميل في المتاجر الإلكترونية', due: day(20), state: 'active', people: 'نورة، خالد', steps: [step('أجمع الدراسات السابقة', -6), step('أكتب خطة البحث', -1), step('أوزع الاستبيان'), step('أحلل النتائج'), step('أجهز العرض')] },
+    p2: { title: 'خطة التسويق', about: 'خطة إطلاق منتج جديد', due: day(8), state: 'active', steps: [step('أختار المنتج', -2), step('أكتب الخطة')] }
+  },
+  files: {
+    f1: { name: 'خطة البحث.docx', url: FILE + '1', project: 'p1', state: 'done', updated: at(-1) },
+    f2: { name: 'نتائج الاستبيان.xlsx', url: FILE + '2', project: 'p1', state: 'draft', note: 'باقي الرسوم البيانية', updated: at(0) }
+  },
+  ideas: {
+    i1: { body: 'تطبيق يذكرني بمواعيد الأدوية', created: at(0) },
+    i2: { body: 'بودكاست قصير عن الكتب', created: at(-1) }
+  },
+  habits: {
+    h1: { title: 'رياضة', goal: 4, color: 'green', done: [-20, -18, -16, -15, -13, -11, -9, -8, -6, -4, -2, -1].map(day) },
+    h2: { title: 'قراءة 20 دقيقة', goal: 5, color: 'blue', done: [-21, -19, -17, -14, -12, -10, -9, -7, -5, -3, -2, -1].map(day) }
+  },
+  replies: {
+    r1: { title: 'أرسل له الخطة بعد التعديل', from: 'د. خالد', subject: 'خطة البحث', note: 'طلب نسخة فيها منهجية الاستبيان قبل اجتماعكم.', due: day(0), done: false, wait: false, received: at(-1) },
+    r2: { title: 'موافقة على القاعة', from: 'شؤون الطلاب', note: 'أرسلت لهم طلب حجز القاعة 4 ليوم العرض.', due: day(1), done: false, wait: true, received: at(-1) }
+  },
+  people: {
+    k1: { name: 'د. خالد', role: 'مشرف مشروع التخرج', email: 'khalid@example.com' },
+    k2: { name: 'نورة', role: 'زميلة في المشروع', phone: '0500000000' }
+  },
+  notes: {
+    n1: { title: 'ملاحظات المشرف', body: 'نقصر الاستبيان إلى 10 أسئلة، ونضيف سؤال عن سهولة الدفع.', project: 'p1', updated: at(-1), pinned: true },
+    n2: { title: 'كتب أبي أقراها', body: 'العادات الذرية\nفن اللامبالاة', updated: at(-3) }
+  },
+  links: {
+    l1: { title: 'ويكيبيديا', url: 'https://ar.wikipedia.org/', group: 'مراجع', project: 'p1' }
+  },
+  logs: Object.fromEntries([
+    ['راجعت طلبات العملاء ورتبتها حسب الأولوية', 'كيف أصنف الطلبات في النظام', 8],
+    ['جهزت تقرير المبيعات الأسبوعي', 'الفرق بين المبيعات والتحصيل', 7],
+    ['حضرت اجتماع الفريق وكتبت المحضر', '', 8],
+    ['حدّثت ملف الموردين وراجعت العقود', 'وش أشيك عليه في العقد', 6],
+    ['سويت عرض عن رضا العملاء', 'كيف أختصر الأرقام في شريحة وحدة', 8],
+    ['ساعدت في جرد المستودع', '', 7]
+  ].map(([did, learned, hours], i) => ['w' + i, { date: day(-1 - i - (i > 1 ? 2 : 0)), hours, dept: 'العمليات', did, learned }])),
+  // بند من محادثة كلاود ينتظر الموافقة
+  inbox: {
+    b1: { type: 'events', id: 't-demo', json: JSON.stringify({ title: 'عرض المشروع النهائي', date: day(12), time: '17:00', place: 'القاعة 4', project: 'p1', src: 'chat', received: at(0) }) }
+  }
+};
+
+const heard = {};
+const tell = c => heard[c]?.forEach(f => f());
+let last = 0;
+const doc = path => {
+  const [c, id] = path.split('/');
+  return {
+    id,
+    async set(v) { (cell[c] ??= {})[id] = structuredClone(v); tell(c); },
+    async delete() { delete cell[c]?.[id]; tell(c); }
+  };
+};
+const collection = c => ({
+  doc: () => doc(c + '/new' + ++last),
+  onSnapshot(ok) {
+    const send = () => queueMicrotask(() => heard[c].has(send) && ok({ metadata: { fromCache: false }, docs: Object.entries(cell[c] || {}).map(([id, v]) => ({ id, data: () => structuredClone(v) })) }));
+    (heard[c] ??= new Set()).add(send);
+    send();
+    return () => heard[c].delete(send);
+  }
+});
+
+const nothing = async () => ({});
+export const onUser = f => queueMicrotask(() => f({ uid: 'demo' }));
+export const passed = async () => true;
+export const saving = () => false;
+export const dbFor = () => ({ doc, collection });
+export const leave = async () => { location.href = location.pathname; };
+export const forget = () => {};
+export { nothing as enter, nothing as reset, nothing as resetEmail, nothing as setPass, nothing as verify };
+
+const bar = document.createElement('p'), HELLO = 'نسخة تجربة ببيانات وهمية. جرّب وعدّل براحتك، وكل شي يرجع مثل أول إذا حدّثت الصفحة.';
+bar.id = 'demo';
+bar.setAttribute('role', 'status');
+bar.textContent = HELLO;
+document.querySelector('.page').prepend(bar);
+// الملفات والرسايل وهمية، فما نفتح روابطها
+let back;
+document.addEventListener('click', e => {
+  if (!e.target.closest('a[href^="https://drive.google.com"], a[href^="https://mail.google.com"], a[href^="mailto:"], a[href^="tel:"]')) return;
+  e.preventDefault();
+  bar.textContent = 'هذا الرابط وهمي، وفي حسابك يفتح الملف أو الرسالة الحقيقية.';
+  scrollTo({ top: 0, behavior: 'smooth' });
+  clearTimeout(back);
+  back = setTimeout(() => { bar.textContent = HELLO; }, 6000);
+}, true);

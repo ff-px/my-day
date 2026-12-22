@@ -60,6 +60,7 @@ aside{position:sticky;top:0;height:100dvh;overflow-y:auto;background:var(--panel
 .item[aria-current]{background:var(--raise);color:var(--ink);font-weight:700}
 .item[aria-current] svg{color:var(--mark)}
 .count{margin-inline-start:auto;min-width:24px;padding:0 7px;border-radius:12px;background:var(--rosebg);color:var(--rose);font-size:13px;font-weight:700;text-align:center}
+#demo{padding:10px clamp(16px,3vw,40px);background:var(--orangebg);color:var(--orange);font-weight:500}
 .bar{position:sticky;top:0;z-index:3;display:flex;gap:10px;padding:14px clamp(16px,3vw,40px);background:var(--bg)}
 .bar input{max-width:460px;margin-inline-end:auto;background:var(--panel);border-color:transparent;border-radius:12px}
 .bar .theme{display:none}

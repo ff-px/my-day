@@ -1,11 +1,12 @@
-import { onUser, enter, reset, leave, resetEmail, setPass, dbFor, saving, passed, verify, forget } from './store.js?v=18';
-import { merge, parse, needsOk } from './inbox.js?v=18';
-import { read } from './sentence.js?v=18';
-import { ratios, num } from './ratios.js?v=18';
-import { rewriteText, deckText, readRewrite } from './training.js?v=18';
-import { pack, unpack } from './backup.js?v=18';
+import { onUser, enter, reset, leave, resetEmail, setPass, dbFor, saving, passed, verify, forget } from './store.js?v=19';
+import { merge, parse, needsOk } from './inbox.js?v=19';
+import { read } from './sentence.js?v=19';
+import { ratios, num } from './ratios.js?v=19';
+import { rewriteText, deckText, readRewrite } from './training.js?v=19';
+import { pack, unpack } from './backup.js?v=19';
 
 const $ = id => document.getElementById(id);
+const DEMO = 'demo' in document.documentElement.dataset; // نسخة التجربة ما تغير إعدادات الجهاز
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 
 /* ---------- الثوابت ---------- */
@@ -500,7 +501,7 @@ function render() {
   // اللي تكتبه في خانات الصفحة يبقى لو تحدثت البيانات وأنت تكتب
   const typed = [...$('view').querySelectorAll('.inline input')].map(x => [x.id, x.value, x === a && [x.selectionStart, x.selectionEnd]]);
   const item = cls => ([id, name]) => `<a class="${cls}${cls && FIRST.includes(id) ? ' first' : ''}" href="#${id}"${id === t && !q ? ' aria-current="page"' : ''}>${icon(id)}<span>${name}</span>${id === 'replies' && w ? `<b class="count" aria-label="${w} تنتظر ردك">${w}</b>` : id === 'today' && pending.length ? `<b class="count" aria-label="${pending.length} ينتظر موافقتك">${pending.length}</b>` : ''}</a>`;
-  if (got.prefs) { document.documentElement.dataset.accent = accent(); try { localStorage.setItem('accent', accent()); } catch {} }
+  if (got.prefs) { document.documentElement.dataset.accent = accent(); if (!DEMO) try { localStorage.setItem('accent', accent()); } catch {} }
   $('bnum').textContent = new Date().getDate();
   $('nav').innerHTML = TABS.map(item('item')).join('');
   $('tabs').innerHTML = TABS.slice(0, MAIN).map(item('')).join('') + `<button type="button" id="moreb" aria-haspopup="dialog"${TABS.slice(MAIN).some(x => x[0] === t) && !q ? ' aria-current="page"' : ''}>${icon('more')}<span>المزيد</span></button>`;
@@ -852,7 +853,7 @@ document.addEventListener('click', e => {
   else if (e.target.closest('#out,#out2')) leave();
   else if (e.target.closest('.theme')) {
     const t = isDark() ? 'light' : 'dark';
-    try { localStorage.setItem('theme', t); } catch {}
+    if (!DEMO) try { localStorage.setItem('theme', t); } catch {}
     move(() => { document.documentElement.dataset.theme = t; paintTheme(); });
   }
 });
@@ -1003,7 +1004,7 @@ function gate(m) {
   [$('gt').textContent, $('gb').textContent, $('gback').textContent] = GATE[m];
   $('gpl').hidden = $('gsl').hidden = m === 'forgot' || m === 'code';
   $('gcl').hidden = $('gagain').hidden = m !== 'code';
-  $('gforgot').hidden = m !== 'in';
+  $('gforgot').hidden = $('gdemo').hidden = m !== 'in';
   $('gback').hidden = m === 'in';
   $('gel').hidden = m === 'set' || m === 'code';
   $('ge').required = m !== 'code';
