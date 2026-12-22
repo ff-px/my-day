@@ -1,8 +1,9 @@
-import { onUser, enter, reset, leave, resetEmail, setPass, dbFor, saving, passed, verify, forget } from './store.js?v=17';
-import { merge, parse, needsOk } from './inbox.js?v=17';
-import { read } from './sentence.js?v=17';
-import { ratios, num } from './ratios.js?v=17';
-import { rewriteText, deckText, readRewrite } from './training.js?v=17';
+import { onUser, enter, reset, leave, resetEmail, setPass, dbFor, saving, passed, verify, forget } from './store.js?v=18';
+import { merge, parse, needsOk } from './inbox.js?v=18';
+import { read } from './sentence.js?v=18';
+import { ratios, num } from './ratios.js?v=18';
+import { rewriteText, deckText, readRewrite } from './training.js?v=18';
+import { pack, unpack } from './backup.js?v=18';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
@@ -395,6 +396,7 @@ ${list.some(l => l.formal) ? `<div class="kinds switch" role="group" aria-label=
     const now = accent();
     return head('التخصيص') + `<section class="box"><h3>لون الموقع</h3><div class="swatches">${ACCENTS.map(c => `<button type="button" class="swatch" data-accent="${c}" aria-pressed="${c === now}"><i class="dot a-${c}"></i>${COLORS[c]}</button>`).join('')}</div></section>
 <section class="box"><h3>تصنيفاتي</h3><p class="calm">تختارها لأي موعد أو ملاحظة، ولونها يطلع في التقويم.</p>${data.cats.length ? `<div class="swatches">${data.cats.map(c => btn('cats', c.id, 'swatch', `<i class="dot ${tint(c.color)}"></i>${esc(c.name)}`)).join('')}</div>` : ''}<button type="button" class="sq" data-new="cat">أضف تصنيف</button></section>`
+      + backupBox()
       + (canInstall() ? `<section class="box"><h3>ثبّته كتطبيق</h3>${installer ? '<p class="calm">يطلع لك مع تطبيقاتك ويفتح بدون شريط المتصفح.</p><button type="button" class="go" id="install">ثبّت</button>' : `<p class="calm">${isApple() ? 'افتح الموقع في Safari، اضغط زر المشاركة، ثم "إضافة إلى الشاشة الرئيسية".' : 'من جوالك: في iPhone افتحه في Safari، اضغط زر المشاركة ثم "إضافة إلى الشاشة الرئيسية". في أندرويد افتحه في Chrome، ومن القائمة اختر "تثبيت التطبيق".'} أول مرة تفتحه من الأيقونة ادخل برمزك وعلّم على "خلني داخل".</p>`}</section>` : '');
   },
   calendar() {
@@ -683,6 +685,46 @@ async function del() {
     toast('انحذف', () => ref.set(old).catch(e => toast(why(e))));
   } catch { ferr('ما انحذف. جرّب مرة ثانية.'); } finally { busy = false; }
 }
+/* النسخة الاحتياطية */
+let opened = null; // نسخة انفتحت وتنتظر تأكيدك
+const things = n => n === 1 ? 'شي واحد' : n === 2 ? 'شيئين' : n + (n > 10 ? ' شي' : ' أشياء');
+const lineOf = v => String(nameOf(v) || v.did || '').split('\n')[0].trim().slice(0, 60);
+const backupBox = () => {
+  const names = opened ? opened.missing.map(x => lineOf(x.v)).filter(Boolean) : [];
+  return `<section class="box"><h3>النسخة الاحتياطية</h3>` + (opened
+    ? `<p class="calm">في هذي النسخة${isNaN(Date.parse(opened.at)) ? '' : ' (' + dlong(iso(new Date(opened.at))) + ')'} ${things(opened.missing.length)} مو موجود عندك الحين. اللي عندك ما يتغير.</p>${names.length ? `<ul class="names">${names.slice(0, 5).map(x => `<li><bdi>${esc(x)}</bdi></li>`).join('')}${names.length > 5 ? `<li>وغيرها</li>` : ''}</ul>` : ''}<div class="acts"><button type="button" class="go" id="bring">رجّع الناقص</button><button type="button" class="sq" id="nobring">إلغاء</button></div>`
+    : `<p class="calm">ملف واحد فيه كل اللي في حسابك، ترجع له لو انحذف شي. احفظه في مكان خاص فيك، لأن اللي يفتحه يقدر يقرأ بياناتك.</p><div class="acts"><button type="button" class="go" id="backup">نزّل نسخة</button><button type="button" class="sq" id="restore">رجّع من نسخة</button></div>`) + '</section>';
+};
+async function backup() {
+  if (!Object.keys(data).every(c => got[c])) return toast('بياناتك ما اكتمل تحميلها. انتظر ثواني وجرّب.');
+  const file = new File([pack(data, new Date().toISOString())], `my-day-${today()}.json`, { type: 'application/json' });
+  // التطبيق المثبت على الآيفون ما ينزّل ملفات، فنفتح له المشاركة ومنها "حفظ في الملفات"
+  if (isApple() && navigator.canShare?.({ files: [file] })) {
+    try { return await navigator.share({ files: [file] }); } catch (e) { if (e.name === 'AbortError') return; }
+  }
+  const a = document.createElement('a'), url = URL.createObjectURL(file);
+  a.href = url; a.download = file.name; a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+  toast('نزلت النسخة، تلقاها في التنزيلات');
+}
+async function openBackup(file) {
+  if (!Object.keys(data).every(c => got[c])) return toast('بياناتك ما اكتمل تحميلها. انتظر ثواني وجرّب.');
+  const now = turn, x = unpack(await file.text().catch(() => ''), data);
+  if (now !== turn) return;
+  if (!x) return toast('هذا الملف مو نسخة من موقعك. اختر ملف اسمه يبدأ بـ my-day.');
+  if (!x.missing.length) return toast(x.total ? 'كل اللي في النسخة موجود عندك' : 'النسخة هذي فاضية');
+  opened = x; render(); $('bring')?.scrollIntoView({ block: 'center' });
+}
+async function bring() {
+  if (busy || !db || !opened) return;
+  const { missing } = opened;
+  busy = true; $('bring').disabled = true;
+  try {
+    const r = await Promise.allSettled(missing.map(x => db.doc(x.col + '/' + x.id).set(x.v))), bad = r.filter(x => x.status === 'rejected').length;
+    opened = null; render();
+    toast(bad ? `ما تأكد رجوع ${things(bad)}. افتح النسخة مرة ثانية ورجّع الباقي.` : 'رجع لك ' + things(missing.length));
+  } finally { busy = false; if ($('bring')) $('bring').disabled = false; }
+}
 const copy = (t, msg) => navigator.clipboard.writeText(t).then(() => toast(msg), () => toast('المتصفح منع النسخ. جرّب من متصفح ثاني.'));
 async function saveFormal() {
   if (!db) return ferr('الموقع مو متصل بالحفظ حاليًا. انتظر ثواني وجرّب.');
@@ -799,6 +841,7 @@ $('kinds').addEventListener('change', e => switchKind(e.target.value));
 $('say').addEventListener('input', e => fromText(e.target.value));
 $('say').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); save(); } });
 $('dlg').addEventListener('close', () => { cur = null; });
+$('pick').addEventListener('change', e => { const f = e.target.files[0]; if (f) openBackup(f); e.target.value = ''; });
 $('add').addEventListener('click', () => add(NEW_ON[tab()] || 'appt'));
 $('q').addEventListener('input', render);
 document.addEventListener('click', e => {
@@ -829,6 +872,10 @@ $('view').addEventListener('click', e => {
   else if (b.id === 'pasteformal') open('formal', null, {});
   else if (b.id === 'copydeck') copy(deckText(data.logs, data.prefs.find(x => x.id === 'report')), 'انتسخ، الصقه في محادثة كلاود');
   else if (s.words) { showFormal = s.words === 'formal'; render(); }
+  else if (b.id === 'backup') backup();
+  else if (b.id === 'restore') $('pick').click();
+  else if (b.id === 'bring') bring();
+  else if (b.id === 'nobring') { opened = null; render(); }
   else if (b.id === 'install') { installer?.prompt(); installer = null; render(); }
   else if (s.day) { sel = s.day; ym = sel.slice(0, 7); render(); }
   else if (s.see) { sel = s.see; ym = sel.slice(0, 7); location.hash = 'calendar'; }
@@ -1050,6 +1097,7 @@ function stop() {
   subs.forEach(f => f());
   subs = []; db = null; pending = []; boxed = [];
   for (const c in data) { data[c] = []; delete got[c]; delete gone[c]; }
+  opened = null;
   $('q').value = '';
   for (const id of ['dlg', 'more', 'think']) if ($(id).open) $(id).close();
   $('toast').hidden = true;
