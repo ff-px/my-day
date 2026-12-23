@@ -1,21 +1,21 @@
 import config from './config.js?v=4';
-import { onUser, enter, reset, leave, resetEmail, setPass, dbFor, saving, passed, verify, forget, remind, stays, onFail, login, revoke, lastCopy, keepCopy, wipe } from './store.js?v=40';
-import { DAYS, MON, pad, iso, D, plus, diff, today, nowTime, minute, t12, span, dlong, dshort, days, away, weekStart, REP, repeats, inWeeks, occurs, times, repText, mins, clockOf, slot, clash, free, spread } from './days.js?v=40';
-import { norm, wordsOf, score, paint } from './search.js?v=40';
-import pages from './pages.js?v=40';
-import desk, { stickers, stick } from './desk.js?v=40';
-import night, { nextDay, sort, as } from './night.js?v=40';
-import { stock, trial, pin, current, tidy } from './update.js?v=40';
-import { merge, parse, needsOk } from './inbox.js?v=40';
-import { read } from './sentence.js?v=40';
-import { ratios, num } from './ratios.js?v=40';
-import { rewriteText, deckText, cvText, storyText, readRewrite } from './training.js?v=40';
-import { pack, unpack } from './backup.js?v=40';
-import { nudgeText, postDraft, postPrompt, finished, prepText, readPoints, askLink, askFits } from './words.js?v=40';
-import { islamic, matches, newsPrompt, isNews } from './occasions.js?v=40';
-import * as M from './music.js?v=40';
-import { plan, rides, agenda, SPAN, works, address, unplug } from './alerts.js?v=40';
-import { readMap, spotIn, way, hudhud } from './maps.js?v=40';
+import { onUser, enter, reset, leave, resetEmail, setPass, dbFor, saving, passed, verify, forget, remind, stays, onFail, login, revoke, lastCopy, keepCopy, wipe } from './store.js?v=41';
+import { DAYS, MON, pad, iso, D, plus, diff, today, nowTime, minute, t12, span, dlong, dshort, days, away, weekStart, REP, repeats, inWeeks, occurs, times, repText, mins, clockOf, slot, clash, free, spread } from './days.js?v=41';
+import { norm, wordsOf, score, paint } from './search.js?v=41';
+import pages from './pages.js?v=41';
+import desk, { stickers, stick } from './desk.js?v=41';
+import night, { nextDay, sort, as } from './night.js?v=41';
+import { stock, trial, pin, current, tidy } from './update.js?v=41';
+import { merge, parse, needsOk } from './inbox.js?v=41';
+import { read } from './sentence.js?v=41';
+import { ratios, num } from './ratios.js?v=41';
+import { rewriteText, deckText, cvText, storyText, readRewrite } from './training.js?v=41';
+import { pack, unpack } from './backup.js?v=41';
+import { nudgeText, postDraft, postPrompt, finished, prepText, readPoints, askLink, askFits } from './words.js?v=41';
+import { islamic, matches, newsPrompt, isNews } from './occasions.js?v=41';
+import * as M from './music.js?v=41';
+import { plan, rides, agenda, SPAN, works, address, unplug } from './alerts.js?v=41';
+import { readMap, spotIn, way, hudhud } from './maps.js?v=41';
 
 const VERSION = Number(new URL(import.meta.url).searchParams.get('v'));
 const $ = id => document.getElementById(id);
@@ -1409,7 +1409,7 @@ async function plugTest() {
 const DROVE = 'my-day-car-told';
 let carTimer = 0, driving = false, carBusy = false;
 const car = () => data.prefs.find(p => p.id === 'car') || {};
-const carLink = () => config.remind + '?c=' + car().key;
+const carLink = () => config.remind + '?car=' + car().key;
 function carDays() {
   const l = [];
   // مواعيدك واختباراتك بس. المناسبات والمباريات موجودة في يومي
@@ -2588,7 +2588,7 @@ if (!oob && !DEMO) {
     try { render(); } catch (e) { console.error(e); }
   }
 }
-if (CHECK) import('./check.js?v=40');
+if (CHECK) import('./check.js?v=41');
 else {
   document.addEventListener('visibilitychange', () => refresh());
   addEventListener('pageshow', () => refresh());

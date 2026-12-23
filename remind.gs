@@ -172,12 +172,12 @@ function area(hex) {
 }
 
 /* ---------- تقويم السيارة ---------- */
-// الآيفون يقرأ التقويم من رابط فيه مفتاح سري (?c=)، ويعرضه في CarPlay. نحفظ بصمة المفتاح مو المفتاح نفسه.
+// الآيفون يقرأ التقويم من رابط فيه مفتاح سري (?car=، لأن قوقل تحجز c لنفسها)، ويعرضه في CarPlay. نحفظ بصمة المفتاح مو المفتاح نفسه.
 // o:الحساب فيه بصمة رابطه، و c:البصمة:رقم فيه المواعيد مقسمة. الرابط الملغي أو الغلط يرجع تقويم فاضي، فتختفي المواعيد من الجوال
 const KEY = /^[\w-]{32,64}$/, SPOTS = 10; // أكثر عدد عناوين نسأل عنها في المرة
 const print = key => Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, key).map(b => (b & 255).toString(16).padStart(2, '0')).join('');
 function doGet(e) {
-  const key = String(e && e.parameter && e.parameter.c), p = props();
+  const key = String(e && e.parameter && e.parameter.car), p = props();
   let text = '';
   if (KEY.test(key)) for (let i = 0, id = print(key), x; (x = p.getProperty('c:' + id + ':' + i)); i++) text += x;
   return ContentService.createTextOutput(ics(JSON.parse(text || '[]'))).setMimeType(ContentService.MimeType.ICAL);
