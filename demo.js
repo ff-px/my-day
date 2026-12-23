@@ -72,7 +72,7 @@ const cell = {
     ['ساعدت في جرد المستودع', '', 7]
   ].map(([did, learned, hours], i) => ['w' + i, { date: day(-1 - i - (i > 1 ? 2 : 0)), hours, dept: 'العمليات', did, learned }])),
   prefs: {
-    roads: { on: true, places: [{ id: 'h', n: 'البيت', spot: [24.8, 46.62] }, { id: 'w', n: 'الدوام', spot: [24.69, 46.69] }] },
+    roads: { on: true, home: [24.8, 46.62] },
     night: { plans: [{ day: NEXT, wake: '06:45', first: { key: 't5', t: 'أراجع نقاط العرض' }, pack: [{ t: 'ملف العرض', done: true }, { t: 'شاحن اللابتوب', done: false }, { t: 'أطبع الاستبيان', done: false }] }] }
   },
   // بند من محادثة كلاود ينتظر الموافقة

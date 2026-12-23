@@ -928,9 +928,8 @@ li.at>:first-child{flex:1;min-width:0}
 .road{align-items:center;margin-bottom:18px}
 .road small{flex:1 1 200px;color:var(--soft)}
 .box h4{margin:16px 0 4px;font-size:1em}
-.starts{margin:8px 0 12px}
-.starts li{display:flex;align-items:center;gap:8px;min-height:52px}
-.starts span{flex:1;min-width:0}
-.starts small{display:block;color:var(--soft)}
+.homes{margin:8px 0 12px}
+.homes li{display:flex;align-items:center;gap:8px;min-height:52px}
+.homes strong{flex:1}
 .inline.place{display:grid;grid-template-columns:auto minmax(0,1fr);margin-bottom:12px}
 .inline.place .acts{grid-column:2;margin:0}

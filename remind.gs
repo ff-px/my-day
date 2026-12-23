@@ -1,6 +1,6 @@
 // تذكيرات موقع "يومي". يشتغل في Google Apps Script بحساب صاحب الموقع، وصلاحيته إرسال إشعارات الموقع فقط.
 // الموقع يعطيه قائمة تذكيرات جاهزة لكل حساب، و tick يشتغل كل 5 دقايق ويرسل اللي جا وقته. ما يقرأ بيانات الموقع ولا البريد.
-// ومعها مشاوير المواعيد اللي لها مكان: قبلها بساعتين يحسب الطريق من خرائط قوقل، ويرسل "تحرك الحين" في وقتها.
+// ومعها مشاوير المواعيد اللي لها مكان: قبلها بساعتين يحسب الطريق من خرائط قوقل ويرسل كم ياخذ ومتى الأفضل تمشي، وبعدها "تحرك الحين" في وقتها.
 const API_KEY = 'WEB_API_KEY'; // نفس apiKey في config.js
 const PROJECT = 'my-day-88883';
 const LOOKUP = 'https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=';
@@ -16,7 +16,7 @@ function doPost(e) {
 }
 
 // list: [وقت الإرسال، بداية الموعد، العنوان، النص]، والأوقات بالدقايق من 1970
-// rides: [متى نبدأ نحسب، بداية الموعد، العنوان، تكملة النص، من (عرض، طول)، إلى (عرض، طول)، رابط هدهد]
+// rides: [متى نبدأ نحسب، بداية الموعد، العنوان، وقت الموعد مكتوب، البيت (عرض، طول)، المكان (عرض، طول)، رابط هدهد، فرق التوقيت]. العنوان والوقت فاضيين إذا اختار يخفيهم
 // find: رابط خرائط مختصر نتبعه، و ride: مشوار واحد نحسبه الحين ونرسله كتجربة
 function answer({ token, device, off, list, rides, test, find, ride }) {
   const uid = who(String(token));
@@ -26,7 +26,7 @@ function answer({ token, device, off, list, rides, test, find, ride }) {
     const x = trip(ride);
     if (!x || !DEVICE.test(device)) return { error: 'nowhere' };
     if (often('t:' + uid, TESTS)) return { error: 'limit' };
-    const m = road(x), r = push([[device, x[2], tell(x, m, x[1] - m - SPARE), 'ride-test', 600, x[8]]])[0];
+    const m = road(x), r = push([[device].concat(tell(x, m, minute()), 'ride-test', 600, x[8])])[0];
     return { sent: r === 'ok', mins: m };
   }
   const count = locked(() => {
@@ -45,10 +45,10 @@ function answer({ token, device, off, list, rides, test, find, ride }) {
     save(all, uid, u);
     return u.devices.length;
   });
-  if (!test || !device) return { devices: count, rides: true };
+  if (!test || !device) return { devices: count, rides: 2 };
   if (often('t:' + uid, TESTS)) return { devices: count, error: 'limit' };
   const r = push([[device, 'التنبيهات اشتغلت', 'بيوصلك تذكير قبل كل موعد بيوم، وقبله بساعة.', 'test', 600]])[0];
-  return { devices: count, rides: true, sent: r === 'ok' };
+  return { devices: count, rides: 2, sent: r === 'ok' };
 }
 const DEVICE = /^[\w:-]{20,400}$/;
 function often(key, max) {
@@ -80,29 +80,33 @@ function tick() {
   });
 }
 
-/* ---------- تحرك الحين ---------- */
-// roads: آخر حساب لكل مشوار [الدقايق، وقت الحساب]، أو صفر إذا انرسل
+/* ---------- الطريق للمواعيد ---------- */
+// كل مشوار له تنبيهين: كم ياخذ الطريق ومتى الأفضل تمشي، وبعده "تحرك الحين".
+// roads: آخر حساب لكل مشوار [الدقايق، وقت الحساب، 1 إذا انرسل الأول]، أو صفر إذا انرسل الثاني
 function leave(u, now, left) {
   const next = {}, name = x => [x[1], x[6], x[7]].join();
   let changed = false;
   for (const x of u.rides) {
     const key = name(x), start = x[1];
-    if (now < x[0] || now >= start) continue;
+    if (x.length < 10 || now < x[0] || now >= start) continue; // الناقص من نسخة قديمة، ويتجدد أول ما ينفتح الموقع
     let r = u.roads[key];
     if (r !== undefined) next[key] = r;
     if (r === 0 || !u.devices.length) continue;
-    const soon = m => start - m - SPARE - now < 5; // tick الجاي بعد 5 دقايق، فالأحسن نرسل قبل الوقت بشوي ولا نتأخر
-    if ((!r || now - r[1] >= AGAIN || soon(r[0]) && r[1] < now) && left.n > 0) { left.n--; r = next[key] = [road(x), now]; changed = true; }
-    if (!r || !soon(r[0])) continue;
-    const got = push(u.devices.map(d => [d, x[2], tell(x, r[0], now), 'ride-' + key, (start - now) * 60, x[8]]));
+    if ((!r || now - r[1] >= AGAIN || soon(x, r[0], now) && r[1] < now) && left.n > 0) { left.n--; r = next[key] = [road(x), now, r ? r[2] : 0]; changed = true; }
+    if (!r) continue;
+    const go = soon(x, r[0], now);
+    if (!go && (r[2] || start - r[0] - SPARE - now < 15)) continue; // الأول انرسل، أو باقي شوي على الثاني
+    const got = push(u.devices.map(d => [d].concat(tell(x, r[0], now), (go ? 'ride-' : 'road-') + key, (start - now) * 60, x[8])));
     u.devices = u.devices.filter((d, i) => got[i] !== 'dead');
-    if (got.some(g => g === 'ok') || !got.includes('retry')) next[key] = 0;
+    if (got.some(g => g === 'ok') || !got.includes('retry')) next[key] = go ? 0 : [r[0], r[1], 1];
     changed = true;
   }
   if (Object.keys(u.roads).some(k => !(k in next))) changed = true;
   u.roads = next;
   return changed;
 }
+// وقت المشي جا؟ tick الجاي بعد 5 دقايق، فالأحسن نرسل قبل الوقت بشوي ولا نتأخر
+const soon = (x, mins, now) => x[1] - mins - SPARE - now < 5;
 // كم دقيقة بالسيارة؟ من خرائط قوقل، وإذا ما ردت نقدّرها من المسافة
 function road([, , , , a, b, c, d]) {
   try {
@@ -117,13 +121,16 @@ function km(a, b, c, d) {
   const q = Math.PI / 180, h = Math.pow(Math.sin((c - a) * q / 2), 2) + Math.cos(a * q) * Math.cos(c * q) * Math.pow(Math.sin((d - b) * q / 2), 2);
   return 12742 * Math.asin(Math.sqrt(h));
 }
-function tell([, start, , say], mins, now) {
+// العنوان والنص
+function tell([, start, name, when, , , , , , zone], mins, now) {
   const m = Math.max(5, Math.ceil(mins / 5) * 5), h = Math.floor(m / 60), r = m % 60;
-  const time = [h === 1 ? 'ساعة' : h === 2 ? 'ساعتين' : h > 10 ? h + ' ساعة' : h ? h + ' ساعات' : '', r ? r + (r < 11 ? ' دقايق' : ' دقيقة') : ''].filter(Boolean).join(' و');
-  return (now + mins > start ? 'ممكن تتأخر شوي. ' : '') + 'الطريق حوالي ' + time + say;
+  const time = [h === 1 ? 'ساعة' : h === 2 ? 'ساعتين' : h > 10 ? h + ' ساعة' : h ? h + ' ساعات' : '', r ? r + (r < 11 ? ' دقايق' : ' دقيقة') : ''].filter(Boolean).join(' و'), way = 'الطريق من البيت حوالي ' + time;
+  if (!soon([0, start], mins, now)) return [name ? 'مشوارك: ' + name : 'يومي', way + '. الأفضل تمشي الساعة ' + clock(Math.floor((start - mins - SPARE) / 5) * 5 + zone) + (when ? '، وموعدك ' + when : '')];
+  return [name ? 'تحرك الحين: ' + name : 'يومي', (now + mins > start ? 'ممكن تتأخر شوي. ' : '') + way + (when ? '، وموعدك ' + when : '. تحرك الحين عشان توصل على الوقت.')];
 }
-const trip = x => Array.isArray(x) && x.length === 9 && x[0] < x[1] && [x[0], x[1]].every(Number.isInteger) && [x[4], x[6]].every(v => Math.abs(v) <= 90) && [x[5], x[7]].every(v => Math.abs(v) <= 180) && /^https:\/\/l\.hudhud\.sa\/[\w/-]{1,60}$/.test(x[8])
-  ? [x[0], x[1], String(x[2]).slice(0, 120), String(x[3]).slice(0, 120), +x[4], +x[5], +x[6], +x[7], x[8]] : null;
+const clock = n => { const m = n % 1440, h = Math.floor(m / 60); return (h % 12 || 12) + ':' + String(m % 60).padStart(2, '0') + (h < 12 ? ' ص' : ' م'); };
+const trip = x => Array.isArray(x) && x.length === 10 && Math.abs(x[9]) <= 840 && x[0] < x[1] && [x[0], x[1]].every(Number.isInteger) && [x[4], x[6]].every(v => Math.abs(v) <= 90) && [x[5], x[7]].every(v => Math.abs(v) <= 180) && /^https:\/\/l\.hudhud\.sa\/[\w/-]{1,60}$/.test(x[8])
+  ? [x[0], x[1], String(x[2]).slice(0, 120), String(x[3]).slice(0, 120), +x[4], +x[5], +x[6], +x[7], x[8], Math.round(x[9])] : null;
 
 // الرابط المختصر ما فيه المكان، فنتبعه لين الرابط الكامل، والموقع يقرأه منه. ما نفتح إلا مواقع الخرائط
 const MAPS = /^https:\/\/(maps\.app\.goo\.gl\/|goo\.gl\/maps\/|maps\.google\.(com?\.)?[a-z]{2,3}[\/?]|(www\.)?google\.(com?\.)?[a-z]{2,3}\/maps|(l|web)\.hudhud\.sa\/|maps\.apple(\.com)?\/)/;

@@ -1,21 +1,21 @@
 import config from './config.js?v=4';
-import { onUser, enter, reset, leave, resetEmail, setPass, dbFor, saving, passed, verify, forget, remind, stays, onFail, login, revoke, lastCopy, keepCopy, wipe } from './store.js?v=38';
-import { DAYS, MON, pad, iso, D, plus, diff, today, nowTime, minute, t12, span, dlong, dshort, days, away, weekStart, REP, repeats, inWeeks, occurs, times, repText, mins, clockOf, slot, clash, free, spread } from './days.js?v=38';
-import { norm, wordsOf, score, paint } from './search.js?v=38';
-import pages from './pages.js?v=38';
-import desk, { stickers, stick } from './desk.js?v=38';
-import night, { nextDay, sort, as } from './night.js?v=38';
-import { stock, trial, pin, current, tidy } from './update.js?v=38';
-import { merge, parse, needsOk } from './inbox.js?v=38';
-import { read } from './sentence.js?v=38';
-import { ratios, num } from './ratios.js?v=38';
-import { rewriteText, deckText, cvText, storyText, readRewrite } from './training.js?v=38';
-import { pack, unpack } from './backup.js?v=38';
-import { nudgeText, postDraft, postPrompt, finished, prepText, readPoints, askLink, askFits } from './words.js?v=38';
-import { islamic, matches, newsPrompt, isNews } from './occasions.js?v=38';
-import * as M from './music.js?v=38';
-import { plan, rides, SPAN, works, address, unplug } from './alerts.js?v=38';
-import { readMap, spotIn, way } from './maps.js?v=38';
+import { onUser, enter, reset, leave, resetEmail, setPass, dbFor, saving, passed, verify, forget, remind, stays, onFail, login, revoke, lastCopy, keepCopy, wipe } from './store.js?v=39';
+import { DAYS, MON, pad, iso, D, plus, diff, today, nowTime, minute, t12, span, dlong, dshort, days, away, weekStart, REP, repeats, inWeeks, occurs, times, repText, mins, clockOf, slot, clash, free, spread } from './days.js?v=39';
+import { norm, wordsOf, score, paint } from './search.js?v=39';
+import pages from './pages.js?v=39';
+import desk, { stickers, stick } from './desk.js?v=39';
+import night, { nextDay, sort, as } from './night.js?v=39';
+import { stock, trial, pin, current, tidy } from './update.js?v=39';
+import { merge, parse, needsOk } from './inbox.js?v=39';
+import { read } from './sentence.js?v=39';
+import { ratios, num } from './ratios.js?v=39';
+import { rewriteText, deckText, cvText, storyText, readRewrite } from './training.js?v=39';
+import { pack, unpack } from './backup.js?v=39';
+import { nudgeText, postDraft, postPrompt, finished, prepText, readPoints, askLink, askFits } from './words.js?v=39';
+import { islamic, matches, newsPrompt, isNews } from './occasions.js?v=39';
+import * as M from './music.js?v=39';
+import { plan, rides, SPAN, works, address, unplug } from './alerts.js?v=39';
+import { readMap, spotIn, way, hudhud } from './maps.js?v=39';
 
 const VERSION = Number(new URL(import.meta.url).searchParams.get('v'));
 const $ = id => document.getElementById(id);
@@ -57,14 +57,14 @@ const FSTATE = { draft: 'ما اكتمل', done: 'مكتمل' };
 const COLORS = { orange: 'برتقالي', blue: 'أزرق', green: 'أخضر', purple: 'بنفسجي', rose: 'وردي', teal: 'فيروزي', amber: 'أصفر', gray: 'رمادي' };
 const SHADES = { berry: 'عنابي', blue: 'أزرق', green: 'أخضر', purple: 'بنفسجي', orange: 'برتقالي', teal: 'فيروزي' }; // لون الموقع
 const GOAL = { 7: 'كل يوم', 6: '6 مرات بالأسبوع', 5: '5 مرات بالأسبوع', 4: '4 مرات بالأسبوع', 3: '3 مرات بالأسبوع', 2: 'مرتين بالأسبوع', 1: 'مرة بالأسبوع' };
-const MAPF = ['map', 'رابط المكان من قوقل مابز أو هدهد', 'url'], STARTF = ['leave', 'تطلع له من', 'start'];
-const EVENT = [['title', 'العنوان', 'text', 1], ['date', 'التاريخ', 'date', 1], ['until', 'إلى تاريخ', 'date'], ['time', 'من الساعة', 'time'], ['end', 'إلى الساعة', 'time'], ['repeat', 'التكرار', 'rep'], ['with', 'مع مين', 'person'], ['place', 'المكان', 'text'], MAPF, STARTF, ['project', 'المشروع', 'proj'], ['cat', 'التصنيف', 'cat'], ['note', 'تفاصيل', 'area']];
+const MAPF = ['map', 'رابط المكان من قوقل مابز أو هدهد', 'url'];
+const EVENT = [['title', 'العنوان', 'text', 1], ['date', 'التاريخ', 'date', 1], ['until', 'إلى تاريخ', 'date'], ['time', 'من الساعة', 'time'], ['end', 'إلى الساعة', 'time'], ['repeat', 'التكرار', 'rep'], ['with', 'مع مين', 'person'], ['place', 'المكان', 'text'], MAPF, ['project', 'المشروع', 'proj'], ['cat', 'التصنيف', 'cat'], ['note', 'تفاصيل', 'area']];
 const FORM = {
   appt: EVENT,
   other: EVENT,
   task: [['title', 'المهمة', 'text', 1], ['date', 'يومها', 'date'], ['repeat', 'التكرار', 'rep'], ['project', 'المشروع', 'proj'], ['cat', 'التصنيف', 'cat'], ['note', 'تفاصيل', 'area']],
   step: [['t', 'الخطوة', 'text', 1], ['due', 'تاريخها', 'date']],
-  exam: [['title', 'المادة', 'text', 1], ['date', 'التاريخ', 'date', 1], ['time', 'من الساعة', 'time'], ['end', 'إلى الساعة', 'time'], ['place', 'المكان', 'text'], MAPF, STARTF, ['cat', 'التصنيف', 'cat'], ['note', 'المقرر أو تفاصيل', 'area']],
+  exam: [['title', 'المادة', 'text', 1], ['date', 'التاريخ', 'date', 1], ['time', 'من الساعة', 'time'], ['end', 'إلى الساعة', 'time'], ['place', 'المكان', 'text'], MAPF, ['cat', 'التصنيف', 'cat'], ['note', 'المقرر أو تفاصيل', 'area']],
   cls: [['title', 'المادة', 'text', 1], ['day', 'اليوم', { ...DAYS }], ['start', 'من الساعة', 'time', 1], ['end', 'إلى الساعة', 'time'], ['place', 'القاعة أو المكان', 'text']],
   note: [['title', 'العنوان', 'text'], ['body', 'الملاحظة', 'area', 1], ['project', 'المشروع', 'proj'], ['cat', 'التصنيف', 'cat'], ['pinned', 'ثبّتها فوق', 'chk']],
   link: [['title', 'الاسم', 'text', 1], ['url', 'الرابط', 'url', 1], ['group', 'التصنيف', 'text'], ['project', 'المشروع', 'proj']],
@@ -868,11 +868,6 @@ function field([name, label, type, must], v) {
     if (!l.length) return '';
     type = { '': 'بدون', ...Object.fromEntries(l.map(p => [p.id, esc(p.title)])) };
   }
-  if (type === 'start') { // من وين تطلع؟ يطلع إذا عندك أكثر من مكان
-    const l = starts();
-    if (l.length < 2) return '';
-    type = Object.fromEntries(l.map((p, i) => [i ? p.id : '', esc(p.n)]));
-  }
   const pick = typeof type === 'object', ltr = { url: 'url', email: 'email', tel: 'tel', number: 'decimal', money: /^(net|eq)/.test(name) ? 'text' : 'decimal' }[type]; // الخسارة تحتاج علامة ناقص
   const input = type === 'area' ? `<textarea ${attr}>${esc(v)}</textarea>`
     : pick ? `<select ${attr}>${Object.entries(type).map(([k, x]) => `<option value="${esc(k)}"${k === String(v) ? ' selected' : ''}>${x}</option>`).join('')}</select>`
@@ -1058,9 +1053,9 @@ async function save() {
 /* ---------- مكان الموعد والطريق له ---------- */
 // spot: [العرض، الطول]، أو false إذا الرابط ما فيه مكان، أو null إذا للحين ما عرفناه
 const roads = () => data.prefs.find(p => p.id === 'roads') || {};
-const starts = () => (roads().places || []).filter(p => p.spot);
-const startOf = e => starts().find(p => p.id === e.leave) || starts()[0];
-const told = e => roads().on && alerts().on && e.spot && e.time && startOf(e) && nextOf(e) ? `ينبهك متى تتحرك، والطريق محسوب من ${esc(startOf(e).n)}.` : '';
+// موقع البيت بس. places من النسخ القديمة، وكان فيها أكثر من مكان
+const home = () => { const l = (roads().places || []).filter(p => p.spot); return roads().home || (l.find(p => /بيت|منزل/.test(p.n)) || l[0])?.spot; };
+const told = e => roads().on && alerts().on && e.spot && e.time && home() && nextOf(e) ? 'ينبهك كم ياخذ الطريق من بيتك ومتى تمشي.' : '';
 // يرجع true إذا الرابط جديد، و false إذا مو رابط مكان
 function setMap(v, old) {
   // الرابط ملصوق في خانة المكان؟ ننقله لخانته
@@ -1101,38 +1096,36 @@ async function settle() {
 }
 // المشاوير اللي يحسبها السكربت
 function trips() {
-  if (!roads().on || !starts().length) return [];
+  if (!roads().on || !home()) return [];
   const l = [];
-  for (let i = 0, s = today(); i <= SPAN; i++, s = plus(s, 1)) for (const e of eventsOn(s)) if (e.spot && e.time && (!e.until || s === e.date)) l.push({ title: e.title, date: s, time: e.time, when: 'الساعة ' + t12(e.time), map: e.map, spot: e.spot, from: startOf(e) });
+  for (let i = 0, s = today(); i <= SPAN; i++, s = plus(s, 1)) for (const e of eventsOn(s)) if (e.spot && e.time && (!e.until || s === e.date)) l.push({ title: e.title, date: s, time: e.time, when: 'الساعة ' + t12(e.time), map: e.map, spot: e.spot, home: home() });
   return rides(l, alerts().hide);
 }
 const roadBox = () => {
-  const l = starts(), on = !!roads().on;
+  const h = home(), on = !!roads().on;
+  const form = `<form class="inline place" data-form="home"><label for="homemap">رابط بيتك</label><input id="homemap" type="text" inputmode="url" autocomplete="off" placeholder="من قوقل مابز أو هدهد"><div class="acts"><button class="sq">احفظ</button><button type="button" class="edit" data-here>أنا في البيت الحين</button></div></form>`;
   return `<section class="box" id="roads"><h3>الطريق لمواعيدك</h3><p class="calm">حط رابط المكان في الموعد، من قوقل مابز أو من هدهد، ويفتح لك بهدهد بضغطة.</p>
-<label class="chk"><input type="checkbox" id="roadon"${on ? ' checked' : ''}><span>نبهني متى أتحرك</span></label>
-<p class="calm">قبل الموعد بساعتين نحسب الطريق، ويوصلك إشعار وقت ما تتحرك عشان توصل على الموعد. الحساب من خرائط قوقل ويشوف الزحمة، ومعه 10 دقايق احتياط.</p>${on && !alerts().on && !DEMO ? '<p class="calm"><b>باقي تفعّل التذكيرات من فوق، عشان يوصلك الإشعار.</b></p>' : ''}${on && !l.length ? '<p class="calm"><b>باقي تضيف مكان تطلع منه.</b></p>' : ''}
-${on || l.length ? `<h4>من وين تطلع؟</h4><p class="calm">أضف بيتك ودوامك، أو أي مكان تطلع منه لمواعيدك.</p>${l.length ? `<ul class="list starts">${l.map((p, i) => `<li><span><strong>${esc(p.n)}</strong>${l.length > 1 && !i ? '<small>نحسب منه إذا ما اخترت غيره في الموعد</small>' : ''}</span>${i ? `<button type="button" class="edit" data-main="${esc(p.id)}">خله الأساسي</button>` : ''}<button type="button" class="x" data-unstart="${esc(p.id)}" aria-label="احذف ${esc(p.n)}">${icon('close')}</button></li>`).join('')}</ul>` : ''}
-<form class="inline place" data-form="start"><label for="newstart">اسم المكان</label><input id="newstart" type="text" autocomplete="off" maxlength="30" placeholder="اسم المكان"><label for="newstartmap">رابطه</label><input id="newstartmap" type="text" inputmode="url" autocomplete="off" placeholder="الصق رابطه هنا"><div class="acts"><button class="sq">أضف</button><button type="button" class="edit" data-here>أنا فيه الحين</button></div></form>
-<p class="calm">ينحفظ في حسابك، ويروح لخرائط قوقل وقت حساب الطريق بس.</p>` : ''}${on && l.length && plugged() ? '<button type="button" class="sq" id="roadtest">جرّب التنبيه</button>' : ''}</section>`;
+<label class="chk"><input type="checkbox" id="roadon"${on ? ' checked' : ''}><span>نبهني قبل كل مشوار</span></label>
+<p class="calm">قبل الموعد بساعتين يوصلك كم ياخذ الطريق من بيتك ومتى الأفضل تمشي، وإذا جا الوقت يوصلك "تحرك الحين". الحساب من خرائط قوقل ويشوف الزحمة، ومعه 10 دقايق احتياط.</p>${on && !alerts().on && !DEMO ? '<p class="calm"><b>باقي تفعّل التذكيرات من فوق، عشان يوصلك الإشعار.</b></p>' : ''}
+${on || h ? `<h4>موقع بيتك</h4>${h ? `<ul class="list homes"><li><strong>محفوظ</strong><a class="edit" href="${esc(hudhud(h))}" target="_blank" rel="noopener">شوفه بهدهد</a><button type="button" class="x" data-unhome aria-label="احذف موقع بيتك">${icon('close')}</button></li></ul><details class="kit"><summary>غيّر الموقع</summary>${form}</details>` : `<p class="calm"><b>باقي تضيف موقع بيتك</b>، عشان نحسب الطريق منه.</p>${form}`}
+<p class="calm">ينحفظ في حسابك مرة وحدة، ويروح لخرائط قوقل وقت حساب الطريق بس.</p>` : ''}${on && h && plugged() ? '<button type="button" class="sq" id="roadtest">جرّب التنبيه</button>' : ''}</section>`;
 };
-async function addStart(here) {
-  const n = $('newstart').value.trim().slice(0, 30), text = $('newstartmap').value.trim();
-  if (!n) { toast('اكتب اسم المكان أول.'); return $('newstart').focus(); }
+async function setHome(here) {
   let spot;
   if (here) {
     toast('نشوف مكانك…');
-    try { const { coords: c } = await new Promise((ok, no) => navigator.geolocation.getCurrentPosition(ok, no, { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 })); spot = [+c.latitude.toFixed(6), +c.longitude.toFixed(6)]; } catch (e) { return toast(e?.code === 1 ? 'الموقع ما انسمح به. اسمح به من إعدادات جهازك، أو الصق رابط المكان.' : 'ما قدرنا نعرف مكانك. جرّب مرة ثانية، أو الصق رابط المكان.'); }
+    try { const { coords: c } = await new Promise((ok, no) => navigator.geolocation.getCurrentPosition(ok, no, { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 })); spot = [+c.latitude.toFixed(6), +c.longitude.toFixed(6)]; } catch (e) { return toast(e?.code === 1 ? 'الموقع ما انسمح به. اسمح به من إعدادات جهازك، أو الصق رابط بيتك.' : 'ما قدرنا نعرف مكانك. جرّب مرة ثانية، أو الصق رابط بيتك.'); }
   } else {
-    const m = readMap(text);
-    if (!m) { toast('الصق رابط المكان من قوقل مابز أو هدهد.'); return $('newstartmap').focus(); }
+    const m = readMap($('homemap').value.trim());
+    if (!m) { toast('الصق رابط بيتك من قوقل مابز أو هدهد.'); return $('homemap').focus(); }
     if (!m.spot) toast('لحظة، نجيب المكان من الرابط…');
     spot = m.spot || (await seekSpot(m.map)).spot;
-    if (!spot) return toast('ما عرفنا المكان من هذا الرابط. جرّب تشاركه من هدهد، أو اضغط "أنا فيه الحين" وأنت فيه.');
+    if (!spot) return toast('ما عرفنا المكان من هذا الرابط. جرّب تشاركه من هدهد، أو اضغط "أنا في البيت الحين" وأنت فيه.');
   }
   if (!db) return toast(NOTYET);
-  for (const id of ['newstart', 'newstartmap']) if ($(id)) $(id).value = '';
-  await quiet('prefs', 'roads', { places: [...starts(), { id: Date.now().toString(36), n, spot }].slice(0, 8) });
-  toast('انحفظ: ' + n);
+  if ($('homemap')) $('homemap').value = '';
+  await quiet('prefs', 'roads', { home: spot, places: [] });
+  toast('انحفظ موقع بيتك.');
 }
 async function roadTest() {
   const x = trips()[0];
@@ -1426,7 +1419,7 @@ async function tellNow() {
     // رقم الجهاز ممكن يتغير، فنتأكد منه مرة كل يوم
     const device = old ? await address() : undefined, r = await remind(user, { device, list, rides: ways });
     if (user !== guest || r.error) return;
-    if (ways.length && !r.rides) early = key; else localStorage.setItem(TOLD, key);
+    if (ways.length && r.rides !== 2) early = key; else localStorage.setItem(TOLD, key);
     if (old) localStorage.setItem(PLUG, JSON.stringify({ uid: user.uid, device, at: Date.now() }));
     if (!r.devices) await quiet('prefs', 'alerts', { on: false });
   } catch { /* نعيدها مع أول تغيير أو أول ما ترجع للموقع */ } finally {
@@ -1838,7 +1831,9 @@ $('pick').addEventListener('change', e => { const f = e.target.files[0]; if (f) 
 $('add').addEventListener('click', () => add(NEW_ON[tab()] || 'appt'));
 $('ask').addEventListener('click', () => ask());
 $('q').addEventListener('input', draw);
-$('q').addEventListener('blur', () => $('q').classList.remove('out'));
+// خانة البحث تنطوي بعد الضغطة مو معها، عشان ما يتحرك الزر من تحت أصبعك وتضيع الضغطة
+$('q').addEventListener('focus', () => $('q').classList.add('out'));
+$('q').addEventListener('blur', () => setTimeout(() => document.activeElement !== $('q') && $('q').classList.remove('out'), 350));
 $('q').addEventListener('keydown', e => {
   if (e.key === 'Escape' && $('q').value) { e.preventDefault(); $('q').value = ''; render(); }
   if (e.key !== 'Enter' || !$('q').value.trim()) return;
@@ -1870,7 +1865,7 @@ $('more').addEventListener('click', e => { if (e.target === $('more')) $('more')
 matchMedia('(prefers-color-scheme:dark)').addEventListener('change', paintTheme);
 $('view').addEventListener('change', e => { if (e.target.id === 'alerthide') quiet('prefs', 'alerts', { hide: e.target.checked }); else if (e.target.id === 'roadon') quiet('prefs', 'roads', { on: e.target.checked }); else if (e.target.dataset.look) setLook({ [e.target.dataset.look]: e.target.checked }); else if (e.target.dataset.show) quiet('prefs', 'site', { [e.target.dataset.show]: e.target.checked }); });
 // أزرار تغير بياناتك: لو ضغطتها والموقع توه يفتح، تنتظر لين توصل البيانات وبعدها تشتغل لحالها
-const WRITES = ['tick', 'finish', 'tmr', 'undone', 'top', 'done', 'later', 'step', 'unstep', 'point', 'unpoint', 'pack', 'unpack', 'first', 'wake', 'flip', 'skip', 'spread', 'fill', 'ok', 'no', 'hint', 'back2', 'main', 'unstart', 'here'];
+const WRITES = ['tick', 'finish', 'tmr', 'undone', 'top', 'done', 'later', 'step', 'unstep', 'point', 'unpoint', 'pack', 'unpack', 'first', 'wake', 'flip', 'skip', 'spread', 'fill', 'ok', 'no', 'hint', 'back2', 'unhome', 'here'];
 $('view').addEventListener('click', async e => {
   const b = e.target.closest('button');
   if (!b) return;
@@ -1982,9 +1977,8 @@ function press(b) {
   else if (s.size) { setLook({ size: +s.size }); $('view').querySelector(`[data-size="${s.size}"]`)?.focus({ preventScroll: true }); }
   else if (s.back2) bringBack(s.back2);
   else if (b.id === 'emptybin') emptyBin(b);
-  else if (s.main) { const l = starts(), x = l.find(p => p.id === s.main); if (x) quiet('prefs', 'roads', { places: [x, ...l.filter(p => p !== x)] }); }
-  else if (s.unstart) { patch('prefs', 'roads', { places: starts().filter(p => p.id !== s.unstart) }, 'انحذف المكان'); }
-  else if ('here' in s) addStart(true);
+  else if ('unhome' in s) patch('prefs', 'roads', { home: null, places: [] }, 'انحذف موقع بيتك');
+  else if ('here' in s) setHome(true);
   else if (b.id === 'roadtest') roadTest();
   else if (s.kick) kick(s.kick, b);
   else if (b.id === 'retry') { shown = ''; render(); }
@@ -2008,7 +2002,7 @@ $('view').addEventListener('submit', async e => {
   const f = e.target.closest('[data-form]');
   if (!f) return;
   e.preventDefault();
-  if (f.dataset.form === 'start') return db || await soon() ? addStart() : toast(NOTYET);
+  if (f.dataset.form === 'home') return db || await soon() ? setHome() : toast(NOTYET);
   const x = f.querySelector('input'), text = x.value.trim();
   if (!text) return x.focus();
   x.value = '';
@@ -2536,7 +2530,7 @@ if (!oob && !DEMO) {
     try { render(); } catch (e) { console.error(e); }
   }
 }
-if (CHECK) import('./check.js?v=38');
+if (CHECK) import('./check.js?v=39');
 else {
   document.addEventListener('visibilitychange', () => refresh());
   addEventListener('pageshow', () => refresh());
