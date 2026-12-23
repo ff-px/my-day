@@ -1,11 +1,12 @@
 // فحص النسخة الجديدة قبل ما تنفتح لك (?demo&check): يشتغل في صفحة مخفية وببيانات وهمية، ويرسل النتيجة للصفحة الأصلية.
 // كل فحص يسوي اللي تسويه أنت: يفتح ويضيف ويعدل ويحذف. ولو فشل واحد، تبقى على نسختك الحالية.
-import * as T from './days.js?v=36';
-import { read } from './sentence.js?v=36';
-import { pack, unpack } from './backup.js?v=36';
-import { plan } from './alerts.js?v=36';
-import { wordsOf, score } from './search.js?v=36';
-import { sort } from './night.js?v=36';
+import * as T from './days.js?v=37';
+import { read } from './sentence.js?v=37';
+import { pack, unpack } from './backup.js?v=37';
+import { plan, rides } from './alerts.js?v=37';
+import { readMap, way } from './maps.js?v=37';
+import { wordsOf, score } from './search.js?v=37';
+import { sort } from './night.js?v=37';
 
 const $ = q => document.querySelector(q), wait = ms => new Promise(r => setTimeout(r, ms));
 const must = (ok, why) => { if (!ok) throw new Error(why); };
@@ -81,12 +82,20 @@ const CHECKS = {
     must(T.clash({ time: '18:30' }, [e]).length === 1 && !T.clash({ time: '19:00' }, [e]).length, 'clash');
   },
   'التذكيرات': () => { const l = plan([{ title: 'أ', date: '2030-01-02', time: '10:00', when: 'الساعة 10' }], false); must(l.length === 2 && l[1][1] - l[1][0] === 60, 'plan'); const [w] = plan([{ wake: true, date: '2030-01-02', time: '06:45', text: 'ب' }], false); must(w[3] === 'ب' && w[1] - w[0] === 120, 'wake'); },
+  'مكان الموعد والطريق': async () => {
+    const g = readMap('https://www.google.com/maps/place/A/@24.7,46.7,17z/data=!3d24.7136!4d46.6753');
+    must(way(g).url === 'https://l.hudhud.sa/l/th3hw4gzjkfn' && !readMap('https://example.com/maps/@24.7,46.7'), 'link');
+    const l = rides([{ title: 'أ', date: '2030-01-02', time: '10:00', when: 'الساعة 10', ...g, from: { n: 'ب', spot: [24.8, 46.62] } }], false);
+    must(l.length === 1 && l[0][1] - l[0][0] === 120 && l[0][8] === way(g).url, 'ride');
+    await open('meet/a3'); must($('#view a.way[href^="https://l.hudhud.sa/l/"]'), 'button');
+    must(read('عشاء بكرة 8 المساء https://maps.app.goo.gl/abc').v.map === 'https://maps.app.goo.gl/abc', 'sentence');
+  },
   'النسخة الاحتياطية': () => { const x = unpack(pack({ notes: [{ id: 'a', body: 'ب' }] }, 'x'), { notes: [] }); must(x.missing.length === 1 && x.missing[0].v.body === 'ب', 'backup'); },
   // الدخول ما ينفع نجربه بحسابك، فنتأكد إن ملفاته موجودة وتركب على بعضها
   'ملفات الدخول والحفظ': async () => {
-    const text = await (await fetch('./store.js?v=36')).text(), lib = await import(text.match(/from '(\.\/firebase\.js\?v=\d+)'/)[1]);
+    const text = await (await fetch('./store.js?v=37')).text(), lib = await import(text.match(/from '(\.\/firebase\.js\?v=\d+)'/)[1]);
     for (const [, name] of text.matchAll(/\bF\.(\w+)/g)) must(name in lib, name);
-    const need = (await (await fetch('./app.js?v=36')).text()).match(/import \{([^}]+)\} from '\.\/store\.js/)[1].split(',').map(x => x.trim());
+    const need = (await (await fetch('./app.js?v=37')).text()).match(/import \{([^}]+)\} from '\.\/store\.js/)[1].split(',').map(x => x.trim());
     for (const name of need) must(new RegExp(`export (?:const|async function|function) ${name}\\b`).test(text), name);
   }
 };

@@ -915,3 +915,22 @@ mark{background:light-dark(#ffd98a,#7a5b12);color:var(--ink);border-radius:4px;p
   .sign{display:flex;justify-content:space-between;gap:40pt;margin-top:36pt;break-inside:avoid}
   .sign p{flex:1;border-top:1px solid #000;padding-top:6pt}
 }
+
+/* مكان الموعد: دبوس جنب الموعد، وزر "افتح بهدهد" */
+a.way.way{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;text-decoration:none}
+.way svg{width:20px;height:20px;flex:none}
+.pin{flex:none;width:44px;min-height:44px;display:grid;place-items:center;border-radius:12px;color:var(--mark)}
+.pin:hover{background:var(--field)}
+.pin svg{width:22px;height:22px}
+li.at{display:flex;align-items:center;gap:4px}
+li.at>:first-child{flex:1;min-width:0}
+.near+.way{justify-self:start}
+.road{align-items:center;margin-bottom:18px}
+.road small{flex:1 1 200px;color:var(--soft)}
+.box h4{margin:16px 0 4px;font-size:1em}
+.starts{margin:8px 0 12px}
+.starts li{display:flex;align-items:center;gap:8px;min-height:52px}
+.starts span{flex:1;min-width:0}
+.starts small{display:block;color:var(--soft)}
+.inline.place{display:grid;grid-template-columns:auto minmax(0,1fr);margin-bottom:12px}
+.inline.place .acts{grid-column:2;margin:0}

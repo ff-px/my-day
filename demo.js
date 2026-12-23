@@ -10,8 +10,8 @@ const step = (t, n, due) => ({ t, done: n !== undefined && n !== null, ...(n != 
 const cell = {
   events: {
     a1: { title: 'اجتماع مع المشرف', date: day(0), time: '10:00', end: '11:00', place: 'المكتب', with: 'د. خالد', kind: 'appt', repeat: 'none', project: 'p1' },
-    a2: { title: 'النادي', date: day(0), time: '18:30', end: '19:30', kind: 'other', repeat: 'weekly', days: [ago(0).getDay(), ago(4).getDay()].sort() },
-    a3: { title: 'عرض المشروع', date: day(2), time: '17:00', place: 'القاعة 4', with: 'د. خالد، نورة', note: 'عرض أولي قدام المشرف، مدته 15 دقيقة.', points: [{ t: 'نبدأ بأهم نتيجة في الاستبيان', done: false }, { t: 'مين يعرض أي جزء', done: true }], kind: 'appt', repeat: 'none', project: 'p1' },
+    a2: { title: 'النادي', date: day(0), time: '18:30', end: '19:30', place: 'النادي الرياضي', map: 'https://l.hudhud.sa/l/th3hw4gzjkfn', spot: [24.7136, 46.6753], kind: 'other', repeat: 'weekly', days: [ago(0).getDay(), ago(4).getDay()].sort() },
+    a3: { title: 'عرض المشروع', date: day(2), time: '17:00', place: 'القاعة 4', map: 'https://www.google.com/maps/place/X/@24.71,46.67,17z/data=!3d24.7136!4d46.6753', spot: [24.7136, 46.6753], with: 'د. خالد، نورة', note: 'عرض أولي قدام المشرف، مدته 15 دقيقة.', points: [{ t: 'نبدأ بأهم نتيجة في الاستبيان', done: false }, { t: 'مين يعرض أي جزء', done: true }], kind: 'appt', repeat: 'none', project: 'p1' },
     a4: { title: 'عشاء العائلة', date: day(3), time: '20:00', kind: 'other', repeat: 'none' },
     a5: { title: 'موعد الجوازات', date: day(5), time: '09:30', kind: 'appt', repeat: 'none' },
     x1: { title: 'المحاسبة', date: day(4), time: '08:00', end: '10:00', place: 'قاعة 12', kind: 'exam', repeat: 'none' },
@@ -72,6 +72,7 @@ const cell = {
     ['ساعدت في جرد المستودع', '', 7]
   ].map(([did, learned, hours], i) => ['w' + i, { date: day(-1 - i - (i > 1 ? 2 : 0)), hours, dept: 'العمليات', did, learned }])),
   prefs: {
+    roads: { on: true, places: [{ id: 'h', n: 'البيت', spot: [24.8, 46.62] }, { id: 'w', n: 'الدوام', spot: [24.69, 46.69] }] },
     night: { plans: [{ day: NEXT, wake: '06:45', first: { key: 't5', t: 'أراجع نقاط العرض' }, pack: [{ t: 'ملف العرض', done: true }, { t: 'شاحن اللابتوب', done: false }, { t: 'أطبع الاستبيان', done: false }] }] }
   },
   // بند من محادثة كلاود ينتظر الموافقة

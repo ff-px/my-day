@@ -24,11 +24,12 @@ addEventListener('fetch', e => {
 addEventListener('push', e => {
   let d = {};
   try { d = e.data.json().data || {}; } catch {}
-  e.waitUntil(registration.showNotification(d.t || 'يومي', { body: d.b || 'عندك موعد قريب.', tag: d.id || 'my-day', icon: 'icon-192.png', lang: 'ar', dir: 'rtl' }));
+  e.waitUntil(registration.showNotification(d.t || 'يومي', { body: d.b || 'عندك موعد قريب.', tag: d.id || 'my-day', icon: 'icon-192.png', lang: 'ar', dir: 'rtl', data: { u: /^https:\/\/l\.hudhud\.sa\//.test(d.u) ? d.u : '' } }));
 });
 addEventListener('notificationclick', e => {
   e.notification.close();
-  e.waitUntil(clients.matchAll({ type: 'window', includeUncontrolled: true }).then(l => {
+  const u = e.notification.data?.u; // "تحرك الحين" يفتح الطريق بهدهد على طول
+  e.waitUntil(u ? clients.openWindow(u) : clients.matchAll({ type: 'window', includeUncontrolled: true }).then(l => {
     const open = l.find(c => c.url.startsWith(registration.scope));
     return open ? open.focus() : clients.openWindow('./');
   }));

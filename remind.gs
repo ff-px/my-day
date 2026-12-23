@@ -1,11 +1,13 @@
 // تذكيرات موقع "يومي". يشتغل في Google Apps Script بحساب صاحب الموقع، وصلاحيته إرسال إشعارات الموقع فقط.
 // الموقع يعطيه قائمة تذكيرات جاهزة لكل حساب، و tick يشتغل كل 5 دقايق ويرسل اللي جا وقته. ما يقرأ بيانات الموقع ولا البريد.
+// ومعها مشاوير المواعيد اللي لها مكان: قبلها بساعتين يحسب الطريق من خرائط قوقل، ويرسل "تحرك الحين" في وقتها.
 const API_KEY = 'WEB_API_KEY'; // نفس apiKey في config.js
 const PROJECT = 'my-day-88883';
 const LOOKUP = 'https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=';
 const PASSES = 'https://firestore.googleapis.com/v1/projects/' + PROJECT + '/databases/(default)/documents/passes/';
 const SEND = 'https://fcm.googleapis.com/v1/projects/' + PROJECT + '/messages:send';
 const MAX = 150, DEVICES = 5, CHUNK = 2500, TESTS = 20; // تذكيرات الحساب، وأجهزته، وحجم القطعة المحفوظة، والتجارب كل 6 ساعات
+const RIDES = 40, SPARE = 10, AGAIN = 20, ROADS = 20, FINDS = 60; // مشاوير الحساب، ودقايق احتياط، وكل كم دقيقة نعيد حساب الطريق، وأكثر عدد في المرة، والروابط كل 6 ساعات
 
 function doPost(e) {
   let out;
@@ -14,13 +16,23 @@ function doPost(e) {
 }
 
 // list: [وقت الإرسال، بداية الموعد، العنوان، النص]، والأوقات بالدقايق من 1970
-function answer({ token, device, off, list, test }) {
+// rides: [متى نبدأ نحسب، بداية الموعد، العنوان، تكملة النص، من (عرض، طول)، إلى (عرض، طول)، رابط هدهد]
+// find: رابط خرائط مختصر نتبعه، و ride: مشوار واحد نحسبه الحين ونرسله كتجربة
+function answer({ token, device, off, list, rides, test, find, ride }) {
   const uid = who(String(token));
   if (!uid) return { error: 'login' };
+  if (find) return often('f:' + uid, FINDS) ? { error: 'limit' } : follow(String(find));
+  if (ride) {
+    const x = trip(ride);
+    if (!x || !DEVICE.test(device)) return { error: 'nowhere' };
+    if (often('t:' + uid, TESTS)) return { error: 'limit' };
+    const m = road(x), r = push([[device, x[2], tell(x, m, x[1] - m - SPARE), 'ride-test', 600, x[8]]])[0];
+    return { sent: r === 'ok', mins: m };
+  }
   const count = locked(() => {
-    const all = props().getProperties(), u = load(all, uid) || { devices: [], last: minute(), list: [] };
+    const all = props().getProperties(), u = load(all, uid) || { devices: [], last: minute(), list: [], rides: [], roads: {} };
     if (off) u.devices = u.devices.filter(d => d !== off);
-    if (device && /^[\w:-]{20,400}$/.test(device)) {
+    if (device && DEVICE.test(device)) {
       // الجهاز يتبع آخر حساب فعّل التنبيهات عليه، عشان ما توصل تذكيرات حساب لجوال غيره
       for (const other of people(all)) if (other !== uid) {
         const o = load(all, other);
@@ -29,23 +41,31 @@ function answer({ token, device, off, list, test }) {
       u.devices = [device].concat(u.devices.filter(d => d !== device)).slice(0, DEVICES);
     }
     if (Array.isArray(list)) u.list = list.slice(0, MAX).map(clean).filter(Boolean).sort((a, b) => a[0] - b[0]);
+    if (Array.isArray(rides)) u.rides = rides.slice(0, RIDES).map(trip).filter(Boolean).sort((a, b) => a[0] - b[0]);
     save(all, uid, u);
     return u.devices.length;
   });
-  if (!test || !device) return { devices: count };
-  const cache = CacheService.getScriptCache(), key = 't:' + uid, n = Number(cache.get(key) || 0);
-  if (n >= TESTS) return { devices: count, error: 'limit' };
-  cache.put(key, String(n + 1), 21600);
+  if (!test || !device) return { devices: count, rides: true };
+  if (often('t:' + uid, TESTS)) return { devices: count, error: 'limit' };
   const r = push([[device, 'التنبيهات اشتغلت', 'بيوصلك تذكير قبل كل موعد بيوم، وقبله بساعة.', 'test', 600]])[0];
-  return { devices: count, sent: r === 'ok' };
+  return { devices: count, rides: true, sent: r === 'ok' };
+}
+const DEVICE = /^[\w:-]{20,400}$/;
+function often(key, max) {
+  const cache = CacheService.getScriptCache(), n = Number(cache.get(key) || 0);
+  if (n < max) cache.put(key, String(n + 1), 21600);
+  return n >= max;
 }
 
 // يشتغل كل 5 دقايق
 function tick() {
   locked(() => {
-    const all = props().getProperties(), now = minute();
+    const all = props().getProperties(), now = minute(), left = { n: ROADS };
     for (const uid of people(all)) {
-      const u = load(all, uid), due = u.list.filter(([at, start]) => at > u.last && at <= now && now < start);
+      const u = load(all, uid);
+      // عطل في خرائط قوقل ما يوقف باقي التذكيرات
+      try { if (leave(u, now, left)) save(all, uid, u); } catch (e) { console.error(e); }
+      const due = u.list.filter(([at, start]) => at > u.last && at <= now && now < start);
       if (!due.length || !u.devices.length) continue;
       const jobs = [];
       due.forEach(([at, start, t, b]) => u.devices.forEach(d => jobs.push([d, t, b, at + '-' + start + '-' + t, (start - now) * 60])));
@@ -60,11 +80,76 @@ function tick() {
   });
 }
 
+/* ---------- تحرك الحين ---------- */
+// roads: آخر حساب لكل مشوار [الدقايق، وقت الحساب]، أو صفر إذا انرسل
+function leave(u, now, left) {
+  const next = {}, name = x => [x[1], x[6], x[7]].join();
+  let changed = false;
+  for (const x of u.rides) {
+    const key = name(x), start = x[1];
+    if (now < x[0] || now >= start) continue;
+    let r = u.roads[key];
+    if (r !== undefined) next[key] = r;
+    if (r === 0 || !u.devices.length) continue;
+    const soon = m => start - m - SPARE - now < 5; // tick الجاي بعد 5 دقايق، فالأحسن نرسل قبل الوقت بشوي ولا نتأخر
+    if ((!r || now - r[1] >= AGAIN || soon(r[0]) && r[1] < now) && left.n > 0) { left.n--; r = next[key] = [road(x), now]; changed = true; }
+    if (!r || !soon(r[0])) continue;
+    const got = push(u.devices.map(d => [d, x[2], tell(x, r[0], now), 'ride-' + key, (start - now) * 60, x[8]]));
+    u.devices = u.devices.filter((d, i) => got[i] !== 'dead');
+    if (got.some(g => g === 'ok') || !got.includes('retry')) next[key] = 0;
+    changed = true;
+  }
+  if (Object.keys(u.roads).some(k => !(k in next))) changed = true;
+  u.roads = next;
+  return changed;
+}
+// كم دقيقة بالسيارة؟ من خرائط قوقل، وإذا ما ردت نقدّرها من المسافة
+function road([, , , , a, b, c, d]) {
+  try {
+    const r = Maps.newDirectionFinder().setOrigin(a, b).setDestination(c, d).setMode(Maps.DirectionFinder.Mode.DRIVING).setDepart(new Date(Date.now() + 60000)).getDirections(), leg = r.routes && r.routes[0] && r.routes[0].legs[0];
+    if (leg) return Math.ceil((leg.duration_in_traffic || leg.duration).value / 60);
+    console.warn('road', r.status);
+  } catch (e) { console.warn(e); }
+  const q = Math.PI / 180, h = Math.pow(Math.sin((c - a) * q / 2), 2) + Math.cos(a * q) * Math.cos(c * q) * Math.pow(Math.sin((d - b) * q / 2), 2), km = 12742 * Math.asin(Math.sqrt(h)) * 1.35;
+  return Math.ceil(km < 40 ? km * 1.5 + 5 : 65 + (km - 40) * 0.65);
+}
+function tell([, start, , say], mins, now) {
+  const m = Math.max(5, Math.ceil(mins / 5) * 5), h = Math.floor(m / 60), r = m % 60;
+  const time = [h === 1 ? 'ساعة' : h === 2 ? 'ساعتين' : h > 10 ? h + ' ساعة' : h ? h + ' ساعات' : '', r ? r + (r < 11 ? ' دقايق' : ' دقيقة') : ''].filter(Boolean).join(' و');
+  return (now + mins > start ? 'ممكن تتأخر شوي. ' : '') + 'الطريق حوالي ' + time + say;
+}
+const trip = x => Array.isArray(x) && x.length === 9 && x[0] < x[1] && [x[0], x[1]].every(Number.isInteger) && [x[4], x[6]].every(v => Math.abs(v) <= 90) && [x[5], x[7]].every(v => Math.abs(v) <= 180) && /^https:\/\/l\.hudhud\.sa\/[\w/-]{1,60}$/.test(x[8])
+  ? [x[0], x[1], String(x[2]).slice(0, 120), String(x[3]).slice(0, 120), +x[4], +x[5], +x[6], +x[7], x[8]] : null;
+
+// الرابط المختصر ما فيه المكان، فنتبعه لين الرابط الكامل، والموقع يقرأه منه. ما نفتح إلا مواقع الخرائط
+const MAPS = /^https:\/\/(maps\.app\.goo\.gl\/|goo\.gl\/maps\/|maps\.google\.(com?\.)?[a-z]{2,3}[\/?]|(www\.)?google\.(com?\.)?[a-z]{2,3}\/maps|(l|web)\.hudhud\.sa\/|maps\.apple(\.com)?\/)/;
+const POINT = /!3d-?\d|[=\/@:]-?\d{1,2}\.\d+(,|%2C)(\+|%20)?-?\d{1,3}\.\d+|[?&]lat=-?\d/i;
+function follow(url) {
+  let page = '';
+  for (let i = 0; i < 6; i++) {
+    if (!MAPS.test(url)) return { error: 'nowhere' };
+    if (POINT.test(url)) return { url };
+    const r = UrlFetchApp.fetch(url, { followRedirects: false, muteHttpExceptions: true }), h = r.getHeaders(), to = h.Location || h.location;
+    if (!to) { page = r.getResponseCode() === 200 ? r.getContentText() : ''; break; }
+    const next = to.startsWith('/') ? url.match(/^https:\/\/[^\/?]+/)[0] + to : to, wall = next.match(/^https:\/\/consent\.google\.[^?]+\?(?:.*&)?continue=([^&]+)/);
+    url = wall ? decodeURIComponent(wall[1]) : next;
+  }
+  // رابط باسم المكان بس: صورة الخريطة في الصفحة فيها نقطته، وإلا نسأل عن عنوانه وما نقبل إلا الجواب المؤكد
+  const pin = page.match(/[?&;]center=(-?\d{1,2}\.\d+)(?:%2C|,)(-?\d{1,3}\.\d+)/);
+  if (pin) return { url, spot: [+pin[1], +pin[2]] };
+  const q = /google\./.test(url) && (url.match(/[?&]q=([^&]+)/) || url.match(/\/maps\/place\/([^\/@?]+)/));
+  if (q) {
+    const g = Maps.newGeocoder().setLanguage('ar').setRegion('sa').geocode(decodeURIComponent(q[1].replace(/\+/g, ' '))), x = g.status === 'OK' && g.results.length === 1 && g.results[0];
+    if (x && !x.partial_match && x.geometry.location_type !== 'APPROXIMATE') return { url, spot: [x.geometry.location.lat, x.geometry.location.lng] };
+  }
+  return { error: 'nowhere', url };
+}
+
 function push(jobs) {
   const headers = { Authorization: 'Bearer ' + ScriptApp.getOAuthToken(), 'x-goog-user-project': PROJECT };
-  return UrlFetchApp.fetchAll(jobs.map(([token, t, b, id, ttl]) => ({
+  return UrlFetchApp.fetchAll(jobs.map(([token, t, b, id, ttl, u]) => ({
     url: SEND, method: 'post', contentType: 'application/json', headers, muteHttpExceptions: true,
-    payload: JSON.stringify({ message: { token, data: { t, b, id }, webpush: { headers: { Urgency: 'high', TTL: String(Math.max(60, Math.min(86400, ttl))) } } } })
+    payload: JSON.stringify({ message: { token, data: Object.assign({ t, b, id }, u && { u }), webpush: { headers: { Urgency: 'high', TTL: String(Math.max(60, Math.min(86400, ttl))) } } } })
   }))).map(r => {
     const code = r.getResponseCode();
     if (code === 200) return 'ok';
@@ -76,6 +161,8 @@ function push(jobs) {
 
 // تجربة من محرر السكربت: جهاز وهمي، فالرد 400 يعني إن صلاحية الإرسال شغالة، و403 يعني لا
 function check() { push([['x', 'x', 'x', 'x', 60]]); }
+// تجربة ثانية: لازم يطلع عدد دقايق في السجل، وبدون تحذير قبله
+function checkRoad() { console.log(road([0, 0, '', '', 24.7136, 46.6753, 24.9576, 46.6988])); }
 
 // Google يتأكد من الجلسة، ووثيقة passes تأكد إن هذا الدخول كتب رمز الإيميل
 function who(token) {
@@ -95,22 +182,23 @@ function locked(f) {
   try { return f(); } finally { lock.releaseLock(); }
 }
 
-/* الحفظ: u:الحساب فيه الأجهزة وآخر إرسال، و l:الحساب:رقم فيه القائمة مقسمة، لأن كل قيمة حدها 9 كيلوبايت */
+/* الحفظ: u:الحساب فيه الأجهزة وآخر إرسال، و l:الحساب:رقم فيه القائمة مقسمة، و r:الحساب:رقم فيه المشاوير، لأن كل قيمة حدها 9 كيلوبايت */
 const props = () => PropertiesService.getScriptProperties();
 const people = all => Object.keys(all).filter(k => k.startsWith('u:')).map(k => k.slice(2));
-const parts = (all, uid) => Object.keys(all).filter(k => k.startsWith('l:' + uid + ':'));
+const parts = (all, uid) => Object.keys(all).filter(k => k.startsWith('l:' + uid + ':') || k.startsWith('r:' + uid + ':'));
 function load(all, uid) {
   if (!all['u:' + uid]) return null;
-  let text = '';
-  for (let i = 0; all['l:' + uid + ':' + i]; i++) text += all['l:' + uid + ':' + i];
-  return Object.assign(JSON.parse(all['u:' + uid]), { list: JSON.parse(text || '[]') });
+  const read = kind => { let text = ''; for (let i = 0; all[kind + uid + ':' + i]; i++) text += all[kind + uid + ':' + i]; return JSON.parse(text || '[]'); };
+  return Object.assign({ roads: {} }, JSON.parse(all['u:' + uid]), { list: read('l:'), rides: read('r:') });
 }
-function save(all, uid, { devices, last, list }) {
+function save(all, uid, { devices, last, list, rides, roads }) {
   const p = props(), old = parts(all, uid), fresh = {};
   if (devices.length) {
-    fresh['u:' + uid] = JSON.stringify({ devices, last });
-    const text = JSON.stringify(list);
-    for (let i = 0; i * CHUNK < text.length; i++) fresh['l:' + uid + ':' + i] = text.slice(i * CHUNK, (i + 1) * CHUNK);
+    fresh['u:' + uid] = JSON.stringify({ devices, last, roads });
+    for (const [kind, l] of [['l:', list], ['r:', rides]]) {
+      const text = JSON.stringify(l);
+      for (let i = 0; i * CHUNK < text.length; i++) fresh[kind + uid + ':' + i] = text.slice(i * CHUNK, (i + 1) * CHUNK);
+    }
     p.setProperties(fresh);
   } else old.push('u:' + uid); // ما بقى جهاز؟ نحذف كل شي عن الحساب
   old.filter(k => !(k in fresh)).forEach(k => { p.deleteProperty(k); delete all[k]; });

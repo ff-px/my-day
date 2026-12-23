@@ -1,7 +1,7 @@
 // قبل النوم: صفحتين. "بكرة أول ما تقوم" فيها متى تقوم وأول شي تسويه ووش تجهز، و"فرّغ راسك" توزع اللي تكتبه على أقسام الموقع.
 // كل دالة ترجع نص أو بيانات بس. الضغط والحفظ في app.js، والأدوات المشتركة تجي في k.
-import { D, DAYS, plus, diff, today, nowTime, t12, dlong, dshort, mins, clockOf } from './days.js?v=36';
-import { read } from './sentence.js?v=36';
+import { D, DAYS, plus, diff, today, nowTime, t12, dlong, dshort, mins, clockOf } from './days.js?v=37';
+import { read } from './sentence.js?v=37';
 
 const DAWN = '05:00', DUSK = '20:00', NOON = '12:00';
 // بعد نص الليل "بكرة" هي الصباح اللي جاي، يعني نفس تاريخ اليوم
@@ -28,7 +28,7 @@ export function as(type, line, now = new Date()) {
   if (type === 'reply') return x.type === 'reply' ? { type, col: 'replies', title: /^رد على/.test(x.v.title) ? x.v.title : `رد على ${x.v.from}: ${x.v.title}`, v: { title: x.v.title, from: x.v.from || '', due: x.v.due || '', note: '', done: false, wait: false } } : null;
   if (!x.v.date) return null;
   const title = x.v.title || text;
-  return { type, col: 'events', title, v: { title, ...when, time: x.v.time || '', end: x.v.end || '', place: x.v.place || '', with: x.v.with || '', note: '', kind: type } };
+  return { type, col: 'events', title, v: { title, ...when, time: x.v.time || '', end: x.v.end || '', place: x.v.place || '', ...(x.v.map && { map: x.v.map }), with: x.v.with || '', note: '', kind: type } };
 }
 // الأقرب لكل سطر. وصاحب الموقع يشوفه قبل الحفظ ويغيره
 export function guess(line, now = new Date()) {

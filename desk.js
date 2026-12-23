@@ -1,6 +1,6 @@
 // شكل المكتب: شريط الجوال، والأدراج (القائمة) وملصقاتها، وأول صفحة "اليوم": أيامك، وبطاقة أقرب شي، وأوراق يومك.
 // كل دالة ترجع نص بس. الضغط والحفظ في app.js، والأدوات المشتركة تجي في k.
-import { D, DAYS, MON, plus, diff, today, nowTime, t12, dlong, dshort, days, away, mins } from './days.js?v=36';
+import { D, DAYS, MON, plus, diff, today, nowTime, t12, dlong, dshort, days, away, mins } from './days.js?v=37';
 
 /* ---------- الملصقات ---------- */
 // ألوانها ثابتة في الفاتح والداكن. كل ملصق مرسوم مرتين: قصة الورق البيضاء تحت، والرسمة فوقها
@@ -34,7 +34,7 @@ export const stickers = () => `<svg width="0" height="0" style="position:absolut
 export const stick = (id, cls = '') => `<svg class="stk${cls && ' ' + cls}" aria-hidden="true"><use href="#s-${id}"/></svg>`;
 
 export default function desk(k) {
-  const { data, TABS, FIRST, GROUPS, PG, esc, icon, btn, join, eventBtn, catTag, range, eventsOn, classesOn, coming, waiting, active, nextExams, kindOf, got } = k;
+  const { data, TABS, FIRST, GROUPS, PG, esc, icon, btn, join, eventBtn, catTag, range, eventsOn, classesOn, coming, waiting, active, nextExams, kindOf, got, wayTo } = k;
   const MAIN = TABS.findIndex(x => x[0] === FIRST[0]); // اللي قبلها يومك، والباقي في الأدراج
 
   /* ---------- التنقل ---------- */
@@ -88,7 +88,7 @@ export default function desk(k) {
     }
     const { e, s } = x, n = diff(today(), s), kind = kindOf(e);
     const text = `<em>${n ? away(n) : e.time ? soon(e.time) : 'اليوم'}</em><strong>${esc(e.title)}</strong><b>${e.time ? t12(e.time) : dshort(s)}</b><small>${esc(join([n && e.time ? dlong(s) : '', range(e), e.place, e.with && 'مع ' + e.with]))}</small>${stick(kind === 'appt' ? 'appt' : kind === 'exam' ? 'exams' : 'week', 'big')}`;
-    return eventBtn(e, 'near', text);
+    return eventBtn(e, 'near', text) + wayTo(e, 'sq');
   }
   // يومك ورقة ورقة: الجاي أول، واللي راح تحت. أقرب موعد فوق في البطاقة فما نكرره
   function slips() {
@@ -97,7 +97,8 @@ export default function desk(k) {
     const gone = o => !!o.at && (o.end > o.at ? o.end : o.at) < now;
     const row = ({ e, at, end }, past) => {
       const html = `<b>${at ? t12(at) : e.kind === 'match' ? 'ما تحدد' : 'اليوم'}</b><span><strong>${esc(e.title)}</strong>${e.start || e.fixed ? '' : catTag(e)}<small>${esc(join([e.start && 'محاضرة', !past && end > at && at && 'لين ' + t12(end), range(e), e.place, e.with && 'مع ' + e.with, e.cup, e.hijri, e.moon && 'حسب إعلان الرؤية']))}</small></span>${past ? icon('habits') : ''}`;
-      return `<li${past ? ' class="past"' : ''}>${e.start ? btn('classes', e.id, 'slip', html) : eventBtn(e, 'slip', html)}</li>`;
+      const pin = past ? '' : wayTo(e);
+      return `<li${past || pin ? ` class="${past ? 'past' : 'at'}"` : ''}>${e.start ? btn('classes', e.id, 'slip', html) : eventBtn(e, 'slip', html)}${pin}</li>`;
     };
     if (!l.length) return first ? '' : '<p class="calm free">يومك فاضي.</p>';
     return `<ul class="slips" aria-label="جدول اليوم">${l.filter(o => !gone(o)).map(o => row(o)).join('')}${l.filter(gone).map(o => row(o, true)).join('')}</ul>`;

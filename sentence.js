@@ -1,6 +1,8 @@
 // يفهم الجملة اللي تكتبها ("أسنان الخميس 5 العصر في عيادة النور") ويطلع منها الخانات.
 // اللي ما يفهمه يبقى في العنوان، وأنت تراجع الخانات قبل الحفظ.
 
+import { mapUrl } from './maps.js?v=37';
+
 const pad = n => String(n).padStart(2, '0');
 const iso = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
 const DAY = { احد: 0, اثنين: 1, اتنين: 1, ثلاثاء: 2, ثلوث: 2, ثلاثا: 2, اربعاء: 3, اربعا: 3, ربوع: 3, خميس: 4, جمعه: 5, سبت: 6 };
@@ -44,7 +46,10 @@ export function read(text, now = new Date()) {
   };
 
   const url = raw.match(/https?:\/\/\S+/i);
-  if (url) {
+  if (url && mapUrl(url[0])) { // مكان الموعد داخل الجملة
+    const off = t => t.slice(0, url.index) + ' | ' + t.slice(url.index + url[0].length);
+    v.map = url[0]; raw = off(raw); low = off(low);
+  } else if (url) {
     const title = raw.replace(url[0], ' ').replace(/^\s*(رابط|لينك)(?!\p{L})/u, '').replace(/\s+/g, ' ').trim();
     return { type: 'link', v: { url: url[0], ...(title && { title }) } };
   }
@@ -150,6 +155,7 @@ export function read(text, now = new Date()) {
   const title = clean(raw);
   if (title) v.title = title;
   if (!type && (v.date || v.time)) type = 'appt';
+  if (!type && v.map) return { type: 'link', v: { url: v.map, ...(title && { title }) } };
   return { type, v };
 }
 

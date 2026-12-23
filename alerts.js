@@ -1,4 +1,5 @@
 // التذكيرات: يحسب متى ينرسل كل تذكير، ويربط هذا الجهاز بالإشعارات. الإرسال نفسه من remind.gs
+import { way, far, hudhud } from './maps.js?v=37';
 const DAY = 1440, SPAN = 90, MAX = 150, GRACE = 6; // بالدقايق، والأيام اللي نجهزها قدام، وأكبر عدد، ومهلة عشان ما يضيع تذكير جا وقته الحين
 const minutes = (date, time) => { const [y, m, d] = date.split('-').map(Number), [h, n] = (time || '00:00').split(':').map(Number); return Math.floor(new Date(y, m - 1, d, h, n) / 60000); };
 
@@ -15,6 +16,18 @@ export function plan(days, hide, now = Math.floor(Date.now() / 60000)) {
     } else out.push([start - 360, start, title, hide ? 'عندك موعد بكرة' : at ? 'بكرة، ' + at : 'بكرة']); // بدون وقت: الساعة 6 المساء قبله بيوم
   }
   return out.filter(x => x[0] > now - GRACE).sort((a, b) => a[0] - b[0]).slice(0, MAX);
+}
+// المشاوير: موعد له وقت ومكان، ونعرف من وين تطلع له. السكربت يحسب الطريق من look، ويرسل وقت التحرك.
+// days نفسها، ومعها spot مكان الموعد و from: { n اسم المكان، spot }. اللي جنبك أو يبي له طيارة ما ينحسب
+export function rides(days, hide, now = Math.floor(Date.now() / 60000)) {
+  const out = [];
+  for (const x of days) {
+    const url = way(x), start = x.time && minutes(x.date, x.time), km = x.time && x.spot && x.from?.spot ? far(x.from.spot, x.spot) : 0;
+    if (km < .3 || km > 500 || start <= now || !url?.hudhud) continue;
+    const look = start - Math.max(120, Math.round(km * 1.2) + 60); // البعيد نبدأ نحسبه بدري
+    out.push([look, start, hide ? 'يومي' : 'تحرك الحين: ' + x.title.slice(0, 80), hide ? '. تحرك الحين عشان توصل على الوقت.' : ` من ${x.from.n.slice(0, 30)}، وموعدك ${x.when}`, ...x.from.spot, ...x.spot, hudhud(x.spot)]);
+  }
+  return out.sort((a, b) => a[0] - b[0]).slice(0, 40);
 }
 export { SPAN };
 
