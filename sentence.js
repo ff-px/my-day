@@ -1,7 +1,7 @@
 // يفهم الجملة اللي تكتبها ("أسنان الخميس 5 العصر في عيادة النور") ويطلع منها الخانات.
 // اللي ما يفهمه يبقى في العنوان، وأنت تراجع الخانات قبل الحفظ.
 
-import { mapUrl } from './maps.js?v=39';
+import { mapUrl } from './maps.js?v=40';
 
 const pad = n => String(n).padStart(2, '0');
 const iso = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());

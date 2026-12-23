@@ -1,5 +1,6 @@
 // تذكيرات موقع "يومي". يشتغل في Google Apps Script بحساب صاحب الموقع، وصلاحيته إرسال إشعارات الموقع فقط.
 // الموقع يعطيه قائمة تذكيرات جاهزة لكل حساب، و tick يشتغل كل 5 دقايق ويرسل اللي جا وقته. ما يقرأ بيانات الموقع ولا البريد.
+// ويعطي الآيفون تقويم فيه مواعيدك الجاية، عشان تطلع في شاشة السيارة (doGet).
 // ومعها مشاوير المواعيد اللي لها مكان: قبلها بساعتين يحسب الطريق من خرائط قوقل ويرسل كم ياخذ ومتى الأفضل تمشي، وبعدها "تحرك الحين" في وقتها.
 const API_KEY = 'WEB_API_KEY'; // نفس apiKey في config.js
 const PROJECT = 'my-day-88883';
@@ -18,10 +19,12 @@ function doPost(e) {
 // list: [وقت الإرسال، بداية الموعد، العنوان، النص]، والأوقات بالدقايق من 1970
 // rides: [متى نبدأ نحسب، بداية الموعد، العنوان، وقت الموعد مكتوب، البيت (عرض، طول)، المكان (عرض، طول)، رابط هدهد، فرق التوقيت]. العنوان والوقت فاضيين إذا اختار يخفيهم
 // find: رابط خرائط مختصر نتبعه، و ride: مشوار واحد نحسبه الحين ونرسله كتجربة
-function answer({ token, device, off, list, rides, test, find, ride }) {
+// car: { key مفتاح رابط التقويم، list مواعيده }، أو false يلغي الرابط
+function answer({ token, device, off, list, rides, test, find, ride, car }) {
   const uid = who(String(token));
   if (!uid) return { error: 'login' };
   if (find) return often('f:' + uid, FINDS) ? { error: 'limit' } : follow(String(find));
+  if (car !== undefined) return { car: drive(uid, car) };
   if (ride) {
     const x = trip(ride);
     if (!x || !DEVICE.test(device)) return { error: 'nowhere' };
@@ -166,6 +169,71 @@ function area(hex) {
   const side = n => { const s = (n + 0.5) / 1073741824; return s >= 0.5 ? (4 * s * s - 1) / 3 : (1 - 4 * (1 - s) * (1 - s)) / 3; }, u = side(i), v = side(j);
   const [x, y, z] = [[1, u, v], [-u, 1, v], [-u, -v, 1], [-1, -v, -u], [v, -1, -u], [v, u, -1]][face], deg = 180 / Math.PI;
   return [Math.atan2(z, Math.hypot(x, y)) * deg, Math.atan2(y, x) * deg];
+}
+
+/* ---------- تقويم السيارة ---------- */
+// الآيفون يقرأ التقويم من رابط فيه مفتاح سري (?c=)، ويعرضه في CarPlay. نحفظ بصمة المفتاح مو المفتاح نفسه.
+// o:الحساب فيه بصمة رابطه، و c:البصمة:رقم فيه المواعيد مقسمة. الرابط الملغي أو الغلط يرجع تقويم فاضي، فتختفي المواعيد من الجوال
+const KEY = /^[\w-]{32,64}$/, SPOTS = 10; // أكثر عدد عناوين نسأل عنها في المرة
+const print = key => Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, key).map(b => (b & 255).toString(16).padStart(2, '0')).join('');
+function doGet(e) {
+  const key = String(e && e.parameter && e.parameter.c), p = props();
+  let text = '';
+  if (KEY.test(key)) for (let i = 0, id = print(key), x; (x = p.getProperty('c:' + id + ':' + i)); i++) text += x;
+  return ContentService.createTextOutput(ics(JSON.parse(text || '[]'))).setMimeType(ContentService.MimeType.ICAL);
+}
+function drive(uid, car) {
+  const on = !!car && KEY.test(car.key) && Array.isArray(car.list), id = on && print(car.key), all = props().getProperties(), old = all['o:' + uid], fresh = {};
+  if (car && !on) return null;
+  if (on) {
+    // عنوان المكان من خرائط قوقل، ونحفظه عشان ما نسأل عنه كل مرة
+    const known = {}, at = x => x[5] + ',' + x[6];
+    let text = '', n = 0;
+    for (let i = 0; all['c:' + old + ':' + i]; i++) text += all['c:' + old + ':' + i];
+    for (const x of JSON.parse(text || '[]')) if (x[8]) known[at(x)] = x[8];
+    const list = car.list.slice(0, 100).map(visit).filter(Boolean);
+    for (const x of list) if (x[5] !== '') x[8] = known[at(x)] = known[at(x)] || (n++ < SPOTS ? address(x[5], x[6]) : '');
+    text = JSON.stringify(list);
+    fresh['o:' + uid] = id;
+    for (let i = 0; i * CHUNK < text.length; i++) fresh['c:' + id + ':' + i] = text.slice(i * CHUNK, (i + 1) * CHUNK);
+  }
+  locked(() => {
+    const p = props();
+    if (on) p.setProperties(fresh);
+    Object.keys(all).filter(k => (k === 'o:' + uid || old && k.startsWith('c:' + old + ':')) && !(k in fresh)).forEach(k => p.deleteProperty(k));
+  });
+  return on;
+}
+function address(lat, lng) {
+  try { const g = Maps.newGeocoder().setLanguage('ar').reverseGeocode(lat, lng); return g.status === 'OK' ? String(g.results[0].formatted_address).slice(0, 160) : ''; } catch (e) { console.warn(e); return ''; }
+}
+// [الرقم، البداية، النهاية، العنوان، المكان، العرض، الطول، رابط المكان، العنوان الكامل]. البداية والنهاية بالدقايق من 1970، أو تاريخ 20261224 لليوم الكامل
+function visit(x) {
+  if (!Array.isArray(x)) return null;
+  const [id, a, b, title, place, lat, lng, url] = x, whole = /^\d{8}$/, spot = typeof lat === 'number' && typeof lng === 'number' && Math.abs(lat) <= 90 && Math.abs(lng) <= 180;
+  if (!(Number.isInteger(a) && Number.isInteger(b) || whole.test(a) && whole.test(b) && typeof a === 'string') || a >= b) return null;
+  return [String(id).replace(/[^\w.-]/g, '').slice(0, 60), a, b, String(title).slice(0, 120), String(place).slice(0, 80), spot ? lat : '', spot ? lng : '', /^https:\/\/[^\s"<>]{4,300}$/.test(url) ? url : '', ''];
+}
+function ics(list) {
+  const time = n => new Date(n * 60000).toISOString().replace(/[-:]|\.\d+/g, ''), when = (k, v) => k + (typeof v === 'string' ? ';VALUE=DATE:' + v : ':' + time(v));
+  const text = s => s.replace(/[\\;,]/g, '\\$&').replace(/\s*\n\s*/g, '\\n'), quoted = s => '"' + s.replace(/["\s]+/g, ' ') + '"';
+  const out = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//yawmi//AR', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'X-WR-CALNAME:يومي', 'X-APPLE-CALENDAR-COLOR:#7A2F4D', 'REFRESH-INTERVAL;VALUE=DURATION:PT15M', 'X-PUBLISHED-TTL:PT15M'];
+  for (const [id, a, b, title, place, lat, lng, url, full] of list) {
+    const name = place || full;
+    out.push('BEGIN:VEVENT', 'UID:' + id + '@yawmi', 'DTSTAMP:' + time(minute()), when('DTSTART', a), when('DTEND', b), 'SUMMARY:' + text(title));
+    if (name) out.push('LOCATION:' + text(place && full ? place + '\n' + full : name));
+    // الآيفون يعرف النقطة بالضبط من سطر أبل، بدون ما يدور على العنوان
+    if (lat !== '') out.push('GEO:' + lat + ';' + lng, 'X-APPLE-STRUCTURED-LOCATION;VALUE=URI;' + (place && full ? 'X-ADDRESS=' + quoted(full) + ';' : '') + 'X-APPLE-RADIUS=100;X-TITLE=' + quoted(name || title) + ':geo:' + lat + ',' + lng);
+    if (url) out.push('URL;VALUE=URI:' + url);
+    out.push('END:VEVENT');
+  }
+  return out.concat('END:VCALENDAR', '').map(fold).join('\r\n');
+}
+// كل سطر حده 75 بايت، والحرف العربي بايتين
+function fold(line) {
+  let out = '', n = 0;
+  for (const c of line) { const w = c < '\u0080' ? 1 : c < '\u0800' ? 2 : c < '\u{10000}' ? 3 : 4; if (n + w > 74) { out += '\r\n '; n = 1; } out += c; n += w; }
+  return out;
 }
 
 function push(jobs) {

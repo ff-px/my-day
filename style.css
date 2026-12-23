@@ -928,6 +928,8 @@ li.at>:first-child{flex:1;min-width:0}
 .road{align-items:center;margin-bottom:18px}
 .road small{flex:1 1 200px;color:var(--soft)}
 .box h4{margin:16px 0 4px;font-size:1em}
+.guide{margin:14px 0;padding-inline-start:22px;line-height:1.9}
+.guide li{padding-inline-start:4px}
 .homes{margin:8px 0 12px}
 .homes li{display:flex;align-items:center;gap:8px;min-height:52px}
 .homes strong{flex:1}

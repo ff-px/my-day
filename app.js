@@ -1,21 +1,21 @@
 import config from './config.js?v=4';
-import { onUser, enter, reset, leave, resetEmail, setPass, dbFor, saving, passed, verify, forget, remind, stays, onFail, login, revoke, lastCopy, keepCopy, wipe } from './store.js?v=39';
-import { DAYS, MON, pad, iso, D, plus, diff, today, nowTime, minute, t12, span, dlong, dshort, days, away, weekStart, REP, repeats, inWeeks, occurs, times, repText, mins, clockOf, slot, clash, free, spread } from './days.js?v=39';
-import { norm, wordsOf, score, paint } from './search.js?v=39';
-import pages from './pages.js?v=39';
-import desk, { stickers, stick } from './desk.js?v=39';
-import night, { nextDay, sort, as } from './night.js?v=39';
-import { stock, trial, pin, current, tidy } from './update.js?v=39';
-import { merge, parse, needsOk } from './inbox.js?v=39';
-import { read } from './sentence.js?v=39';
-import { ratios, num } from './ratios.js?v=39';
-import { rewriteText, deckText, cvText, storyText, readRewrite } from './training.js?v=39';
-import { pack, unpack } from './backup.js?v=39';
-import { nudgeText, postDraft, postPrompt, finished, prepText, readPoints, askLink, askFits } from './words.js?v=39';
-import { islamic, matches, newsPrompt, isNews } from './occasions.js?v=39';
-import * as M from './music.js?v=39';
-import { plan, rides, SPAN, works, address, unplug } from './alerts.js?v=39';
-import { readMap, spotIn, way, hudhud } from './maps.js?v=39';
+import { onUser, enter, reset, leave, resetEmail, setPass, dbFor, saving, passed, verify, forget, remind, stays, onFail, login, revoke, lastCopy, keepCopy, wipe } from './store.js?v=40';
+import { DAYS, MON, pad, iso, D, plus, diff, today, nowTime, minute, t12, span, dlong, dshort, days, away, weekStart, REP, repeats, inWeeks, occurs, times, repText, mins, clockOf, slot, clash, free, spread } from './days.js?v=40';
+import { norm, wordsOf, score, paint } from './search.js?v=40';
+import pages from './pages.js?v=40';
+import desk, { stickers, stick } from './desk.js?v=40';
+import night, { nextDay, sort, as } from './night.js?v=40';
+import { stock, trial, pin, current, tidy } from './update.js?v=40';
+import { merge, parse, needsOk } from './inbox.js?v=40';
+import { read } from './sentence.js?v=40';
+import { ratios, num } from './ratios.js?v=40';
+import { rewriteText, deckText, cvText, storyText, readRewrite } from './training.js?v=40';
+import { pack, unpack } from './backup.js?v=40';
+import { nudgeText, postDraft, postPrompt, finished, prepText, readPoints, askLink, askFits } from './words.js?v=40';
+import { islamic, matches, newsPrompt, isNews } from './occasions.js?v=40';
+import * as M from './music.js?v=40';
+import { plan, rides, agenda, SPAN, works, address, unplug } from './alerts.js?v=40';
+import { readMap, spotIn, way, hudhud } from './maps.js?v=40';
 
 const VERSION = Number(new URL(import.meta.url).searchParams.get('v'));
 const $ = id => document.getElementById(id);
@@ -489,7 +489,7 @@ const V = {
 ${list.some(l => l.formal) ? `<div class="kinds switch" role="group" aria-label="وش تعرض"><button type="button" data-words="mine" aria-pressed="${!showFormal}">كلامي</button><button type="button" data-words="formal" aria-pressed="${showFormal}">الصياغة الرسمية</button></div>` : ''}` + Object.entries(weeks).map(([w, l]) => `<h3 class="group">أسبوع ${dshort(w)}</h3><div class="cards wide">${l.map(logCard).join('')}</div>`).join('');
   },
   prefs() {
-    return head('الإعدادات') + updateBox() + alertsBox() + roadBox() + lookBox() + `<section class="box"><h3>لون الموقع</h3><div class="swatches">${Object.entries(SHADES).map(([c, t]) => `<button type="button" class="swatch" data-shade="${c}" aria-pressed="${c === shade()}"><i class="dot a-${c}"></i>${t}</button>`).join('')}</div></section>
+    return head('الإعدادات') + updateBox() + alertsBox() + roadBox() + carBox() + lookBox() + `<section class="box"><h3>لون الموقع</h3><div class="swatches">${Object.entries(SHADES).map(([c, t]) => `<button type="button" class="swatch" data-shade="${c}" aria-pressed="${c === shade()}"><i class="dot a-${c}"></i>${t}</button>`).join('')}</div></section>
 <section class="box"><h3>تصنيفاتي</h3><p class="calm">تختارها لأي موعد أو ملاحظة، ولونها يطلع في التقويم.</p>${data.cats.length ? `<div class="swatches">${data.cats.map(c => btn('cats', c.id, 'swatch', `<i class="dot ${tint(c.color)}"></i>${esc(c.name)}`)).join('')}</div>` : ''}<button type="button" class="sq" data-new="cat">أضف تصنيف</button></section>`
       + `<section class="box"><h3>وش يطلع في تقويمك</h3><p class="calm">تطلع في التقويم وفي يومك، وتذكيراتها مثل باقي مواعيدك.${feed.checked ? ' آخر تحديث لجدول المباريات ' + dshort(feed.checked) + '.' : ''}</p>${[['islam', 'المناسبات الإسلامية'], ['match', 'مباريات النصر']].map(([k, t]) => `<label class="chk"><input type="checkbox" data-show="${k}"${shows(k) ? ' checked' : ''}><span>${t}</span></label>`).join('')}</section>`
       + (DEMO ? '' : PG.devices(devicesNow(), me)) + `<section class="box"><h3>سلة المحذوفات</h3><p class="calm">أي شي تحذفه يبقى فيها ${PG.KEEP} يوم وترجعه بضغطة.</p><a class="sq" href="#trash">افتح السلة${binNow().length ? ` (${binNow().length})` : ''}</a></section>`
@@ -1352,10 +1352,11 @@ let plugging = false, telling = false, missed = false, tellTimer = 0, early = ''
 const alerts = () => data.prefs.find(p => p.id === 'alerts') || {};
 const plug = () => { try { const p = JSON.parse(localStorage.getItem(PLUG)); return p?.uid === guest?.uid ? p : null; } catch { return null; } };
 const plugged = () => works() && Notification.permission === 'granted' && plug();
+const fullName = e => (e.kind === 'match' ? 'مباراة ' : e.kind === 'exam' && !/^اختبار/.test(e.title) ? 'اختبار ' : '') + e.title + (e.moon ? ' (حسب الرؤية)' : '');
 function reminders() {
   const days = [];
   for (let i = 0, s = today(); i <= SPAN; i++, s = plus(s, 1)) {
-    for (const e of eventsOn(s)) if (!e.until || s === e.date) days.push({ title: (e.kind === 'match' ? 'مباراة ' : e.kind === 'exam' && !/^اختبار/.test(e.title) ? 'اختبار ' : '') + e.title + (e.moon ? ' (حسب الرؤية)' : ''), date: s, time: e.time, when: 'الساعة ' + t12(e.time), place: e.place });
+    for (const e of eventsOn(s)) if (!e.until || s === e.date) days.push({ title: fullName(e), date: s, time: e.time, when: 'الساعة ' + t12(e.time), place: e.place });
     for (const p of projectsOn(s)) days.push({ title: 'تسليم ' + p.title, date: s });
   }
   for (const r of awaiting()) if (r.due >= today()) days.push({ ask: true, title: r.from ? 'تابع مع ' + r.from : 'وقت المتابعة', date: r.due, text: 'ما جاك رد على: ' + r.title });
@@ -1403,8 +1404,62 @@ async function plugTest() {
     toast(r.sent ? 'انرسل. إذا ما وصلك خلال دقيقة، أوقفها وفعّلها من جديد.' : r.error === 'limit' ? 'جربت كثير. ارجع بعد كم ساعة.' : 'ما راح الإشعار. أوقفها وفعّلها من جديد.');
   } catch { toast('ما ضبط الاتصال. جرّب مرة ثانية.'); }
 }
+/* ---------- السيارة ---------- */
+// رابط تقويم سري يقرأه الآيفون ويطلع في CarPlay. المفتاح محفوظ في حسابك بس، والسكربت يحفظ بصمته ومواعيدك الجاية
+const DROVE = 'my-day-car-told';
+let carTimer = 0, driving = false, carBusy = false;
+const car = () => data.prefs.find(p => p.id === 'car') || {};
+const carLink = () => config.remind + '?c=' + car().key;
+function carDays() {
+  const l = [];
+  // مواعيدك واختباراتك بس. المناسبات والمباريات موجودة في يومي
+  for (let i = 0, s = today(); i <= SPAN; i++, s = plus(s, 1)) for (const e of data.events) if (occurs(e, s) && (!e.until || !i || s === e.date)) l.push({ id: e.id + (repeats(e) ? '.' + s : ''), title: fullName(e), date: e.until ? e.date : s, until: e.until, time: e.time, end: e.end, place: e.place, map: e.map, spot: e.spot });
+  return agenda(l, car().hide);
+}
+const carBox = () => {
+  const on = !!car().key;
+  return `<section class="box" id="car"><h3>السيارة</h3><p class="calm">مواعيدك تطلع في تطبيق التقويم على الآيفون، وعلى شاشة السيارة في CarPlay: اسم الموعد ووقته ومكانه.</p>${DEMO ? '<p class="calm">يتفعل من حسابك، مو من نسخة التجربة.</p>' : on ? `<button type="button" class="go" id="carcopy">انسخ رابط التقويم</button>
+<ol class="guide"><li>افتح تطبيق التقويم في الآيفون، واضغط زر التقويمات، ثم "إضافة تقويم".</li><li>اضغط "إضافة تقويم اشتراك"، والصق الرابط، ثم اضغط "بحث" وأضفه.</li><li>وصّل جوالك بالسيارة، وافتح التقويم من شاشتها.</li></ol>
+<label class="chk"><input type="checkbox" id="carhide"${car().hide ? ' checked' : ''}><span>أخفِ أسماء المواعيد، ويطلع بدالها "موعد"</span></label>
+<p class="calm">يتحدث لحاله إذا تغيرت مواعيدك، والآيفون هو اللي يحدد كل كم. واللي معه الرابط يشوف مواعيدك، فلا ترسله لأحد.</p><button type="button" class="edit" id="caroff"${carBusy ? ' disabled' : ''}>ألغِ الرابط</button>` : `<button type="button" class="go" id="caron"${carBusy ? ' disabled' : ''}>${carBusy ? 'لحظة…' : 'جهّز رابط التقويم'}</button><p class="calm">الرابط خاص فيك ويقرأ مواعيدك بس، وتقدر تلغيه متى ما بغيت.</p>`}</section>`;
+};
+async function carOn() {
+  if (!db && !await soon()) return toast(NOTYET);
+  const key = btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(30)))).replaceAll('+', '-').replaceAll('/', '_');
+  carBusy = true; render();
+  try {
+    const r = await remind(guest, { car: { key, list: carDays() } });
+    if (!r.car) throw r;
+    await quiet('prefs', 'car', { key });
+    toast('جهز الرابط. انسخه وأضفه في تقويم الآيفون.');
+  } catch (e) { console.warn(e); toast('ما جهز الرابط. تأكد من الاتصال وجرّب مرة ثانية.'); } finally { carBusy = false; render(); }
+}
+async function carOff() {
+  if (!db && !await soon()) return toast(NOTYET);
+  carBusy = true; render();
+  try {
+    const r = await remind(guest, { car: false });
+    if (r.car !== false) throw r;
+    await quiet('prefs', 'car', { key: '' });
+    toast('انلغى الرابط. احذف التقويم من الآيفون بعد.');
+  } catch (e) { console.warn(e); toast('ما انلغى الرابط. تأكد من الاتصال وجرّب مرة ثانية.'); } finally { carBusy = false; render(); }
+}
+function carLater() {
+  clearTimeout(carTimer); carTimer = 0;
+  if (remind && car().key) carTimer = setTimeout(carNow, 1500);
+}
+async function carNow() {
+  clearTimeout(carTimer); carTimer = 0;
+  if (driving || carBusy) return carLater();
+  if (!db || !car().key) return;
+  const user = guest, key = car().key, list = carDays(), now = mark(user.uid + key + JSON.stringify(list));
+  if (localStorage.getItem(DROVE) === now) return;
+  driving = true;
+  try { if ((await remind(user, { car: { key, list } })).car && user === guest) localStorage.setItem(DROVE, now); } catch { /* نعيدها مع أول تغيير أو أول ما ترجع للموقع */ } finally { driving = false; }
+}
 const mark = s => { let n = 0; for (const c of s) n = (n * 31 + c.codePointAt(0)) | 0; return s.length + '.' + n; };
 function tellLater() {
+  carLater();
   clearTimeout(tellTimer); tellTimer = 0;
   if (remind && alerts().on) tellTimer = setTimeout(tellNow, 1200);
 }
@@ -1427,7 +1482,7 @@ async function tellNow() {
     if (missed) { missed = false; tellLater(); }
   }
 }
-document.addEventListener('visibilitychange', () => { if (!document.hidden) { if (got.prefs) tellLater(); } else if (tellTimer) tellNow(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { if (got.prefs) tellLater(); } else { if (tellTimer) tellNow(); if (carTimer) carNow(); } });
 // قبل الخروج نوقف التذكيرات على هذا الجهاز، عشان ما توصل بعد ما تطلع من حسابك. والخروج يمسح نسخة الجهاز، فما نطلع وفيه شي ما ارتفع
 async function exit(sure) {
   if (DEMO) return leave();
@@ -1863,7 +1918,7 @@ document.addEventListener('click', e => {
 });
 $('more').addEventListener('click', e => { if (e.target === $('more')) $('more').close(); });
 matchMedia('(prefers-color-scheme:dark)').addEventListener('change', paintTheme);
-$('view').addEventListener('change', e => { if (e.target.id === 'alerthide') quiet('prefs', 'alerts', { hide: e.target.checked }); else if (e.target.id === 'roadon') quiet('prefs', 'roads', { on: e.target.checked }); else if (e.target.dataset.look) setLook({ [e.target.dataset.look]: e.target.checked }); else if (e.target.dataset.show) quiet('prefs', 'site', { [e.target.dataset.show]: e.target.checked }); });
+$('view').addEventListener('change', e => { if (e.target.id === 'alerthide') quiet('prefs', 'alerts', { hide: e.target.checked }); else if (e.target.id === 'roadon') quiet('prefs', 'roads', { on: e.target.checked }); else if (e.target.id === 'carhide') quiet('prefs', 'car', { hide: e.target.checked }); else if (e.target.dataset.look) setLook({ [e.target.dataset.look]: e.target.checked }); else if (e.target.dataset.show) quiet('prefs', 'site', { [e.target.dataset.show]: e.target.checked }); });
 // أزرار تغير بياناتك: لو ضغطتها والموقع توه يفتح، تنتظر لين توصل البيانات وبعدها تشتغل لحالها
 const WRITES = ['tick', 'finish', 'tmr', 'undone', 'top', 'done', 'later', 'step', 'unstep', 'point', 'unpoint', 'pack', 'unpack', 'first', 'wake', 'flip', 'skip', 'spread', 'fill', 'ok', 'no', 'hint', 'back2', 'unhome', 'here'];
 $('view').addEventListener('click', async e => {
@@ -1980,6 +2035,9 @@ function press(b) {
   else if ('unhome' in s) patch('prefs', 'roads', { home: null, places: [] }, 'انحذف موقع بيتك');
   else if ('here' in s) setHome(true);
   else if (b.id === 'roadtest') roadTest();
+  else if (b.id === 'caron') carOn();
+  else if (b.id === 'caroff') carOff();
+  else if (b.id === 'carcopy') copy(carLink(), 'انتسخ. الصقه في تقويم الآيفون.');
   else if (s.kick) kick(s.kick, b);
   else if (b.id === 'retry') { shown = ''; render(); }
   else if (b.id === 'copyfault') copy(fault, 'انتسخ، الصقه في محادثة كلاود');
@@ -2530,7 +2588,7 @@ if (!oob && !DEMO) {
     try { render(); } catch (e) { console.error(e); }
   }
 }
-if (CHECK) import('./check.js?v=39');
+if (CHECK) import('./check.js?v=40');
 else {
   document.addEventListener('visibilitychange', () => refresh());
   addEventListener('pageshow', () => refresh());

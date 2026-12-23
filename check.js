@@ -1,12 +1,12 @@
 // فحص النسخة الجديدة قبل ما تنفتح لك (?demo&check): يشتغل في صفحة مخفية وببيانات وهمية، ويرسل النتيجة للصفحة الأصلية.
 // كل فحص يسوي اللي تسويه أنت: يفتح ويضيف ويعدل ويحذف. ولو فشل واحد، تبقى على نسختك الحالية.
-import * as T from './days.js?v=39';
-import { read } from './sentence.js?v=39';
-import { pack, unpack } from './backup.js?v=39';
-import { plan, rides } from './alerts.js?v=39';
-import { readMap, way } from './maps.js?v=39';
-import { wordsOf, score } from './search.js?v=39';
-import { sort } from './night.js?v=39';
+import * as T from './days.js?v=40';
+import { read } from './sentence.js?v=40';
+import { pack, unpack } from './backup.js?v=40';
+import { plan, rides, agenda } from './alerts.js?v=40';
+import { readMap, way } from './maps.js?v=40';
+import { wordsOf, score } from './search.js?v=40';
+import { sort } from './night.js?v=40';
 
 const $ = q => document.querySelector(q), wait = ms => new Promise(r => setTimeout(r, ms));
 const must = (ok, why) => { if (!ok) throw new Error(why); };
@@ -90,12 +90,17 @@ const CHECKS = {
     await open('meet/a3'); must($('#view a.way[href^="https://l.hudhud.sa/l/"]'), 'button');
     must(read('عشاء بكرة 8 المساء https://maps.app.goo.gl/abc').v.map === 'https://maps.app.goo.gl/abc', 'sentence');
   },
+  'تقويم السيارة': () => {
+    const [a, b, c] = agenda([{ id: 'x', title: 'أ', date: '2030-01-02', time: '10:00', place: 'ب' }, { id: 'y', title: 'ج', date: '2030-01-02', until: '2030-01-04' }, { id: 'z', title: 'د', date: '2030-01-02', time: '23:00', end: '01:00' }], false);
+    must(a[2] - a[1] === 60 && a[4] === 'ب' && b[1] === '20300102' && b[2] === '20300105' && c[2] - c[1] === 120, 'agenda');
+    must(agenda([{ id: 'x', title: 'أ', date: '2030-01-02' }], true)[0][3] === 'موعد', 'hide');
+  },
   'النسخة الاحتياطية': () => { const x = unpack(pack({ notes: [{ id: 'a', body: 'ب' }] }, 'x'), { notes: [] }); must(x.missing.length === 1 && x.missing[0].v.body === 'ب', 'backup'); },
   // الدخول ما ينفع نجربه بحسابك، فنتأكد إن ملفاته موجودة وتركب على بعضها
   'ملفات الدخول والحفظ': async () => {
-    const text = await (await fetch('./store.js?v=39')).text(), lib = await import(text.match(/from '(\.\/firebase\.js\?v=\d+)'/)[1]);
+    const text = await (await fetch('./store.js?v=40')).text(), lib = await import(text.match(/from '(\.\/firebase\.js\?v=\d+)'/)[1]);
     for (const [, name] of text.matchAll(/\bF\.(\w+)/g)) must(name in lib, name);
-    const need = (await (await fetch('./app.js?v=39')).text()).match(/import \{([^}]+)\} from '\.\/store\.js/)[1].split(',').map(x => x.trim());
+    const need = (await (await fetch('./app.js?v=40')).text()).match(/import \{([^}]+)\} from '\.\/store\.js/)[1].split(',').map(x => x.trim());
     for (const name of need) must(new RegExp(`export (?:const|async function|function) ${name}\\b`).test(text), name);
   }
 };

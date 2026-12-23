@@ -1,5 +1,6 @@
 // التذكيرات: يحسب متى ينرسل كل تذكير، ويربط هذا الجهاز بالإشعارات. الإرسال نفسه من remind.gs
-import { way, far, hudhud } from './maps.js?v=39';
+import { way, far, hudhud } from './maps.js?v=40';
+import { plus } from './days.js?v=40';
 const DAY = 1440, SPAN = 90, MAX = 150, GRACE = 6; // بالدقايق، والأيام اللي نجهزها قدام، وأكبر عدد، ومهلة عشان ما يضيع تذكير جا وقته الحين
 const minutes = (date, time) => { const [y, m, d] = date.split('-').map(Number), [h, n] = (time || '00:00').split(':').map(Number); return Math.floor(new Date(y, m - 1, d, h, n) / 60000); };
 
@@ -28,6 +29,16 @@ export function rides(days, hide, now = Math.floor(Date.now() / 60000)) {
     out.push([look, start, hide ? '' : x.title.slice(0, 80), hide ? '' : x.when, ...x.home, ...x.spot, hudhud(x.spot), -new Date(start * 60000).getTimezoneOffset()]);
   }
   return out.sort((a, b) => a[0] - b[0]).slice(0, 40);
+}
+// تقويم السيارة: [الرقم، البداية، النهاية، العنوان، المكان، العرض، الطول، رابط المكان]. الوقت بالدقايق من 1970، واليوم الكامل تاريخ مثل 20261224 ونهايته اليوم اللي بعده
+export function agenda(days, hide) {
+  const flat = s => s.replaceAll('-', '');
+  return days.slice(0, 100).map(x => {
+    const whole = !x.time || !!x.until, start = whole ? flat(x.date) : minutes(x.date, x.time);
+    let end = whole ? flat(plus(x.until || x.date, 1)) : x.end ? minutes(x.date, x.end) : start + 60;
+    if (!whole && end <= start) end += DAY; // يخلص بعد نص الليل
+    return [x.id, start, end, hide ? 'موعد' : x.title.slice(0, 100), (x.place || '').slice(0, 80), ...(x.spot || ['', '']), way(x)?.url || ''];
+  });
 }
 export { SPAN };
 
