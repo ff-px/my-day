@@ -1,12 +1,12 @@
 // فحص النسخة الجديدة قبل ما تنفتح لك (?demo&check): يشتغل في صفحة مخفية وببيانات وهمية، ويرسل النتيجة للصفحة الأصلية.
 // كل فحص يسوي اللي تسويه أنت: يفتح ويضيف ويعدل ويحذف. ولو فشل واحد، تبقى على نسختك الحالية.
-import * as T from './days.js?v=37';
-import { read } from './sentence.js?v=37';
-import { pack, unpack } from './backup.js?v=37';
-import { plan, rides } from './alerts.js?v=37';
-import { readMap, way } from './maps.js?v=37';
-import { wordsOf, score } from './search.js?v=37';
-import { sort } from './night.js?v=37';
+import * as T from './days.js?v=38';
+import { read } from './sentence.js?v=38';
+import { pack, unpack } from './backup.js?v=38';
+import { plan, rides } from './alerts.js?v=38';
+import { readMap, way } from './maps.js?v=38';
+import { wordsOf, score } from './search.js?v=38';
+import { sort } from './night.js?v=38';
 
 const $ = q => document.querySelector(q), wait = ms => new Promise(r => setTimeout(r, ms));
 const must = (ok, why) => { if (!ok) throw new Error(why); };
@@ -93,9 +93,9 @@ const CHECKS = {
   'النسخة الاحتياطية': () => { const x = unpack(pack({ notes: [{ id: 'a', body: 'ب' }] }, 'x'), { notes: [] }); must(x.missing.length === 1 && x.missing[0].v.body === 'ب', 'backup'); },
   // الدخول ما ينفع نجربه بحسابك، فنتأكد إن ملفاته موجودة وتركب على بعضها
   'ملفات الدخول والحفظ': async () => {
-    const text = await (await fetch('./store.js?v=37')).text(), lib = await import(text.match(/from '(\.\/firebase\.js\?v=\d+)'/)[1]);
+    const text = await (await fetch('./store.js?v=38')).text(), lib = await import(text.match(/from '(\.\/firebase\.js\?v=\d+)'/)[1]);
     for (const [, name] of text.matchAll(/\bF\.(\w+)/g)) must(name in lib, name);
-    const need = (await (await fetch('./app.js?v=37')).text()).match(/import \{([^}]+)\} from '\.\/store\.js/)[1].split(',').map(x => x.trim());
+    const need = (await (await fetch('./app.js?v=38')).text()).match(/import \{([^}]+)\} from '\.\/store\.js/)[1].split(',').map(x => x.trim());
     for (const name of need) must(new RegExp(`export (?:const|async function|function) ${name}\\b`).test(text), name);
   }
 };

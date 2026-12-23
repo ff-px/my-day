@@ -1,5 +1,5 @@
 // التذكيرات: يحسب متى ينرسل كل تذكير، ويربط هذا الجهاز بالإشعارات. الإرسال نفسه من remind.gs
-import { way, far, hudhud } from './maps.js?v=37';
+import { way, far, hudhud } from './maps.js?v=38';
 const DAY = 1440, SPAN = 90, MAX = 150, GRACE = 6; // بالدقايق، والأيام اللي نجهزها قدام، وأكبر عدد، ومهلة عشان ما يضيع تذكير جا وقته الحين
 const minutes = (date, time) => { const [y, m, d] = date.split('-').map(Number), [h, n] = (time || '00:00').split(':').map(Number); return Math.floor(new Date(y, m - 1, d, h, n) / 60000); };
 

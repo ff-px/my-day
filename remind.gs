@@ -110,8 +110,12 @@ function road([, , , , a, b, c, d]) {
     if (leg) return Math.ceil((leg.duration_in_traffic || leg.duration).value / 60);
     console.warn('road', r.status);
   } catch (e) { console.warn(e); }
-  const q = Math.PI / 180, h = Math.pow(Math.sin((c - a) * q / 2), 2) + Math.cos(a * q) * Math.cos(c * q) * Math.pow(Math.sin((d - b) * q / 2), 2), km = 12742 * Math.asin(Math.sqrt(h)) * 1.35;
-  return Math.ceil(km < 40 ? km * 1.5 + 5 : 65 + (km - 40) * 0.65);
+  const l = km(a, b, c, d) * 1.35;
+  return Math.ceil(l < 40 ? l * 1.5 + 5 : 65 + (l - 40) * 0.65);
+}
+function km(a, b, c, d) {
+  const q = Math.PI / 180, h = Math.pow(Math.sin((c - a) * q / 2), 2) + Math.cos(a * q) * Math.cos(c * q) * Math.pow(Math.sin((d - b) * q / 2), 2);
+  return 12742 * Math.asin(Math.sqrt(h));
 }
 function tell([, start, , say], mins, now) {
   const m = Math.max(5, Math.ceil(mins / 5) * 5), h = Math.floor(m / 60), r = m % 60;
@@ -125,24 +129,36 @@ const trip = x => Array.isArray(x) && x.length === 9 && x[0] < x[1] && [x[0], x[
 const MAPS = /^https:\/\/(maps\.app\.goo\.gl\/|goo\.gl\/maps\/|maps\.google\.(com?\.)?[a-z]{2,3}[\/?]|(www\.)?google\.(com?\.)?[a-z]{2,3}\/maps|(l|web)\.hudhud\.sa\/|maps\.apple(\.com)?\/)/;
 const POINT = /!3d-?\d|[=\/@:]-?\d{1,2}\.\d+(,|%2C)(\+|%20)?-?\d{1,3}\.\d+|[?&]lat=-?\d/i;
 function follow(url) {
-  let page = '';
   for (let i = 0; i < 6; i++) {
     if (!MAPS.test(url)) return { error: 'nowhere' };
     if (POINT.test(url)) return { url };
     const r = UrlFetchApp.fetch(url, { followRedirects: false, muteHttpExceptions: true }), h = r.getHeaders(), to = h.Location || h.location;
-    if (!to) { page = r.getResponseCode() === 200 ? r.getContentText() : ''; break; }
+    if (!to) break;
     const next = to.startsWith('/') ? url.match(/^https:\/\/[^\/?]+/)[0] + to : to, wall = next.match(/^https:\/\/consent\.google\.[^?]+\?(?:.*&)?continue=([^&]+)/);
     url = wall ? decodeURIComponent(wall[1]) : next;
   }
-  // رابط باسم المكان بس: صورة الخريطة في الصفحة فيها نقطته، وإلا نسأل عن عنوانه وما نقبل إلا الجواب المؤكد
-  const pin = page.match(/[?&;]center=(-?\d{1,2}\.\d+)(?:%2C|,)(-?\d{1,3}\.\d+)/);
-  if (pin) return { url, spot: [+pin[1], +pin[2]] };
-  const q = /google\./.test(url) && (url.match(/[?&]q=([^&]+)/) || url.match(/\/maps\/place\/([^\/@?]+)/));
+  // مشاركة الآيفون فيها اسم المكان وعنوانه بس. نسأل خرائط قوقل عن العنوان، وما نقبل إلا نقطة محددة وفي نفس منطقة الرابط.
+  // ما نقرأ مكان من صفحة الرابط نفسها، لأنها ترجع خريطة أمريكا إذا ما عرفته
+  const q = /google\./.test(url) && (url.match(/[?&]q=([^&]+)/) || url.match(/\/maps\/place\/([^\/@?]+)/)), cell = url.match(/(?:ftid=|!1s)0x([0-9a-f]{1,16})(?::|%3A)/i), zone = cell && area(cell[1]);
   if (q) {
-    const g = Maps.newGeocoder().setLanguage('ar').setRegion('sa').geocode(decodeURIComponent(q[1].replace(/\+/g, ' '))), x = g.status === 'OK' && g.results.length === 1 && g.results[0];
-    if (x && !x.partial_match && x.geometry.location_type !== 'APPROXIMATE') return { url, spot: [x.geometry.location.lat, x.geometry.location.lng] };
+    const g = Maps.newGeocoder().setLanguage('ar').setRegion('sa').geocode(decodeURIComponent(q[1].replace(/\+/g, ' '))), l = g.status === 'OK' ? g.results : [];
+    const x = l.find(r => (r.geometry.location_type === 'ROOFTOP' || (r.types || []).some(t => /^(establishment|point_of_interest|premise)$/.test(t))) && (zone ? km(zone[0], zone[1], r.geometry.location.lat, r.geometry.location.lng) < 8 : l.length === 1 && !r.partial_match));
+    if (x) return { url, spot: [x.geometry.location.lat, x.geometry.location.lng] };
   }
   return { error: 'nowhere', url };
+}
+// رقم المكان عند قوقل يبدأ بخانته على الكرة الأرضية (S2)، يعني منطقته بفرق كم كيلو
+function area(hex) {
+  const bits = hex.padStart(16, '0').split('').map(c => parseInt(c, 16).toString(2).padStart(4, '0')).join(''), face = parseInt(bits.slice(0, 3), 2);
+  if (face > 5) return null;
+  let i = 0, j = 0, turn = face & 1;
+  for (let k = 3; k < 63; k += 2) {
+    const n = parseInt(bits.slice(k, k + 2), 2), ij = [[0, 1, 3, 2], [0, 2, 3, 1], [3, 2, 0, 1], [3, 1, 0, 2]][turn][n];
+    i = i * 2 + (ij >> 1); j = j * 2 + (ij & 1); turn ^= [1, 0, 0, 3][n];
+  }
+  const side = n => { const s = (n + 0.5) / 1073741824; return s >= 0.5 ? (4 * s * s - 1) / 3 : (1 - 4 * (1 - s) * (1 - s)) / 3; }, u = side(i), v = side(j);
+  const [x, y, z] = [[1, u, v], [-u, 1, v], [-u, -v, 1], [-1, -v, -u], [v, -1, -u], [v, u, -1]][face], deg = 180 / Math.PI;
+  return [Math.atan2(z, Math.hypot(x, y)) * deg, Math.atan2(y, x) * deg];
 }
 
 function push(jobs) {

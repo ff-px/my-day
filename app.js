@@ -1,21 +1,21 @@
 import config from './config.js?v=4';
-import { onUser, enter, reset, leave, resetEmail, setPass, dbFor, saving, passed, verify, forget, remind, stays, onFail, login, revoke, lastCopy, keepCopy, wipe } from './store.js?v=37';
-import { DAYS, MON, pad, iso, D, plus, diff, today, nowTime, minute, t12, span, dlong, dshort, days, away, weekStart, REP, repeats, inWeeks, occurs, times, repText, mins, clockOf, slot, clash, free, spread } from './days.js?v=37';
-import { norm, wordsOf, score, paint } from './search.js?v=37';
-import pages from './pages.js?v=37';
-import desk, { stickers, stick } from './desk.js?v=37';
-import night, { nextDay, sort, as } from './night.js?v=37';
-import { stock, trial, pin, current, tidy } from './update.js?v=37';
-import { merge, parse, needsOk } from './inbox.js?v=37';
-import { read } from './sentence.js?v=37';
-import { ratios, num } from './ratios.js?v=37';
-import { rewriteText, deckText, cvText, storyText, readRewrite } from './training.js?v=37';
-import { pack, unpack } from './backup.js?v=37';
-import { nudgeText, postDraft, postPrompt, finished, prepText, readPoints, askLink, askFits } from './words.js?v=37';
-import { islamic, matches, newsPrompt, isNews } from './occasions.js?v=37';
-import * as M from './music.js?v=37';
-import { plan, rides, SPAN, works, address, unplug } from './alerts.js?v=37';
-import { readMap, spotIn, way } from './maps.js?v=37';
+import { onUser, enter, reset, leave, resetEmail, setPass, dbFor, saving, passed, verify, forget, remind, stays, onFail, login, revoke, lastCopy, keepCopy, wipe } from './store.js?v=38';
+import { DAYS, MON, pad, iso, D, plus, diff, today, nowTime, minute, t12, span, dlong, dshort, days, away, weekStart, REP, repeats, inWeeks, occurs, times, repText, mins, clockOf, slot, clash, free, spread } from './days.js?v=38';
+import { norm, wordsOf, score, paint } from './search.js?v=38';
+import pages from './pages.js?v=38';
+import desk, { stickers, stick } from './desk.js?v=38';
+import night, { nextDay, sort, as } from './night.js?v=38';
+import { stock, trial, pin, current, tidy } from './update.js?v=38';
+import { merge, parse, needsOk } from './inbox.js?v=38';
+import { read } from './sentence.js?v=38';
+import { ratios, num } from './ratios.js?v=38';
+import { rewriteText, deckText, cvText, storyText, readRewrite } from './training.js?v=38';
+import { pack, unpack } from './backup.js?v=38';
+import { nudgeText, postDraft, postPrompt, finished, prepText, readPoints, askLink, askFits } from './words.js?v=38';
+import { islamic, matches, newsPrompt, isNews } from './occasions.js?v=38';
+import * as M from './music.js?v=38';
+import { plan, rides, SPAN, works, address, unplug } from './alerts.js?v=38';
+import { readMap, spotIn, way } from './maps.js?v=38';
 
 const VERSION = Number(new URL(import.meta.url).searchParams.get('v'));
 const $ = id => document.getElementById(id);
@@ -1110,7 +1110,7 @@ const roadBox = () => {
   const l = starts(), on = !!roads().on;
   return `<section class="box" id="roads"><h3>الطريق لمواعيدك</h3><p class="calm">حط رابط المكان في الموعد، من قوقل مابز أو من هدهد، ويفتح لك بهدهد بضغطة.</p>
 <label class="chk"><input type="checkbox" id="roadon"${on ? ' checked' : ''}><span>نبهني متى أتحرك</span></label>
-<p class="calm">قبل الموعد بساعتين نحسب الطريق، ويوصلك إشعار وقت ما تتحرك عشان توصل على الموعد. فيه 10 دقايق احتياط، لأن الحساب ممكن ما يشوف الزحمة.</p>${on && !alerts().on && !DEMO ? '<p class="calm"><b>باقي تفعّل التذكيرات من فوق، عشان يوصلك الإشعار.</b></p>' : ''}${on && !l.length ? '<p class="calm"><b>باقي تضيف مكان تطلع منه.</b></p>' : ''}
+<p class="calm">قبل الموعد بساعتين نحسب الطريق، ويوصلك إشعار وقت ما تتحرك عشان توصل على الموعد. الحساب من خرائط قوقل ويشوف الزحمة، ومعه 10 دقايق احتياط.</p>${on && !alerts().on && !DEMO ? '<p class="calm"><b>باقي تفعّل التذكيرات من فوق، عشان يوصلك الإشعار.</b></p>' : ''}${on && !l.length ? '<p class="calm"><b>باقي تضيف مكان تطلع منه.</b></p>' : ''}
 ${on || l.length ? `<h4>من وين تطلع؟</h4><p class="calm">أضف بيتك ودوامك، أو أي مكان تطلع منه لمواعيدك.</p>${l.length ? `<ul class="list starts">${l.map((p, i) => `<li><span><strong>${esc(p.n)}</strong>${l.length > 1 && !i ? '<small>نحسب منه إذا ما اخترت غيره في الموعد</small>' : ''}</span>${i ? `<button type="button" class="edit" data-main="${esc(p.id)}">خله الأساسي</button>` : ''}<button type="button" class="x" data-unstart="${esc(p.id)}" aria-label="احذف ${esc(p.n)}">${icon('close')}</button></li>`).join('')}</ul>` : ''}
 <form class="inline place" data-form="start"><label for="newstart">اسم المكان</label><input id="newstart" type="text" autocomplete="off" maxlength="30" placeholder="اسم المكان"><label for="newstartmap">رابطه</label><input id="newstartmap" type="text" inputmode="url" autocomplete="off" placeholder="الصق رابطه هنا"><div class="acts"><button class="sq">أضف</button><button type="button" class="edit" data-here>أنا فيه الحين</button></div></form>
 <p class="calm">ينحفظ في حسابك، ويروح لخرائط قوقل وقت حساب الطريق بس.</p>` : ''}${on && l.length && plugged() ? '<button type="button" class="sq" id="roadtest">جرّب التنبيه</button>' : ''}</section>`;
@@ -2536,7 +2536,7 @@ if (!oob && !DEMO) {
     try { render(); } catch (e) { console.error(e); }
   }
 }
-if (CHECK) import('./check.js?v=37');
+if (CHECK) import('./check.js?v=38');
 else {
   document.addEventListener('visibilitychange', () => refresh());
   addEventListener('pageshow', () => refresh());
