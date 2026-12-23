@@ -16,6 +16,8 @@ export async function stock({ v, text }) {
     if (done.has(name)) return;
     done.add(name);
     let r = await box.match(name);
+    // ملف له رقمه وما تغير، مثل مكتبة Firebase؟ ناخذه من النسخة اللي قبل بدل ما ينزل من جديد
+    if (!r && /\?v=/.test(name) && (r = await caches.match(name))) await box.put(name, r.clone());
     if (!r) {
       r = await fetch(name, { cache: 'no-cache' });
       if (!r.ok) throw new Error(name);

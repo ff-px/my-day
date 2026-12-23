@@ -1,6 +1,6 @@
 // أقسام الموقع الجديدة: المهام، وأهم 3 اليوم، والتقويم بالساعات، وصفحة الشخص، وأرقام الشهر، وسلة المحذوفات، والأجهزة.
 // كل دالة ترجع نص الصفحة بس. الضغط والحفظ في app.js، والأدوات المشتركة تجي في k.
-import { D, DAYS, MON, plus, diff, today, nowTime, t12, span, dlong, dshort, days, away, iso, weekStart, repeats, repText, times, mins, slot, lanes } from './days.js?v=35';
+import { D, DAYS, MON, plus, diff, today, nowTime, t12, span, dlong, dshort, days, away, iso, weekStart, repeats, repText, times, mins, slot, lanes } from './days.js?v=36';
 
 export default function pages(k) {
   const { data, esc, icon, btn, join, empty, stepsOf, active, waiting, awaiting, eventsOn, classesOn, projOf, catOf, emailOf } = k;
@@ -9,10 +9,10 @@ export default function pages(k) {
   /* ---------- المهام ---------- */
   // خطوات المشاريع اللي لها تاريخ تطلع مع المهام، وتخلص من هنا أو من صفحة المشروع
   const dueOf = t => t.move || t.date || '';
-  const todos = () => [
+  const todos = k.memo(() => [
     ...data.tasks.filter(t => !t.done).map(t => ({ key: t.id, title: t.title, due: dueOf(t), sub: join([projOf(t)?.title, repText({ ...t, date: t.date || today() })]), note: t.note, tag: catOf(t), edit: `data-edit="tasks" data-id="${esc(t.id)}"`, order: t.created || '' })),
     ...active().flatMap(p => stepsOf(p).map((x, i) => ({ x, i })).filter(o => !o.x.done && o.x.due).map(({ x, i }) => ({ key: p.id + '|' + i, step: true, title: x.t, due: x.due, sub: 'خطوة في ' + p.title, href: '#projects/' + encodeURIComponent(p.id), order: String(i).padStart(3, '0') })))
-  ].sort((a, b) => (a.due || '9').localeCompare(b.due || '9') || a.order.localeCompare(b.order));
+  ].sort((a, b) => k.order(a.due || '9', b.due || '9') || k.order(a.order, b.order)), 'tasks', 'projects', 'cats');
   const todoRow = (t, when) => {
     const late = t.due && t.due < today(), text = `<strong>${esc(t.title)}</strong><small>${esc(join([when && t.due && !late ? (diff(today(), t.due) < 2 ? away(diff(today(), t.due)) : diff(today(), t.due) < 7 ? DAYS[D(t.due).getDay()] : dshort(t.due)) : '', t.sub, t.note]))}</small>`;
     return `<li class="swipe" data-sw="${esc(t.key)}"><div class="under" aria-hidden="true"><b>${icon('habits')}خلصت</b><b>بكرة${icon('agenda')}</b></div><div class="top"><button type="button" class="tick c-green" data-finish="${esc(t.key)}" aria-pressed="false" aria-label="خلصت: ${esc(t.title)}"></button>${t.href ? `<a class="body" href="${esc(t.href)}">${text}</a>` : `<button type="button" class="body" ${t.edit}>${text}</button>`}${late ? `<span class="tag late">متأخرة ${days(-diff(today(), t.due))}</span>` : ''}<button type="button" class="sq tmr" data-tmr="${esc(t.key)}">بكرة</button></div></li>`;

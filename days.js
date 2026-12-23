@@ -4,11 +4,15 @@ export const MON = ['يناير', 'فبراير', 'مارس', 'أبريل', 'م�
 
 export const pad = n => String(n).padStart(2, '0');
 export const iso = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
-export const D = s => { const [y, m, d] = String(s).split('-').map(Number); return new Date(y, m - 1, d); };
+export const D = s => { const [y, m, d] = String(s).split('-'); return new Date(+y, m - 1, +d); };
 export const plus = (s, n) => { const d = D(s); d.setDate(d.getDate() + n); return iso(d); };
 export const diff = (a, b) => Math.round((D(b) - D(a)) / 864e5);
-export const today = () => iso(new Date());
-export const nowTime = () => { const n = new Date(); return pad(n.getHours()) + ':' + pad(n.getMinutes()); };
+// الرسمة الوحدة تسأل عن اليوم والساعة آلاف المرات، فنحسبهم مرة كل دقيقة
+export const minute = () => Math.floor(Date.now() / 6e4);
+let at = 0, day = '', time = '';
+const clock = () => { const m = minute(); if (m === at) return; const n = new Date(); at = m; day = iso(n); time = pad(n.getHours()) + ':' + pad(n.getMinutes()); };
+export const today = () => { clock(); return day; };
+export const nowTime = () => { clock(); return time; };
 export const t12 = t => { if (!t) return ''; const [h, m] = t.split(':'); return (h % 12 || 12) + ':' + m + (h < 12 ? '\u00a0ص' : '\u00a0م'); };
 export const span = (a, b) => a ? t12(a) + (b ? ' - ' + t12(b) : '') : 'طول اليوم';
 export const dlong = s => { const d = D(s); return DAYS[d.getDay()] + ' ' + d.getDate() + ' ' + MON[d.getMonth()] + (d.getFullYear() !== new Date().getFullYear() ? ' ' + d.getFullYear() : ''); };

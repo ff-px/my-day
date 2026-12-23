@@ -1,6 +1,6 @@
 // شكل المكتب: شريط الجوال، والأدراج (القائمة) وملصقاتها، وأول صفحة "اليوم": أيامك، وبطاقة أقرب شي، وأوراق يومك.
 // كل دالة ترجع نص بس. الضغط والحفظ في app.js، والأدوات المشتركة تجي في k.
-import { D, DAYS, MON, plus, diff, today, nowTime, t12, dlong, dshort, days, away, mins } from './days.js?v=35';
+import { D, DAYS, MON, plus, diff, today, nowTime, t12, dlong, dshort, days, away, mins } from './days.js?v=36';
 
 /* ---------- الملصقات ---------- */
 // ألوانها ثابتة في الفاتح والداكن. كل ملصق مرسوم مرتين: قصة الورق البيضاء تحت، والرسمة فوقها
@@ -38,8 +38,15 @@ export default function desk(k) {
   const MAIN = TABS.findIndex(x => x[0] === FIRST[0]); // اللي قبلها يومك، والباقي في الأدراج
 
   /* ---------- التنقل ---------- */
+  // القسم المفتوح يتعلّم في mark بعد الرسم، عشان ما تنرسم القائمة كلها من جديد مع كل انتقال
+  const link = (id, html, cls = '') => `<a${cls && ` class="${cls}"`} href="#${id}">${html}</a>`;
   // t: القسم المفتوح، أو فاضي إذا كنت تبحث
-  const link = (id, t, html, cls = '') => `<a${cls && ` class="${cls}"`} href="#${id}"${id === t ? ' aria-current="page"' : ''}>${html}</a>`;
+  function mark(box, t) {
+    const on = (x, yes) => yes ? x.setAttribute('aria-current', 'page') : x.removeAttribute('aria-current');
+    for (const a of box.querySelectorAll('a')) on(a, a.hash === '#' + t);
+    const more = box.querySelector('#moreb');
+    if (more) on(more, TABS.slice(MAIN).some(x => x[0] === t));
+  }
   const count = id => {
     const n = id === 'replies' ? waiting().length : id === 'today' ? k.pending().length : 0;
     return n ? `<b class="count" aria-label="${n} ${id === 'today' ? 'ينتظر موافقتك' : 'تنتظر ردك'}">${n}</b>` : '';
@@ -51,17 +58,17 @@ export default function desk(k) {
     if (id === 'habits') return data.habits.length ? `${data.habits.filter(h => h.done?.includes(t)).length}/${data.habits.length}` : '';
     return size({ tasks: PG.todayTodos(), projects: active(), week: classesOn(D(t).getDay()) }[id] || (['ideas', 'notes', 'links', 'logs', 'people'].includes(id) ? data[id] : ''));
   };
-  const cell = (t, art, numbers) => ([id, name]) => link(id, t, `${art(id)}<span><span>${name}</span>${count(id) || (numbers && num(id) !== '' ? `<b>${num(id)}</b>` : '')}</span>`);
-  const drawers = (t, numbers) => FIRST.map((f, i) => {
+  const cell = (art, numbers) => ([id, name]) => link(id, `${art(id)}<span><span>${name}</span>${count(id) || (numbers && num(id) !== '' ? `<b>${num(id)}</b>` : '')}</span>`);
+  const drawers = numbers => FIRST.map((f, i) => {
     const at = x => TABS.findIndex(y => y[0] === x), l = TABS.slice(at(f), FIRST[i + 1] ? at(FIRST[i + 1]) : undefined);
-    return `<section class="drawer d${i + 1}"><h3>${GROUPS[f]}</h3><div>${l.map(cell(t, stick, numbers)).join('')}</div></section>`;
+    return `<section class="drawer d${i + 1}"><h3>${GROUPS[f]}</h3><div>${l.map(cell(stick, numbers)).join('')}</div></section>`;
   }).join('');
-  const side = t => `<div class="drawer"><div>${TABS.slice(0, MAIN).map(cell(t, icon)).join('')}</div></div>` + drawers(t);
+  const side = () => `<div class="drawer"><div>${TABS.slice(0, MAIN).map(cell(icon)).join('')}</div></div>` + drawers();
   // المواعيد فوق في الجوال، عشان يبقى مكان لزر الإضافة عند الإبهام
-  const top = t => link('agenda', t, icon('agenda') + '<span>المواعيد</span>', 'meets');
-  const tabs = t => TABS.slice(0, MAIN).filter(x => x[0] !== 'agenda').map(([id, name]) => link(id, t, icon(id) + `<span>${name}</span>` + count(id))).join('')
-    + `<button type="button" id="moreb" aria-haspopup="dialog"${TABS.slice(MAIN).some(x => x[0] === t) ? ' aria-current="page"' : ''}>${icon('projects')}<span>الأدراج</span></button><button type="button" class="plus" aria-label="إضافة">${icon('add')}</button>`;
-  const menu = t => `<header><h2>الأدراج</h2><button type="button" class="find" aria-label="ابحث في كل شي">${icon('find')}</button><button type="button" class="asks" aria-label="اكتب لكلاود">${icon('ask')}</button><button type="button" class="theme" aria-label="${k.isDark() ? 'الوضع الفاتح' : 'الوضع الداكن'}">${icon(k.isDark() ? 'light' : 'dark')}</button><button type="button" id="out2" aria-label="خروج">${icon('out')}</button><form method="dialog"><button aria-label="إغلاق">${icon('close')}</button></form></header>` + drawers(t, true);
+  const top = () => link('agenda', icon('agenda') + '<span>المواعيد</span>', 'meets');
+  const tabs = () => TABS.slice(0, MAIN).filter(x => x[0] !== 'agenda').map(([id, name]) => link(id, icon(id) + `<span>${name}</span>` + count(id))).join('')
+    + `<button type="button" id="moreb" aria-haspopup="dialog">${icon('projects')}<span>الأدراج</span></button><button type="button" class="plus" aria-label="إضافة">${icon('add')}</button>`;
+  const menu = () => `<header><h2>الأدراج</h2><button type="button" class="find" aria-label="ابحث في كل شي">${icon('find')}</button><button type="button" class="asks" aria-label="اكتب لكلاود">${icon('ask')}</button><button type="button" class="theme" aria-label="${k.isDark() ? 'الوضع الفاتح' : 'الوضع الداكن'}">${icon(k.isDark() ? 'light' : 'dark')}</button><button type="button" id="out2" aria-label="خروج">${icon('out')}</button><form method="dialog"><button aria-label="إغلاق">${icon('close')}</button></form></header>` + drawers(true);
 
   /* ---------- اليوم ---------- */
   const dateText = () => { const d = new Date(); return `${DAYS[d.getDay()]} ${d.getDate()} ${MON[d.getMonth()]}`; };
@@ -95,5 +102,5 @@ export default function desk(k) {
     if (!l.length) return first ? '' : '<p class="calm free">يومك فاضي.</p>';
     return `<ul class="slips" aria-label="جدول اليوم">${l.filter(o => !gone(o)).map(o => row(o)).join('')}${l.filter(gone).map(o => row(o, true)).join('')}</ul>`;
   }
-  return { side, top, tabs, menu, dateText, week, card, slips };
+  return { side, top, tabs, menu, mark, dateText, week, card, slips };
 }

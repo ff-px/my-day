@@ -67,7 +67,7 @@
 :root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-html{scrollbar-gutter:stable}
+html{scrollbar-gutter:stable;touch-action:manipulation} /* ضغطتين سريعة ما تنحسب تكبير، فما تضيع الثانية */
 body{margin:0;background:var(--bg);color:var(--ink);font:calc(16px*var(--z))/1.6 Cairo,"Segoe UI",Tahoma,sans-serif;overflow-x:clip}
 h1,h2,h3,p{margin:0}
 h1,h2,h3{font-family:var(--title)}
@@ -484,18 +484,6 @@ label.chk{display:flex;gap:10px;align-items:center}
 .code:focus-within i{border-color:var(--ink)}
 .code input{position:absolute;inset:0;width:328px;height:52px;padding:0 0 0 calc(20px - .5ch);border:0;background:none;outline:0;color:var(--ink);font:500 24px/52px ui-monospace,Menlo,Consolas,monospace;letter-spacing:calc(48px - 1ch)}
 
-/* انتقال ناعم بين الأقسام */
-#view{view-transition-name:view}
-::view-transition-old(root),::view-transition-new(root){animation-duration:.2s}
-::view-transition-old(view){animation:vt-out .12s ease-in both}
-::view-transition-new(view){animation:vt-in .26s var(--ease) both}
-@keyframes vt-out{to{opacity:0}}
-@keyframes vt-in{from{opacity:0;transform:translateY(10px)}}
-[data-slide=next]::view-transition-new(view){animation-name:vt-next}
-[data-slide=prev]::view-transition-new(view){animation-name:vt-prev}
-@keyframes vt-next{from{opacity:0;transform:translateX(-28px)}}
-@keyframes vt-prev{from{opacity:0;transform:translateX(28px)}}
-
 /* الأغاني */
 .feed{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:10px}
 .feed .go{display:flex;align-items:center;gap:8px}
@@ -845,7 +833,7 @@ mark{background:light-dark(#ffd98a,#7a5b12);color:var(--ink);border-radius:4px;p
   .chart{height:150px}
 }
 [data-still] *,[data-still] ::before,[data-still] ::after{animation:none!important;transition:none!important}
-@media(prefers-reduced-motion:reduce){*,::before,::after,::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important;transition:none!important}}
+@media(prefers-reduced-motion:reduce){*,::before,::after{animation:none!important;transition:none!important}}
 
 /* قبل النوم: خطة بكرة، وفرّغ راسك، واللي يطلع منها في "اليوم" */
 .wakes{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:16px 0}

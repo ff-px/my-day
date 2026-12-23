@@ -55,7 +55,8 @@ const kept = p => {
   let told = false;
   writes++;
   p.then(end, e => { end(); if (told) failed(e); });
-  return local ? Promise.race([p, new Promise(r => setTimeout(() => { told = true; r('later'); }, navigator.onLine === false ? 0 : 2500))]) : timed(p);
+  // انكتب على الجهاز، فما نوقفك تنتظر رد السيرفر. نعطيه لحظة بس عشان لو رفض يطلع لك السبب في مكانه
+  return local ? Promise.race([p, new Promise(r => setTimeout(() => { told = true; r('later'); }, navigator.onLine === false ? 0 : 400))]) : timed(p);
 };
 
 // Firebase يرفض أي رمز أقصر من 6 خانات، فنكمل الرمز القصير ببادئة ثابتة. البادئة مو سر ولا تزيد قوة الرمز.

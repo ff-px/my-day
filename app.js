@@ -1,20 +1,20 @@
 import config from './config.js?v=4';
-import { onUser, enter, reset, leave, resetEmail, setPass, dbFor, saving, passed, verify, forget, remind, stays, onFail, login, revoke, lastCopy, keepCopy, wipe } from './store.js?v=35';
-import { DAYS, MON, pad, iso, D, plus, diff, today, nowTime, t12, span, dlong, dshort, days, away, weekStart, REP, repeats, inWeeks, occurs, times, repText, mins, clockOf, slot, clash, free, spread } from './days.js?v=35';
-import { norm, wordsOf, score, paint } from './search.js?v=35';
-import pages from './pages.js?v=35';
-import desk, { stickers, stick } from './desk.js?v=35';
-import night, { nextDay, sort, as } from './night.js?v=35';
-import { stock, trial, pin, current, tidy } from './update.js?v=35';
-import { merge, parse, needsOk } from './inbox.js?v=35';
-import { read } from './sentence.js?v=35';
-import { ratios, num } from './ratios.js?v=35';
-import { rewriteText, deckText, cvText, storyText, readRewrite } from './training.js?v=35';
-import { pack, unpack } from './backup.js?v=35';
-import { nudgeText, postDraft, postPrompt, finished, prepText, readPoints, askLink, askFits } from './words.js?v=35';
-import { islamic, matches, newsPrompt, isNews } from './occasions.js?v=35';
-import * as M from './music.js?v=35';
-import { plan, SPAN, works, address, unplug } from './alerts.js?v=35';
+import { onUser, enter, reset, leave, resetEmail, setPass, dbFor, saving, passed, verify, forget, remind, stays, onFail, login, revoke, lastCopy, keepCopy, wipe } from './store.js?v=36';
+import { DAYS, MON, pad, iso, D, plus, diff, today, nowTime, minute, t12, span, dlong, dshort, days, away, weekStart, REP, repeats, inWeeks, occurs, times, repText, mins, clockOf, slot, clash, free, spread } from './days.js?v=36';
+import { norm, wordsOf, score, paint } from './search.js?v=36';
+import pages from './pages.js?v=36';
+import desk, { stickers, stick } from './desk.js?v=36';
+import night, { nextDay, sort, as } from './night.js?v=36';
+import { stock, trial, pin, current, tidy } from './update.js?v=36';
+import { merge, parse, needsOk } from './inbox.js?v=36';
+import { read } from './sentence.js?v=36';
+import { ratios, num } from './ratios.js?v=36';
+import { rewriteText, deckText, cvText, storyText, readRewrite } from './training.js?v=36';
+import { pack, unpack } from './backup.js?v=36';
+import { nudgeText, postDraft, postPrompt, finished, prepText, readPoints, askLink, askFits } from './words.js?v=36';
+import { islamic, matches, newsPrompt, isNews } from './occasions.js?v=36';
+import * as M from './music.js?v=36';
+import { plan, SPAN, works, address, unplug } from './alerts.js?v=36';
 
 const VERSION = Number(new URL(import.meta.url).searchParams.get('v'));
 const $ = id => document.getElementById(id);
@@ -135,6 +135,19 @@ const got = {}, fresh = {}; // got: وصلنا شي نعرضه ونعدله، و
 let bin = [], gadgets = [], me = ''; // سلة المحذوفات، والأجهزة الداخلة، ورقم دخول هذا الجهاز
 let db = null, sel = today(), ym = sel.slice(0, 7);
 
+// الجواب ينحفظ لين تتغير بياناته أو تتغير الدقيقة، لأن نفس القايمة تنحسب عشرات المرات في الرسمة الوحدة. اللي ياخذها ما يعدل عليها، يرتب نسخة منها
+const memo = (f, ...cols) => {
+  let key = [], kept = new Map();
+  return (x = '') => {
+    const now = [minute(), feed, ...cols.map(c => data[c])];
+    if (now.some((v, i) => v !== key[i])) { key = now; kept = new Map(); }
+    if (!kept.has(x)) kept.set(x, f(x));
+    return kept.get(x);
+  };
+};
+const order = (a, b) => a < b ? -1 : a > b ? 1 : 0; // للتواريخ والأوقات، أسرع بكثير من localeCompare
+const AR = new Intl.Collator('ar');
+
 const over = (e, s) => {
   const t = today();
   if (s !== t) return s < t;
@@ -156,7 +169,7 @@ const findNext = e => {
   if (!repeats(e)) return over(e, e.date) ? null : e.date;
   return times(e, today(), 2).find(s => !over(e, s)) || null;
 };
-const byTime = (a, b) => (a.time || a.start || '').localeCompare(b.time || b.start || '');
+const byTime = (a, b) => order(a.time || a.start || '', b.time || b.start || '');
 // المناسبات الإسلامية ومباريات النصر: مو من بياناتك، وتقدر تخفيها من الإعدادات
 let feed = {}, fixedAt = '', islam = [], games = [];
 const shows = k => (data.prefs.find(p => p.id === 'site')?.[k] ?? !(DEMO && k === 'match')) !== false;
@@ -167,12 +180,12 @@ function fixed() {
 async function loadFeed() {
   try { const r = await fetch('nassr.json', { cache: 'no-cache' }); if (r.ok) { feed = await r.json(); fixedAt = ''; draw(); tellLater(); } } catch { /* المناسبات تنحسب بدونه، والمباريات تطلع مع أول اتصال */ }
 }
-const eventsOn = s => [...data.events, ...fixed()].filter(e => occurs(e, s)).sort(byTime);
-const classesOn = n => data.classes.filter(c => +c.day === n).sort(byTime);
-const coming = () => data.events.map(e => ({ e, s: nextOf(e) })).filter(x => x.s).sort((a, b) => a.s.localeCompare(b.s) || byTime(a.e, b.e));
-const byDue = (a, b) => String(a.due || '').localeCompare(String(b.due || ''));
-const waiting = () => data.replies.filter(r => !r.done && !r.wait).sort(byDue); // عليّ أرد
-const awaiting = () => data.replies.filter(r => !r.done && r.wait).sort(byDue); // أنتظر ردهم
+const eventsOn = memo(s => [...data.events, ...fixed()].filter(e => occurs(e, s)).sort(byTime), 'events', 'prefs');
+const classesOn = memo(n => data.classes.filter(c => +c.day === n).sort(byTime), 'classes');
+const coming = memo(() => data.events.map(e => ({ e, s: nextOf(e) })).filter(x => x.s).sort((a, b) => order(a.s, b.s) || byTime(a.e, b.e)), 'events');
+const byDue = (a, b) => order(String(a.due || ''), String(b.due || ''));
+const waiting = memo(() => data.replies.filter(r => !r.done && !r.wait).sort(byDue), 'replies'); // عليّ أرد
+const awaiting = memo(() => data.replies.filter(r => !r.done && r.wait).sort(byDue), 'replies'); // أنتظر ردهم
 const repliesOn = s => [...waiting(), ...awaiting()].filter(r => s === today() ? r.due <= s : s > today() && r.due === s);
 const catOf = o => o.cat ? data.cats.find(c => c.id === o.cat) : null;
 const tint = c => 'c-' + (COLORS[c] ? c : 'gray');
@@ -264,7 +277,7 @@ const mixRow = m => `<li${mixOn?.id === m.id && (guestSong || M.state().now) ? '
 /* المشاريع والملفات */
 const web = u => /^https:\/\//i.test(u || '');
 const stepsOf = p => Array.isArray(p.steps) ? p.steps : [];
-const active = () => data.projects.filter(p => (p.state || 'active') === 'active').sort((a, b) => (a.due || '9').localeCompare(b.due || '9') || String(a.title).localeCompare(String(b.title), 'ar'));
+const active = memo(() => data.projects.filter(p => (p.state || 'active') === 'active').sort((a, b) => order(a.due || '9', b.due || '9') || AR.compare(String(a.title), String(b.title))), 'projects');
 const projectsOn = s => active().filter(p => p.due === s);
 const dueNote = p => { if (!p.due) return ''; const n = diff(today(), p.due); return p.state === 'done' ? 'التسليم ' + dshort(p.due) : n < 0 ? `<span class="late">فات تسليمه ${away(n)}</span>` : 'التسليم ' + away(n); };
 const bar = p => { const all = stepsOf(p), n = all.filter(x => x.done).length; return all.length ? `<div class="prog" role="img" aria-label="خلص ${n} من ${all.length}"><i style="width:${n / all.length * 100}%"></i></div><small>${n} من ${all.length} خطوات</small>` : '<small>بدون خطوات للحين</small>'; };
@@ -309,7 +322,7 @@ const pendCard = x => {
 const pendBox = () => pending.length ? `<section class="box wait"><div class="head"><h2>ينتظر موافقتك (${pending.length})</h2>${pending.length > 1 ? '<button type="button" class="sq" id="okall">أضف الكل</button>' : ''}</div><p class="calm">هذي جت من محادثتك مع كلاود، وما تدخل جدولك إلا إذا وافقت.</p><div class="cards">${pending.map(pendCard).join('')}</div></section>` : '';
 
 /* العادات: كل عادة تحفظ أيامها، والأسبوع يبدأ الأحد */
-const inWeek = (h, start) => (h.done || []).filter(d => d >= start && d <= plus(start, 6)).length;
+const inWeek = (h, start) => { const end = plus(start, 6); return (h.done || []).filter(d => d >= start && d <= end).length; };
 function streak(h) {
   const did = new Set(h.done || []), goal = +h.goal || 7;
   let n = 0;
@@ -359,7 +372,7 @@ const canInstall = () => !matchMedia('(display-mode:standalone)').matches && !na
 const isApple = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
 const swiped = () => { try { return !!localStorage.getItem('my-day-swiped'); } catch { return true; } };
-const PG = pages({ data, esc, icon, btn, join, empty, stepsOf, active, waiting, awaiting, eventsOn, classesOn, projectsOn, projOf, catOf, emailOf, namesOf, norm, ripe, isWith, nextOf, over, tone, kindOf, mailDay, rich, swiped, hoursText: n => hours(n), dawn: () => NIGHT.dawn() });
+const PG = pages({ memo, order, data, esc, icon, btn, join, empty, stepsOf, active, waiting, awaiting, eventsOn, classesOn, projectsOn, projOf, catOf, emailOf, namesOf, norm, ripe, isWith, nextOf, over, tone, kindOf, mailDay, rich, swiped, hoursText: n => hours(n), dawn: () => NIGHT.dawn() });
 const NIGHT = night({ data, esc, icon, stick, join, eventBtn, btn, eventsOn, classesOn, stepsOf, todos: PG.todos, told: () => !!alerts().on, clashes: v => clash(solid(v), taken4(v.date)) });
 const DESK = desk({ data, got, TABS, FIRST, GROUPS, PG, esc, icon, btn, join, eventBtn, catTag, range, eventsOn, classesOn, projectsOn, repliesOn, coming, waiting, active, nextExams, kindOf, pending: () => pending, isDark: () => isDark() });
 // اللي انحذف ورجع من جهاز ثاني ما يطلع في السلة
@@ -514,7 +527,7 @@ ${list.some(l => l.formal) ? `<div class="kinds switch" role="group" aria-label=
     if (id && got.people) return head('الأشخاص') + '<div class="empty"><p>هذا الشخص محذوف.</p><a href="#people">ارجع للأشخاص</a></div>';
     if (!data.people.length) return head('الأشخاص') + empty('ما أضفت أحد للحين.', 'person');
     const weight = p => { const b = between(p); return b.replies.length * 100 + b.events.length; };
-    const list = data.people.map(p => [weight(p), p]).sort((a, b) => b[0] - a[0] || String(a[1].name).localeCompare(String(b[1].name), 'ar'));
+    const list = data.people.map(p => [weight(p), p]).sort((a, b) => b[0] - a[0] || AR.compare(String(a[1].name), String(b[1].name)));
     const cards = l => `<div class="cards">${l.map(x => personCard(x[1])).join('')}</div>`, busy = list.filter(x => x[0]), rest = list.filter(x => !x[0]);
     return head('الأشخاص') + (busy.length ? `<h3 class="group">بينكم شي مهم</h3>${cards(busy)}` : '') + (rest.length ? `<h3 class="group">${busy.length ? 'الباقين' : 'ما فيه شي مفتوح مع أحد'}</h3>${cards(rest)}` : '');
   },
@@ -538,7 +551,7 @@ ${list.some(l => l.formal) ? `<div class="kinds switch" role="group" aria-label=
   music(id) {
     const mix = id && data.mixes.find(x => x.id === id);
     if (mix) return mixPage(mix);
-    const all = songs(), mixes = [...data.mixes].sort((a, b) => String(a.title).localeCompare(String(b.title), 'ar')), own = all.filter(plays), apps = all.filter(t => !plays(t));
+    const all = songs(), mixes = [...data.mixes].sort((a, b) => AR.compare(String(a.title), String(b.title))), own = all.filter(plays), apps = all.filter(t => !plays(t));
     return head('الأغاني') + `<div class="feed"><button type="button" class="go" id="upload">${icon('upload')}ارفع من جهازك</button><form class="inline" data-form="song"><label for="newsong">رابط أغنية</label><input id="newsong" type="text" inputmode="url" dir="ltr" autocomplete="off" enterkeyhint="go" placeholder="https://"><button class="sq">أضف الرابط</button></form></div>
 <p class="calm">الملفات تنحفظ في هذا الجهاز فقط، والروابط تطلع لك في كل أجهزتك.</p>`
       + (all.length || mixes.length ? `<div class="head sec"><h2>البلاي ليست</h2><button type="button" class="sq" data-new="mix">بلاي ليست جديدة</button></div>` + (mixes.length ? `<ul class="songs">${mixes.map(mixRow).join('')}</ul>` : '<p class="calm">اختر أغاني وحطها مع بعض، وتشتغل وتتكرر لين توقفها.</p>') : '')
@@ -551,7 +564,7 @@ ${list.some(l => l.formal) ? `<div class="kinds switch" role="group" aria-label=
     if (!own.length) return head('روابط تهمني') + empty('ما حفظت روابط للحين.', 'link');
     const groups = {};
     own.forEach(l => (groups[' ' + (l.group || '')] ??= []).push(l));
-    return head('روابط تهمني') + Object.keys(groups).sort().map(k => `<h3 class="group" style="margin-bottom:10px">${esc(k.trim() || 'عام')}</h3><div class="cards">${groups[k].sort((a, b) => String(a.title).localeCompare(String(b.title), 'ar')).map(linkCard).join('')}</div>`).join('');
+    return head('روابط تهمني') + Object.keys(groups).sort().map(k => `<h3 class="group" style="margin-bottom:10px">${esc(k.trim() || 'عام')}</h3><div class="cards">${groups[k].sort((a, b) => AR.compare(String(a.title), String(b.title))).map(linkCard).join('')}</div>`).join('');
   }
 };
 
@@ -690,19 +703,23 @@ function broken(at, e) {
   return `<section class="broken" role="alert">${icon('warn')}<h2>هذي الصفحة فيها عطل</h2><p>باقي الموقع شغال، وبياناتك ما انمست.</p><div class="acts"><button type="button" class="go" id="retry">جرّب مرة ثانية</button><button type="button" class="sq" id="copyfault">انسخ التفاصيل لكلاود</button></div></section><h3 class="group flat">كمّل شغلك من هنا</h3><div class="tiles open">${TABS.filter(([id]) => ['today', 'calendar', 'agenda', 'tasks'].includes(id) && id !== at).slice(0, 3).map(([id, name]) => `<a class="item" href="#${id}">${icon(id)}<span>${name}</span></a>`).join('')}</div>`;
 }
 // آخر شي مرسوم: لو ما تغير شي ما نعيد رسم الصفحة
-let shown = '', shownAt = '', queued = false, redraw = false;
-// تحديثات كثيرة ورا بعض ترسم مرة وحدة
+let shown = '', shownAt = '', queued = false, redraw = false, drawnAt = -1e3;
+// تحديثات كثيرة ورا بعض ترسم مرة وحدة، وبين الرسمة والثانية راحة عشان ما تعلق الصفحة وهي تحمّل
 function draw() {
   if (queued) return;
   queued = true;
   let ran = false;
   const run = () => { if (ran) return; ran = true; queued = false; render(); };
-  requestAnimationFrame(run); setTimeout(run, 120);
+  const rest = drawnAt + 150 - performance.now();
+  if (rest > 0) setTimeout(run, rest); else { requestAnimationFrame(run); setTimeout(run, 120); }
 }
 
 // التنقل ينرسم إذا تغير بس، عشان ما يضيع التركيز وأنت تتنقل بلوحة المفاتيح
 const placed = {};
 const put = (id, html) => { if (placed[id] !== html) $(id).innerHTML = placed[id] = html; };
+// الأدراج مسكرة أغلب الوقت، فما تنرسم إلا وهي مفتوحة أو وقت ما تفتحها
+const here = () => $('q').value.trim() ? '' : { meet: 'agenda', trash: 'prefs' }[tab()] || tab(); // وأنت تبحث ما فيه قسم مفتوح
+const drawMenu = () => { put('more', DESK.menu()); DESK.mark($('more'), here()); };
 // عنوان الصفحة فوق في الشريط. وإذا الصفحة كاتبته في أولها ما نكرره
 function entitle() {
   const q = $('q').value.trim(), t = { meet: 'agenda', trash: 'prefs' }[tab()] || tab(), name = q ? 'البحث' : t === 'today' ? DESK.dateText() : TABS.find(x => x[0] === t)[1];
@@ -714,16 +731,17 @@ function entitle() {
 function render() {
   // ما نبدل الصفحة وأنت تسحب، ولا وأنت تختار وقت القومة
   if (lift?.on || swipe?.on || document.activeElement?.id === 'wake' && location.hash === shownAt) return void (redraw = true);
-  redraw = false;
-  const a = document.activeElement, keep = a?.dataset?.day ? `[data-day="${a.dataset.day}"]` : a?.dataset?.mv ? `[data-mv="${a.dataset.mv}"]` : a?.dataset?.tick ? `[data-tick="${CSS.escape(a.dataset.tick)}"][data-day-of="${a.dataset.dayOf}"]` : a?.dataset?.shade ? `[data-shade="${a.dataset.shade}"]` : '', at = tab(), t = { meet: 'agenda', trash: 'prefs' }[at] || at, q = $('q').value.trim(), w = waiting().length;
+  redraw = false; drawnAt = performance.now();
+  const a = document.activeElement, keep = a?.dataset?.day ? `[data-day="${a.dataset.day}"]` : a?.dataset?.mv ? `[data-mv="${a.dataset.mv}"]` : a?.dataset?.tick ? `[data-tick="${CSS.escape(a.dataset.tick)}"][data-day-of="${a.dataset.dayOf}"]` : a?.dataset?.shade ? `[data-shade="${a.dataset.shade}"]` : '', at = tab(), q = $('q').value.trim();
   // اللي تكتبه في خانات الصفحة يبقى لو تحدثت البيانات وأنت تكتب
   const typed = [...$('view').querySelectorAll('.inline input,#brain')].map(x => [x.id, x.value, x === a && [x.selectionStart, x.selectionEnd]]);
   if (got.prefs && ROOT.dataset.shade !== shade()) { ROOT.dataset.shade = shade(); paintTheme(); }
   if (got.prefs && !DEMO) try { localStorage.setItem('shade', shade()); } catch {}
-  const here = q ? '' : t; // وأنت تبحث ما فيه قسم مفتوح
   $('bnum').textContent = new Date().getDate();
-  put('nav', DESK.side(here)); put('top', DESK.top(here)); put('tabs', DESK.tabs(here)); put('more', DESK.menu(here));
-  $('names').innerHTML = data.people.map(p => `<option value="${esc(p.name)}">`).join('');
+  put('nav', DESK.side()); put('top', DESK.top()); put('tabs', DESK.tabs());
+  for (const id of ['nav', 'top', 'tabs']) DESK.mark($(id), here());
+  if ($('more').open) drawMenu();
+  put('names', data.people.map(p => `<option value="${esc(p.name)}">`).join(''));
   let html;
   try { html = q ? find(q) : V[at](sub()); } catch (e) { html = broken(at, e); }
   const stuck = held(), sign = html + stuck.join();
@@ -736,6 +754,8 @@ function render() {
   if (opened?.size) for (const d of $('view').querySelectorAll('details')) if (opened.has(name(d))) d.open = true;
   if (q) paint($('view'), wordsOf(q).slice(0, 8));
   for (const key of stuck) tagHeld(key);
+  // وأنت تسحب موعد في التقويم الصفحة تثبت. المستمع على التقويم بس، عشان نزول باقي الصفحات ما ينتظر الكود
+  $('plot')?.addEventListener('touchmove', e => { if (lift?.on) e.preventDefault(); }, { passive: false });
   if (at === 'calendar' && calBy === 'hours' && !same) toHour();
   for (const [id, v, at] of typed) { const x = $(id); if (!x) continue; if (v) x.value = v; if (at) { x.focus({ preventScroll: true }); x.setSelectionRange(...at); } }
   if (keep) $('view').querySelector(keep)?.focus({ preventScroll: true });
@@ -745,9 +765,10 @@ function render() {
 const calmly = () => 'still' in ROOT.dataset || matchMedia('(prefers-reduced-motion:reduce)').matches;
 // حركة خفيفة عند الانتقال، ومن غيرها إذا المتصفح أو إعدادات الجهاز ما تبيها
 function move(fn, slide) {
-  if (!document.startViewTransition || document.hidden || calmly() || guestSong) return fn(); // الحركة تجمّد فيديو المشغل الصغير
-  if (slide) ROOT.dataset.slide = slide; else delete ROOT.dataset.slide;
-  document.startViewTransition(fn).finished.catch(() => {}).then(() => delete ROOT.dataset.slide);
+  fn();
+  if (document.hidden || calmly()) return;
+  // مو startViewTransition: كانت تصور الصفحة كلها وتضيّع أي ضغطة لين تخلص الحركة
+  $('view').animate([{ opacity: .2, transform: slide ? `translateX(${slide === 'next' ? -28 : 28}px)` : 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 190, easing: 'cubic-bezier(.2,.8,.2,1)' });
 }
 function go(n) {
   move(() => {
@@ -789,11 +810,12 @@ const offline = () => navigator.onLine === false;
 // ما نعلّم على الشي إلا إذا طول، لأن الحفظ العادي يوصل في أقل من ثانيتين
 const held = () => [...unsent].filter(([, at]) => offline() || Date.now() - at > 2500).map(x => x[0]);
 function hold(col, docs) {
-  const now = new Set(docs.filter(x => x.metadata?.hasPendingWrites).map(x => col + '/' + x.id));
+  const now = new Set(docs.filter(x => x.metadata?.hasPendingWrites).map(x => col + '/' + x.id)), was = held().join();
   for (const k of unsent.keys()) if (k.startsWith(col + '/') && !now.has(k)) unsent.delete(k);
   for (const k of now) if (!unsent.has(k)) unsent.set(k, Date.now());
   clearTimeout(holdTimer);
   if (unsent.size) holdTimer = setTimeout(draw, 2600);
+  return was !== held().join(); // تغير شي معلّم في الصفحة؟
 }
 function tagHeld(key) {
   const [col, id] = [key.slice(0, key.indexOf('/')), key.slice(key.indexOf('/') + 1)], q = CSS.escape(id), h = CSS.escape(encodeURIComponent(id));
@@ -811,6 +833,17 @@ for (const x of ['online', 'offline']) addEventListener(x, () => { if (!$('app')
 /* ---------- الإضافة والتعديل ---------- */
 let cur = null, busy = false;
 const NOTYET = 'لحظة، نحدّث بياناتك. جرّب بعد ثواني.';
+// أول ما يفتح الموقع ننتظر آخر نسخة من السيرفر قبل أي حفظ. اللي تضغطه في هذي الثواني ينتظر معنا وما يضيع
+let waits = [];
+const soon = () => db ? Promise.resolve(true) : new Promise(ok => { waits.push(ok); setTimeout(ok, 9000, false); });
+const letIn = ok => waits.splice(0).forEach(f => f(ok));
+// الشاشة تتغير مع الضغطة نفسها، والحفظ يكمل وراها. ترجع دالة تلغي التغيير لو ما انحفظ
+function showNow(col, id, v) {
+  const old = data[col].find(x => x.id === id);
+  data[col] = old ? data[col].map(x => x === old ? { ...x, ...v } : x) : [...data[col], { ...v, id }];
+  render();
+  return () => { if (old) data[col] = data[col].map(x => x.id === id ? old : x); else data[col] = data[col].filter(x => x.id !== id); shown = ''; render(); };
+}
 const why = e => e?.code === 'timeout' ? 'الاتصال ضعيف وما تأكد الحفظ. شيّك القائمة قبل ما تعيد.' : 'ما انحفظ. تأكد من الاتصال وجرّب مرة ثانية.';
 const ferr = t => { $('ferr').hidden = !t; $('ferr').textContent = t || ''; };
 const bare = (col, id) => { const { id: _, ...o } = data[col].find(x => x.id === id) || {}; return o; };
@@ -973,7 +1006,14 @@ async function save() {
   if (col === 'replies') { v.done = false; v.wait = type === 'wait'; }
   if (v.until && v.until <= v.date) return ferr('تاريخ النهاية لازم يكون بعد البداية.');
   if (v.until && v.repeat && v.repeat !== 'none') return ferr('الفترة اللي لها نهاية ما تتكرر. اختر واحد منهم.');
-  if (!db) return ferr(NOTYET);
+  if (!db) {
+    const mine = cur;
+    busy = true; $('save').disabled = true; ferr('لحظة، نجيب آخر بياناتك…');
+    const ok = await soon();
+    busy = false; if ($('save')) $('save').disabled = false;
+    if (cur !== mine || !$('dlg').open) return;
+    if (!ok) return ferr(NOTYET);
+  }
   busy = true; $('save').disabled = true; ferr();
   if (type === 'file' && !cur.box) {
     const was = id ? bare(col, id) : {};
@@ -1127,13 +1167,14 @@ async function saveFormal() {
 }
 async function quiet(col, id, v) {
   if (!db) return toast(NOTYET);
-  try { await db.doc(col + '/' + id).set({ ...bare(col, id), ...v }); } catch (e) { toast(why(e)); shown = ''; render(); }
+  const all = { ...bare(col, id), ...v }, undo = showNow(col, id, v);
+  try { await db.doc(col + '/' + id).set(all); } catch (e) { toast(why(e)); undo(); }
 }
 // back: شي ثاني يرجع مع التراجع
 async function patch(col, id, v, msg, back) {
   if (!db) return toast(NOTYET);
-  const ref = db.doc(col + '/' + id), old = bare(col, id);
-  try { await ref.set({ ...old, ...v }); toast(msg, () => { ref.set(old).catch(e => toast(why(e))); back?.(); }); } catch (e) { toast(why(e)); }
+  const ref = db.doc(col + '/' + id), old = bare(col, id), undo = showNow(col, id, v);
+  try { await ref.set({ ...old, ...v }); toast(msg, () => { ref.set(old).catch(e => toast(why(e))); back?.(); }); } catch (e) { toast(why(e)); undo(); }
 }
 
 /* ---------- المهام ---------- */
@@ -1691,7 +1732,7 @@ $('dlg').addEventListener('close', () => { cur = null; });
 $('pick').addEventListener('change', e => { const f = e.target.files[0]; if (f) openBackup(f); e.target.value = ''; });
 $('add').addEventListener('click', () => add(NEW_ON[tab()] || 'appt'));
 $('ask').addEventListener('click', () => ask());
-$('q').addEventListener('input', render);
+$('q').addEventListener('input', draw);
 $('q').addEventListener('blur', () => $('q').classList.remove('out'));
 $('q').addEventListener('keydown', e => {
   if (e.key === 'Escape' && $('q').value) { e.preventDefault(); $('q').value = ''; render(); }
@@ -1709,7 +1750,7 @@ document.addEventListener('click', e => {
     if ($('more').open) $('more').close();
     $('q').classList.remove('out');
     if ($('q').value) { $('q').value = ''; render(); }
-  } else if (e.target.closest('#moreb')) $('more').showModal();
+  } else if (e.target.closest('#moreb')) { drawMenu(); $('more').showModal(); }
   else if (e.target.closest('.plus')) $('add').click();
   else if (e.target.closest('.find')) { $('more').close(); $('q').classList.add('out'); $('q').focus(); } // يطلع حتى لو الجوال ما فتح الكيبورد لحاله
   else if (e.target.closest('.asks')) { $('more').close(); ask(); }
@@ -1717,15 +1758,29 @@ document.addEventListener('click', e => {
   else if (e.target.closest('.theme')) {
     const t = isDark() ? 'light' : 'dark';
     if (!DEMO) try { localStorage.setItem('theme', t); } catch {}
-    move(() => { ROOT.dataset.theme = t; paintTheme(); });
+    ROOT.dataset.theme = t; paintTheme();
   }
 });
 $('more').addEventListener('click', e => { if (e.target === $('more')) $('more').close(); });
 matchMedia('(prefers-color-scheme:dark)').addEventListener('change', paintTheme);
 $('view').addEventListener('change', e => { if (e.target.id === 'alerthide') quiet('prefs', 'alerts', { hide: e.target.checked }); else if (e.target.dataset.look) setLook({ [e.target.dataset.look]: e.target.checked }); else if (e.target.dataset.show) quiet('prefs', 'site', { [e.target.dataset.show]: e.target.checked }); });
-$('view').addEventListener('click', e => {
+// أزرار تغير بياناتك: لو ضغطتها والموقع توه يفتح، تنتظر لين توصل البيانات وبعدها تشتغل لحالها
+const WRITES = ['tick', 'finish', 'tmr', 'undone', 'top', 'done', 'later', 'step', 'unstep', 'point', 'unpoint', 'pack', 'unpack', 'first', 'wake', 'flip', 'skip', 'spread', 'fill', 'ok', 'no', 'hint', 'back2'];
+$('view').addEventListener('click', async e => {
   const b = e.target.closest('button');
   if (!b) return;
+  if (!db && WRITES.some(k => k in b.dataset)) {
+    const at = location.hash, was = b.getAttribute('aria-pressed');
+    b.disabled = true; b.setAttribute('aria-busy', true);
+    const ok = await soon();
+    b.disabled = false; b.removeAttribute('aria-busy');
+    if (!ok) return toast(NOTYET);
+    // انتقلت لصفحة ثانية، أو العادة تعلمت من جهاز ثاني؟ ما نقلبها
+    if (location.hash !== at || b.dataset.tick && String(!!data.habits.find(h => h.id === b.dataset.tick)?.done?.includes(b.dataset.dayOf)) !== was) return;
+  }
+  press(b);
+});
+function press(b) {
   const s = b.dataset;
   if (s.tick) {
     const did = new Set(data.habits.find(h => h.id === s.tick)?.done || []);
@@ -1829,7 +1884,7 @@ $('view').addEventListener('click', e => {
   else if (b.id === 'openanyway') openAnyway();
   else if (s.edit === 'tunes') { const o = M.tunes.find(x => x.id === s.id); if (o) open('tune', o.id, o); }
   else if (s.edit) { const o = data[s.edit].find(x => x.id === s.id); if (o) open(s.edit === 'events' ? kindOf(o) : s.edit === 'replies' ? (o.wait ? 'wait' : 'reply') : TYPE_OF[s.edit], o.id, o); }
-});
+}
 $('view').addEventListener('input', e => { if (e.target.id === 'brain') { setBrain(e.target.value); paintHead(); } });
 $('view').addEventListener('change', e => {
   const x = e.target;
@@ -1840,14 +1895,14 @@ $('view').addEventListener('change', e => {
   $('view').querySelector('.near em').textContent = 'قم ' + t12(x.value);
 });
 $('view').addEventListener('focusout', e => { if (e.target.id === 'wake') setTimeout(() => { if (redraw) render(); }, 300); });
-$('view').addEventListener('submit', e => {
+$('view').addEventListener('submit', async e => {
   const f = e.target.closest('[data-form]');
   if (!f) return;
   e.preventDefault();
   const x = f.querySelector('input'), text = x.value.trim();
   if (!text) return x.focus();
-  if (!db) return toast(NOTYET);
   x.value = '';
+  if (!db && !await soon()) { x.value = text; return toast(NOTYET); }
   if (f.dataset.form === 'news') return ask(newsPrompt(text));
   if (f.dataset.form === 'song') return addSong(text);
   if (f.dataset.form === 'quick') { add('appt'); $('say').value = text; fromText(text); }
@@ -1877,12 +1932,11 @@ $('view').addEventListener('touchmove', e => {
   if (!swipe) return;
   const dx = e.touches[0].clientX - swipe.x, dy = e.touches[0].clientY - swipe.y;
   if (!swipe.on) { if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) { swipe = null; return; } if (Math.abs(dx) < 12 || Math.abs(dx) < 1.4 * Math.abs(dy)) return; swipe.on = true; }
-  e.preventDefault();
-  swipe.dx = dx;
+  swipe.dx = dx; // الصفحة ما تنزل معها، لأن .swipe في style.css فيها touch-action:pan-y
   swipe.li.dataset.go = dx > 0 ? 'done' : 'later';
   swipe.li.toggleAttribute('data-sure', Math.abs(dx) > FAR);
   swipe.top.style.transform = `translateX(${Math.sign(dx) * Math.min(Math.abs(dx), FAR + Math.max(0, Math.abs(dx) - FAR) * .35)}px)`;
-}, { passive: false });
+}, { passive: true });
 function endSwipe(e) {
   if (!swipe?.on) { swipe = null; return; }
   const { li, top, dx } = swipe, key = li.dataset.sw, sure = Math.abs(dx) > FAR && e.type === 'touchend';
@@ -1943,7 +1997,6 @@ addEventListener('pointermove', e => {
   if (!lift.scroll) lift.scroll = setInterval(() => { const d = lift.y < 90 ? -9 : lift.y > innerHeight - 110 ? 9 : 0; if (d) { scrollBy(0, d); carry(lift.x, lift.y); } }, 16);
   carry(e.clientX, e.clientY);
 });
-$('view').addEventListener('touchmove', e => { if (lift?.on) e.preventDefault(); }, { passive: false });
 $('view').addEventListener('contextmenu', e => { if (lift && e.target.closest('[data-drag]')) e.preventDefault(); });
 function letGo(e) {
   if (!lift || e.pointerId !== lift.id) return;
@@ -1990,7 +2043,7 @@ addEventListener('hashchange', () => {
   if (d) { stay = true; history.forward(); if (d === $('paper') || d === $('player') || d === $('dlg') && draft() === was) d.close(); return; }
   if ($('more').open) $('more').close();
   if (location.hash !== '#night/empty') slept = null;
-  move(render); scrollTo(0, 0);
+  scrollTo(0, 0); move(render);
 });
 let last = today();
 setInterval(() => { if (today() !== last) { if (sel === last) { sel = today(); ym = sel.slice(0, 7); } last = today(); render(); } }, 30000);
@@ -2026,7 +2079,7 @@ async function receive(docs) {
   }
   // لو وصل نفس البند مرتين، نعرض الأحدث
   pending = wait.filter((x, i) => !wait.some((o, j) => j !== i && o.type === x.type && o.id === x.id && (o.next.received > x.next.received || (o.next.received === x.next.received && j > i))));
-  render();
+  draw();
 }
 
 /* ---------- الدخول ---------- */
@@ -2148,7 +2201,7 @@ const show = id => { for (const x of ['boot', 'gate', 'app']) $(x).hidden = x !=
 function stop(keep) {
   turn++;
   subs.forEach(f => f());
-  subs = []; db = null; pending = []; boxed = []; bin = []; gadgets = []; me = ''; trouble = '';
+  subs = []; db = null; letIn(false); pending = []; boxed = []; bin = []; gadgets = []; me = ''; trouble = '';
   unsent.clear(); clearTimeout(holdTimer); clearTimeout(copyTimer);
   for (const c in data) { if (!keep) data[c] = []; delete got[c]; delete fresh[c]; delete gone[c]; }
   brain = ''; slept = null; picked.clear();
@@ -2199,11 +2252,13 @@ function start(user) {
   };
   // التعديل يبدأ بعد ما توصل آخر نسخة من السيرفر، عشان ما نكتب فوق شي تغير من جهاز ثاني. وبدون نت نكتفي بنسخة الجهاز
   let inbox = null;
+  const laid = {}; // وصلت وانعرضت
   function ready() {
     const whole = all.every(c => fresh[c]);
     if (!db && (whole || stays() && all.every(c => seen[c]) && (offline() || Date.now() - began > 6000))) {
       for (const c of all) got[c] = 1;
       db = live; clearTimeout(slow); trouble = '';
+      letIn(true);
       setTimeout(take);
       arrive(user, live, now);
     }
@@ -2220,12 +2275,18 @@ function start(user) {
     const list = s.docs.map(x => ({ ...x.data(), id: x.id }));
     // أول ما يفتح ونسخة الجهاز ما وصلت للحين، نخلي اللي معروض
     if (s.metadata.fromCache && !list.length && !seen[c] && data[c].length && !offline()) { seen[c] = 1; return ready(); }
-    seen[c] = 1;
-    data[c] = list.filter(x => !x.gone);
-    gone[c] = Object.fromEntries(list.filter(x => x.gone).map(x => [x.id, x]));
-    hold(c, s.docs);
+    // كل حفظ يوصلنا مرتين: وقت ما ينكتب، ووقت ما يأكده السيرفر. والثانية ما فيها شي جديد، فما نعيد الرسم عشانها
+    const moved = !laid[c] || !s.docChanges || s.docChanges().length > 0, first = !s.metadata.fromCache && !got[c];
+    seen[c] = laid[c] = 1;
+    if (moved) {
+      data[c] = list.filter(x => !x.gone);
+      gone[c] = Object.fromEntries(list.filter(x => x.gone).map(x => [x.id, x]));
+    }
+    const marks = hold(c, s.docs);
     if (!s.metadata.fromCache) fresh[c] = got[c] = 1;
-    ready(); keepSoon(user); draw();
+    ready();
+    if (moved || first) keepSoon(user);
+    if (moved || first || marks) draw();
   }, lost));
   subs.push(live.collection('trash').onSnapshot(s => {
     bin = s.docs.map(x => { const v = x.data(); return { id: x.id, col: v.col, of: v.id, v: v.v || {}, at: v.at || '' }; });
@@ -2298,7 +2359,10 @@ const FRESH = 'my-day-fresh', TRIAL = 'my-day-trial', FROM = 'my-day-from';
 const editing = () => busy || lift || oob || saving() || document.querySelector('dialog[open]') || [...document.querySelectorAll('input:not([type=checkbox], [type=radio]), textarea')].some(x => x.offsetParent && !x.closest('dialog') && x.value !== x.defaultValue);
 const writing = () => editing() || M.state().playing || guestSong;
 const lastTrial = () => { try { return JSON.parse(localStorage.getItem(TRIAL)); } catch { return null; } };
-let asked = 0, trying = false;
+let asked = 0, trying = false, touched = 0;
+// الفحص يثقّل الصفحة ثواني، فننتظر لين ترفع يدك عنها 4 ثواني. وأكثر شي دقيقة، عشان ما يوقف التحديث
+for (const x of ['pointerdown', 'keydown', 'scroll']) addEventListener(x, () => { touched = Date.now(); }, { passive: true, capture: true });
+const rested = async () => { for (let i = 0; i < 60 && Date.now() - touched < 4000; i++) await new Promise(r => setTimeout(r, 1000)); };
 async function refresh(force) {
   if (CHECK || document.hidden || trying || !force && Date.now() - asked < 60000) return;
   asked = Date.now();
@@ -2314,6 +2378,7 @@ async function refresh(force) {
   try {
     if (!(old?.v === x.v && old.ok) || force) {
       await stock(x);
+      if (!force) await rested();
       const r = await trial(x.v);
       localStorage.setItem(TRIAL, JSON.stringify({ v: x.v, at: Date.now(), ...r }));
       if (!r.ok) { if (force) toast('الفحص لقى عطل، وباقي على نسختك الحالية'); return; }
@@ -2338,6 +2403,16 @@ const updateBox = () => {
   return `<section class="box" id="version"><h3>تحديث الموقع</h3>${bad ? `<section class="pace bad">${icon('warn')}<span><strong>التحديث وقف</strong><small>النسخة ${x.v} فيها عطل، فخليناك على نسختك</small></span></section>` : ''}<p class="calm">نسختك رقم ${VERSION}. الزر يجيب لك أجدد نسخة ويفتحها، بعد ما يجربها على جهازك.</p>${x?.list?.length ? `<details class="kit"${bad ? ' open' : ''}><summary>آخر فحص، ${clockAt(x.at)}</summary><ul class="checks">${x.list.map(([t, ok]) => `<li${ok ? '' : ' class="no"'}>${icon(ok ? 'habits' : 'close')}${esc(t)}${ok ? '' : '، ما نجح'}</li>`).join('')}</ul></details>` : ''}<div class="acts"><button type="button" class="go" id="checknow"${trying ? ' disabled' : ''}>${trying ? 'نجيب أجدد نسخة…' : 'حدّث الموقع'}</button>${bad ? '<button type="button" class="edit" id="openanyway">افتح الجديدة على أي حال</button>' : ''}</div></section>`;
 };
 onFail(e => toast(why(e)));
+// مخزن الجهاز نفسه وقف؟ يصير في الآيفون بعد ما ينام التطبيق طويل، وبعدها ما ينحفظ شي لين تنفتح الصفحة من جديد. نفتحها لحالها، مرة كل 5 دقايق بالكثير
+const STUCK = 'my-day-stuck';
+function unstick(e) {
+  if (!/INTERNAL ASSERTION FAILED|Indexed Database server lost|AsyncQueue is already failed/i.test(String(e?.message || e)) || Date.now() - Number(sessionStorage.getItem(STUCK) || 0) < 300000) return;
+  if (editing()) return toast('الحفظ وقف على هذا الجهاز. انسخ اللي تكتبه، وسكّر الموقع وافتحه.');
+  sessionStorage.setItem(STUCK, Date.now());
+  location.reload();
+}
+addEventListener('unhandledrejection', e => unstick(e.reason));
+addEventListener('error', e => unstick(e.error));
 if (Number(sessionStorage.getItem(FROM) || VERSION) < VERSION) toast(`تحدّث الموقع. نسختك الحين رقم ${VERSION}`);
 sessionStorage.removeItem(FROM);
 // آخر مكان في الملف، لأن الصفحة اللي تنرسم ممكن تحتاج أي شي فوق
@@ -2350,7 +2425,7 @@ if (!oob && !DEMO) {
     try { render(); } catch (e) { console.error(e); }
   }
 }
-if (CHECK) import('./check.js?v=35');
+if (CHECK) import('./check.js?v=36');
 else {
   document.addEventListener('visibilitychange', () => refresh());
   addEventListener('pageshow', () => refresh());
