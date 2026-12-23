@@ -55,6 +55,7 @@ export function readMap(text) {
   if (!u) return null;
   let name = raw.replace(link, ' ').replace(/https?:\/\/\S+/g, ' ').replace(/\s+/g, ' ').trim();
   if (!name || name === raw) try { name = decodeURIComponent(u.pathname.match(/^\/maps\/place\/([^/@]+)/)?.[1] || '').replace(/\+/g, ' '); } catch { name = ''; }
+  if (!name) name = (u.searchParams.get('q') || '').split(/[،,]/)[0]; // مشاركة الآيفون: الاسم وبعده العنوان
   name = name.replace(/[\u200e\u200f\u202a-\u202e]/g, '').trim();
   return { map: u.href, spot: spotIn(u.href), name: pair(name) || /°/.test(name) ? '' : name.slice(0, 120) };
 }
