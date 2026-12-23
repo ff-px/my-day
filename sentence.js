@@ -98,7 +98,8 @@ export function read(text, now = new Date()) {
 
   /* الوقت */
   const night = v.night ? 'الليل' : ''; delete v.night;
-  const at = (h, m, x, p) => clock(h, m, x, p || night);
+  // "عشاء العائلة الجمعة 8" يعني الليل، مو الصبح
+  const late = rx('عشاء|سهره|عرس|زواج').test(plain(text)) && !rx(AM).test(plain(text)) ? 'مساء' : '', at = (h, m, x, p) => clock(h, m, x, p || night || late);
   const PRE = '(?:(?:علي\\s+)?الساعه\\s+)?';
   cut(`(?:من\\s+)?${PRE}${HOUR}(?:\\s*${PART})?\\s*(?:-|الي|الى|ل|لين)\\s*${PRE}${HOUR}(?:\\s*${PART})?`, m => {
     if (!/من|الساعه|:/.test(m[0]) && !m[4] && !m[8]) return false;

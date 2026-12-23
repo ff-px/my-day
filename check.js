@@ -1,10 +1,11 @@
 // فحص النسخة الجديدة قبل ما تنفتح لك (?demo&check): يشتغل في صفحة مخفية وببيانات وهمية، ويرسل النتيجة للصفحة الأصلية.
 // كل فحص يسوي اللي تسويه أنت: يفتح ويضيف ويعدل ويحذف. ولو فشل واحد، تبقى على نسختك الحالية.
-import * as T from './days.js?v=34';
-import { read } from './sentence.js?v=34';
-import { pack, unpack } from './backup.js?v=34';
-import { plan } from './alerts.js?v=34';
-import { wordsOf, score } from './search.js?v=34';
+import * as T from './days.js?v=35';
+import { read } from './sentence.js?v=35';
+import { pack, unpack } from './backup.js?v=35';
+import { plan } from './alerts.js?v=35';
+import { wordsOf, score } from './search.js?v=35';
+import { sort } from './night.js?v=35';
 
 const $ = q => document.querySelector(q), wait = ms => new Promise(r => setTimeout(r, ms));
 const must = (ok, why) => { if (!ok) throw new Error(why); };
@@ -57,6 +58,18 @@ const CHECKS = {
     type('#f-title', NAME); $('#picks input').click(); $('#save').click();
     await until(() => !$('#dlg').open && row(NAME)?.querySelector('[data-mix]'), 'save');
   },
+  'قبل النوم': async () => {
+    must(sort('أرسل التقرير بكرة\nسباكة المطبخ الجمعة 4 العصر\nتطبيق للوصفات\nمقاس الستارة 2.40').map(x => x.type).join() === 'task,appt,idea,note', 'sort');
+    await open('night/empty');
+    type('#brain', 'أشتري ' + NAME); (await until(() => $('#keepall'), 'rows')).click();
+    await until(() => $('.rest-well') && has(NAME), 'keep');
+    await open('tasks'); must(row('أشتري ' + NAME), 'task');
+    await open('night');
+    type('#newpack', NAME); $('#newpack').form.requestSubmit();
+    (await until(() => row(NAME), 'pack')).querySelector('[data-pack]').click();
+    await until(() => row(NAME)?.querySelector('[aria-pressed=true]'), 'tick');
+    must($('.near em') && $('#wake'), 'wake');
+  },
   'فهم الجملة': () => {
     const x = read('اجتماع مع خالد الخميس 5 العصر', new Date(2026, 11, 22, 9));
     must(x.type === 'appt' && x.v.date === '2026-12-24' && x.v.time === '17:00' && x.v.with === 'خالد', 'sentence');
@@ -67,13 +80,13 @@ const CHECKS = {
     must(T.times(e, '2026-12-22', 3).join() === '2026-12-22,2026-12-29,2026-12-31', 'repeat');
     must(T.clash({ time: '18:30' }, [e]).length === 1 && !T.clash({ time: '19:00' }, [e]).length, 'clash');
   },
-  'التذكيرات': () => { const l = plan([{ title: 'أ', date: '2030-01-02', time: '10:00', when: 'الساعة 10' }], false); must(l.length === 2 && l[1][1] - l[1][0] === 60, 'plan'); },
+  'التذكيرات': () => { const l = plan([{ title: 'أ', date: '2030-01-02', time: '10:00', when: 'الساعة 10' }], false); must(l.length === 2 && l[1][1] - l[1][0] === 60, 'plan'); const [w] = plan([{ wake: true, date: '2030-01-02', time: '06:45', text: 'ب' }], false); must(w[3] === 'ب' && w[1] - w[0] === 120, 'wake'); },
   'النسخة الاحتياطية': () => { const x = unpack(pack({ notes: [{ id: 'a', body: 'ب' }] }, 'x'), { notes: [] }); must(x.missing.length === 1 && x.missing[0].v.body === 'ب', 'backup'); },
   // الدخول ما ينفع نجربه بحسابك، فنتأكد إن ملفاته موجودة وتركب على بعضها
   'ملفات الدخول والحفظ': async () => {
-    const text = await (await fetch('./store.js?v=34')).text(), lib = await import(text.match(/from '(\.\/firebase\.js\?v=\d+)'/)[1]);
+    const text = await (await fetch('./store.js?v=35')).text(), lib = await import(text.match(/from '(\.\/firebase\.js\?v=\d+)'/)[1]);
     for (const [, name] of text.matchAll(/\bF\.(\w+)/g)) must(name in lib, name);
-    const need = (await (await fetch('./app.js?v=34')).text()).match(/import \{([^}]+)\} from '\.\/store\.js/)[1].split(',').map(x => x.trim());
+    const need = (await (await fetch('./app.js?v=35')).text()).match(/import \{([^}]+)\} from '\.\/store\.js/)[1].split(',').map(x => x.trim());
     for (const name of need) must(new RegExp(`export (?:const|async function|function) ${name}\\b`).test(text), name);
   }
 };

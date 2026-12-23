@@ -4,6 +4,7 @@ const ago = n => new Date(Date.now() + n * 864e5);
 const day = n => { const d = ago(n), p = x => String(x).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`; };
 const at = n => ago(n).toISOString();
 const FILE = 'https://drive.google.com/demo/';
+const NEXT = day(ago(0).getHours() < 5 ? 0 : 1); // الصباح الجاي
 
 const step = (t, n, due) => ({ t, done: n !== undefined && n !== null, ...(n != null && { doneAt: day(n) }), ...(due !== undefined && { due: day(due) }) });
 const cell = {
@@ -59,6 +60,7 @@ const cell = {
     t1: { title: 'أحجز القاعة 4', date: day(0), project: 'p1', repeat: 'none', done: false, created: at(-2) },
     t2: { title: 'أجدد رخصة السواقة', date: day(4), repeat: 'none', done: false, created: at(-3) },
     t3: { title: 'أرتب صور الجوال', date: '', repeat: 'none', done: false, created: at(-5) },
+    t5: { title: 'أراجع نقاط العرض', date: NEXT, project: 'p1', repeat: 'none', done: false, created: at(0) },
     t4: { title: 'أدفع فاتورة الجوال', date: day(-1), repeat: 'none', done: true, doneAt: day(-1), created: at(-6) }
   },
   logs: Object.fromEntries([
@@ -69,6 +71,9 @@ const cell = {
     ['سويت عرض عن رضا العملاء', 'كيف أختصر الأرقام في شريحة وحدة', 8],
     ['ساعدت في جرد المستودع', '', 7]
   ].map(([did, learned, hours], i) => ['w' + i, { date: day(-1 - i - (i > 1 ? 2 : 0)), hours, dept: 'العمليات', did, learned }])),
+  prefs: {
+    night: { plans: [{ day: NEXT, wake: '06:45', first: { key: 't5', t: 'أراجع نقاط العرض' }, pack: [{ t: 'ملف العرض', done: true }, { t: 'شاحن اللابتوب', done: false }, { t: 'أطبع الاستبيان', done: false }] }] }
+  },
   // بند من محادثة كلاود ينتظر الموافقة
   inbox: {
     b1: { type: 'events', id: 't-demo', json: JSON.stringify({ title: 'عرض المشروع النهائي', date: day(12), time: '17:00', place: 'القاعة 4', project: 'p1', src: 'chat', received: at(0) }) }

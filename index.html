@@ -29,7 +29,7 @@ if (new URLSearchParams(location.search).has('demo')) {
   root.dataset.demo = '';
   const m = document.createElement('script');
   m.type = 'importmap';
-  m.textContent = '{"imports":{"./store.js?v=34":"./demo.js?v=34"}}';
+  m.textContent = '{"imports":{"./store.js?v=35":"./demo.js?v=35"}}';
   document.head.append(m);
 }
 </script>
@@ -39,7 +39,7 @@ if (new URLSearchParams(location.search).has('demo')) {
 <meta name="apple-mobile-web-app-title" content="يومي">
 <link rel="preload" href="font/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="font/rubik-arabic.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=34">
+<link rel="stylesheet" href="style.css?v=35">
 </head>
 <body>
 <p id="boot">جاري الفتح…</p>
@@ -93,6 +93,6 @@ if (new URLSearchParams(location.search).has('demo')) {
 <input type="file" id="tunes" accept="audio/*,.mp3,.m4a,.aac,.wav,.flac" multiple aria-label="ملفات الأغاني" hidden>
 <div id="print"></div>
 <div id="toast" role="status" hidden><span></span><button type="button" hidden>تراجع</button></div>
-<script type="module" src="app.js?v=34"></script>
+<script type="module" src="app.js?v=35"></script>
 </body>
 </html>

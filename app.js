@@ -1,19 +1,20 @@
 import config from './config.js?v=4';
-import { onUser, enter, reset, leave, resetEmail, setPass, dbFor, saving, passed, verify, forget, remind, stays, onFail, login, revoke, lastCopy, keepCopy, wipe } from './store.js?v=34';
-import { DAYS, MON, pad, iso, D, plus, diff, today, nowTime, t12, span, dlong, dshort, days, away, weekStart, REP, repeats, inWeeks, occurs, times, repText, mins, clockOf, slot, clash, free, spread } from './days.js?v=34';
-import { norm, wordsOf, score, paint } from './search.js?v=34';
-import pages from './pages.js?v=34';
-import desk, { stickers, stick } from './desk.js?v=34';
-import { stock, trial, pin, current, tidy } from './update.js?v=34';
-import { merge, parse, needsOk } from './inbox.js?v=34';
-import { read } from './sentence.js?v=34';
-import { ratios, num } from './ratios.js?v=34';
-import { rewriteText, deckText, cvText, storyText, readRewrite } from './training.js?v=34';
-import { pack, unpack } from './backup.js?v=34';
-import { nudgeText, postDraft, postPrompt, finished, prepText, readPoints, askLink, askFits } from './words.js?v=34';
-import { islamic, matches, newsPrompt, isNews } from './occasions.js?v=34';
-import * as M from './music.js?v=34';
-import { plan, SPAN, works, address, unplug } from './alerts.js?v=34';
+import { onUser, enter, reset, leave, resetEmail, setPass, dbFor, saving, passed, verify, forget, remind, stays, onFail, login, revoke, lastCopy, keepCopy, wipe } from './store.js?v=35';
+import { DAYS, MON, pad, iso, D, plus, diff, today, nowTime, t12, span, dlong, dshort, days, away, weekStart, REP, repeats, inWeeks, occurs, times, repText, mins, clockOf, slot, clash, free, spread } from './days.js?v=35';
+import { norm, wordsOf, score, paint } from './search.js?v=35';
+import pages from './pages.js?v=35';
+import desk, { stickers, stick } from './desk.js?v=35';
+import night, { nextDay, sort, as } from './night.js?v=35';
+import { stock, trial, pin, current, tidy } from './update.js?v=35';
+import { merge, parse, needsOk } from './inbox.js?v=35';
+import { read } from './sentence.js?v=35';
+import { ratios, num } from './ratios.js?v=35';
+import { rewriteText, deckText, cvText, storyText, readRewrite } from './training.js?v=35';
+import { pack, unpack } from './backup.js?v=35';
+import { nudgeText, postDraft, postPrompt, finished, prepText, readPoints, askLink, askFits } from './words.js?v=35';
+import { islamic, matches, newsPrompt, isNews } from './occasions.js?v=35';
+import * as M from './music.js?v=35';
+import { plan, SPAN, works, address, unplug } from './alerts.js?v=35';
 
 const VERSION = Number(new URL(import.meta.url).searchParams.get('v'));
 const $ = id => document.getElementById(id);
@@ -24,7 +25,7 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0)
 
 /* ---------- الثوابت ---------- */
 // مرتبة بمجموعات: يومك، ثم شغلك، ثم دراستك، ثم الباقي. FIRST أول قسم في كل مجموعة
-const TABS = [['today', 'اليوم'], ['calendar', 'التقويم'], ['agenda', 'المواعيد'], ['replies', 'الردود'], ['tasks', 'المهام'], ['projects', 'المشاريع'], ['ideas', 'الأفكار'], ['notes', 'الملاحظات'], ['links', 'الروابط'], ['exams', 'الاختبارات'], ['week', 'الجدول'], ['logs', 'سجل التدريب'], ['habits', 'العادات'], ['music', 'الأغاني'], ['news', 'الأخبار'], ['people', 'الأشخاص'], ['review', 'مراجعة الأسبوع'], ['prefs', 'الإعدادات']];
+const TABS = [['today', 'اليوم'], ['calendar', 'التقويم'], ['agenda', 'المواعيد'], ['replies', 'الردود'], ['tasks', 'المهام'], ['projects', 'المشاريع'], ['ideas', 'الأفكار'], ['notes', 'الملاحظات'], ['links', 'الروابط'], ['exams', 'الاختبارات'], ['week', 'الجدول'], ['logs', 'سجل التدريب'], ['habits', 'العادات'], ['night', 'قبل النوم'], ['music', 'الأغاني'], ['news', 'الأخبار'], ['people', 'الأشخاص'], ['review', 'مراجعة الأسبوع'], ['prefs', 'الإعدادات']];
 const FIRST = ['tasks', 'exams', 'habits'];
 const GROUPS = { tasks: 'شغلي', exams: 'الدراسة والتدريب', habits: 'متابعتي' };
 const KIND = { appt: 'موعد', exam: 'اختبار', other: 'شخصي' };
@@ -32,7 +33,7 @@ const FIXED = { islam: ['مناسبة إسلامية', 'c-green'], match: ['مب
 const TYPES = { appt: 'موعد', task: 'مهمة', exam: 'اختبار', other: 'مناسبة شخصية', cls: 'حصة بالجدول', note: 'ملاحظة', link: 'رابط', person: 'شخص', reply: 'تذكير بالرد', wait: 'أنتظر ردهم', habit: 'عادة', log: 'يوم تدريب', project: 'مشروع', file: 'ملف', idea: 'فكرة', company: 'بطاقة شركة', cat: 'تصنيف', song: 'أغنية', mix: 'بلاي ليست' };
 const COL = { appt: 'events', task: 'tasks', exam: 'events', other: 'events', cls: 'classes', note: 'notes', link: 'links', person: 'people', reply: 'replies', wait: 'replies', habit: 'habits', log: 'logs', project: 'projects', file: 'files', idea: 'ideas', company: 'companies', cat: 'cats', report: 'prefs', formal: 'logs', song: 'songs', mix: 'mixes' };
 const TYPE_OF = { tasks: 'task', classes: 'cls', notes: 'note', links: 'link', people: 'person', habits: 'habit', logs: 'log', projects: 'project', files: 'file', ideas: 'idea', companies: 'company', cats: 'cat', songs: 'song', mixes: 'mix' };
-const NEW_ON = { tasks: 'task', exams: 'exam', week: 'cls', notes: 'note', links: 'link', people: 'person', replies: 'reply', habits: 'habit', logs: 'log', projects: 'project', ideas: 'idea', prefs: 'cat', music: 'song' };
+const NEW_ON = { tasks: 'task', exams: 'exam', week: 'cls', notes: 'note', links: 'link', people: 'person', replies: 'reply', habits: 'habit', logs: 'log', projects: 'project', ideas: 'idea', prefs: 'cat', music: 'song', night: 'task' };
 const STATE = { active: 'شغال عليه', paused: 'موقف مؤقتًا', done: 'خلص' };
 // وضع القرار: كل سؤال زاوية، وكلها تتخطى
 const HATS = [
@@ -120,6 +121,7 @@ const ICON = {
   close: 'M7 7l10 10M17 7 7 17',
   find: 'M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13M15.4 15.4 20 20',
   dark: 'M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5',
+  night: 'M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5',
   light: 'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4',
   out: 'M14 5H6v14h8M10.5 12H20M17 8.5l3.5 3.5-3.5 3.5'
 };
@@ -357,7 +359,8 @@ const canInstall = () => !matchMedia('(display-mode:standalone)').matches && !na
 const isApple = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
 const swiped = () => { try { return !!localStorage.getItem('my-day-swiped'); } catch { return true; } };
-const PG = pages({ data, esc, icon, btn, join, empty, stepsOf, active, waiting, awaiting, eventsOn, classesOn, projectsOn, projOf, catOf, emailOf, namesOf, norm, ripe, isWith, nextOf, over, tone, kindOf, mailDay, rich, swiped, hoursText: n => hours(n) });
+const PG = pages({ data, esc, icon, btn, join, empty, stepsOf, active, waiting, awaiting, eventsOn, classesOn, projectsOn, projOf, catOf, emailOf, namesOf, norm, ripe, isWith, nextOf, over, tone, kindOf, mailDay, rich, swiped, hoursText: n => hours(n), dawn: () => NIGHT.dawn() });
+const NIGHT = night({ data, esc, icon, stick, join, eventBtn, btn, eventsOn, classesOn, stepsOf, todos: PG.todos, told: () => !!alerts().on, clashes: v => clash(solid(v), taken4(v.date)) });
 const DESK = desk({ data, got, TABS, FIRST, GROUPS, PG, esc, icon, btn, join, eventBtn, catTag, range, eventsOn, classesOn, projectsOn, repliesOn, coming, waiting, active, nextExams, kindOf, pending: () => pending, isDark: () => isDark() });
 // اللي انحذف ورجع من جهاز ثاني ما يطلع في السلة
 const binNow = () => bin.filter(x => !(x.col in data) || !data[x.col].some(o => o.id === x.of));
@@ -382,15 +385,16 @@ const lookBox = () => { const x = look(); return `<section class="box"><h3>ال�
 const V = {
   tasks: () => PG.tasks(),
   trash: () => PG.trash(binNow()),
+  night: id => id === 'empty' ? NIGHT.empty(slept) : NIGHT.morning(),
   today() {
     const t = today(), next = dayList(plus(t, 1)), due = repliesOn(t), pinned = data.notes.filter(n => n.pinned);
     const training = data.events.some(e => e.until && /تدريب/.test(e.title) && t >= e.date && t <= e.until), logged = data.logs.some(l => l.date === t);
     const box = (title, body) => `<section class="box"><h2>${title}</h2>${body}</section>`;
     const projects = active().slice(0, 4), wd = new Date().getDay();
     // أقرب شي ويومك أول، وبعده الاختبارات، وبعدها الباقي
-    const best = new Set(PG.best().map(x => x.key)), todos = PG.todayTodos().filter(x => !best.has(x.key));
+    const best = new Set([...PG.best().map(x => x.key), NIGHT.dawn()?.key]), todos = PG.todayTodos().filter(x => !best.has(x.key));
     const more = coming().find(x => x.e.kind === 'exam'), far = more && !examMode() && more !== coming()[0] ? `<p class="calm"><a href="#exams">${/^اختبار/.test(more.e.title) ? '' : 'اختبار '}${esc(more.e.title)} ${away(diff(t, more.s))}</a></p>` : '';
-    return DESK.week() + `<div class="desk">${DESK.card()}${pendBox()}${PG.top3()}${DESK.slips()}</div>` + far + quickBar() + `<div class="cols"><div>${todos.length ? box(best.size ? 'باقي مهام اليوم' : 'مهام اليوم', `<ul class="todo">${todos.map(x => PG.todoRow(x)).join('')}</ul>`) : ''}</div><div>${due.length ? box('ردود ومتابعات', `<ul class="list">${due.map(r => ripe(r) ? ripeRow(r) : replyRow(r)).join('')}</ul>`) : ''}</div></div>` + examBox()
+    return DESK.week() + NIGHT.strip() + `<div class="desk">${DESK.card()}${pendBox()}${PG.top3()}${DESK.slips()}</div>` + far + quickBar() + `<div class="cols"><div>${todos.length ? box(PG.best().length ? 'باقي مهام اليوم' : 'مهام اليوم', `<ul class="todo">${todos.map(x => PG.todoRow(x)).join('')}</ul>`) : ''}</div><div>${due.length ? box('ردود ومتابعات', `<ul class="list">${due.map(r => ripe(r) ? ripeRow(r) : replyRow(r)).join('')}</ul>`) : ''}</div></div>` + examBox()
       + `<div class="cols"><div>${next ? box('بكرة', `<ul class="list">${next}</ul>`) : ''}${pinned.length ? box('ملاحظات مثبتة', `<div class="cards">${pinned.map(noteCard).join('')}</div>`) : ''}`
       + (projects.length ? box('مشاريعي', `<ul class="list">${projects.map(projectRow).join('')}</ul>`) : '')
       + '</div><div>'
@@ -708,11 +712,12 @@ function entitle() {
 }
 
 function render() {
-  if (lift?.on || swipe?.on) return void (redraw = true); // ما نبدل الصفحة وأنت تسحب
+  // ما نبدل الصفحة وأنت تسحب، ولا وأنت تختار وقت القومة
+  if (lift?.on || swipe?.on || document.activeElement?.id === 'wake' && location.hash === shownAt) return void (redraw = true);
   redraw = false;
   const a = document.activeElement, keep = a?.dataset?.day ? `[data-day="${a.dataset.day}"]` : a?.dataset?.mv ? `[data-mv="${a.dataset.mv}"]` : a?.dataset?.tick ? `[data-tick="${CSS.escape(a.dataset.tick)}"][data-day-of="${a.dataset.dayOf}"]` : a?.dataset?.shade ? `[data-shade="${a.dataset.shade}"]` : '', at = tab(), t = { meet: 'agenda', trash: 'prefs' }[at] || at, q = $('q').value.trim(), w = waiting().length;
   // اللي تكتبه في خانات الصفحة يبقى لو تحدثت البيانات وأنت تكتب
-  const typed = [...$('view').querySelectorAll('.inline input')].map(x => [x.id, x.value, x === a && [x.selectionStart, x.selectionEnd]]);
+  const typed = [...$('view').querySelectorAll('.inline input,#brain')].map(x => [x.id, x.value, x === a && [x.selectionStart, x.selectionEnd]]);
   if (got.prefs && ROOT.dataset.shade !== shade()) { ROOT.dataset.shade = shade(); paintTheme(); }
   if (got.prefs && !DEMO) try { localStorage.setItem('shade', shade()); } catch {}
   const here = q ? '' : t; // وأنت تبحث ما فيه قسم مفتوح
@@ -734,6 +739,7 @@ function render() {
   if (at === 'calendar' && calBy === 'hours' && !same) toHour();
   for (const [id, v, at] of typed) { const x = $(id); if (!x) continue; if (v) x.value = v; if (at) { x.focus({ preventScroll: true }); x.setSelectionRange(...at); } }
   if (keep) $('view').querySelector(keep)?.focus({ preventScroll: true });
+  paintHead();
   entitle();
 }
 const calmly = () => 'still' in ROOT.dataset || matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -1162,6 +1168,44 @@ function topDone(key) {
   patch('prefs', 'top', { day: t, off: [...(p?.day === t ? p.off : []), key] }, 'تمام، ما يطلع لك اليوم');
 }
 
+/* ---------- قبل النوم ---------- */
+const setNight = (v, day = nextDay()) => quiet('prefs', 'night', { plans: NIGHT.change(day, v) });
+const packOf = day => NIGHT.plan(day).pack.map(x => ({ ...x }));
+// أول شي بكرة ينحفظ مهمة بيومها، عشان يطلع لك مع مهامك
+function firstTask(text) {
+  const day = nextDay(), { v } = as('task', text), ref = db.collection('tasks').doc();
+  ref.set({ ...v, date: day, repeat: 'none', days: [] }).catch(e => toast(why(e)));
+  setNight({ first: { key: ref.id, t: v.title } });
+}
+/* فرّغ راسك: اللي تكتبه يبقى لو طلعت ورجعت، وينحفظ على الجهاز بس إذا اخترت "خلني داخل" */
+const BRAIN = 'my-day-brain', picked = new Map(); // picked: سطر غيّرت نوعه بنفسك
+let brain = '', slept = null; // slept: اللي انحفظ قبل شوي
+function setBrain(t) {
+  brain = t;
+  if (!DEMO) try { if (t && stays()) localStorage.setItem(BRAIN, JSON.stringify({ uid: guest.uid, t })); else localStorage.removeItem(BRAIN); } catch {}
+}
+function paintHead() {
+  const x = $('brain');
+  if (!x) return;
+  if (x.value !== brain) x.value = brain;
+  const html = NIGHT.sorted(sort(brain, picked));
+  if (x.last !== html) $('sorted').innerHTML = x.last = html;
+}
+async function keepHead(b) {
+  const l = sort(brain, picked), text = brain, mine = [...picked];
+  if (!db) return toast(NOTYET);
+  b.disabled = $('brain').readOnly = true;
+  const made = l.map(x => [db.collection(x.col).doc(), x.v]), undo = () => made.forEach(([r]) => r.delete().catch(() => {}));
+  const all = await Promise.allSettled(made.map(([r, v]) => r.set(v)));
+  if (all.some(x => x.status === 'rejected')) {
+    undo(); b.disabled = false; if ($('brain')) $('brain').readOnly = false;
+    return toast('ما انحفظ، وكلامك باقي مكانه. تأكد من الاتصال وجرّب مرة ثانية.');
+  }
+  setBrain(''); picked.clear();
+  if (location.hash === '#night/empty') { slept = l; render(); scrollTo(0, 0); }
+  toast(offline() ? 'انحفظ على جهازك، ويرتفع أول ما يرجع النت' : 'انحفظ', () => { undo(); slept = null; setBrain(text); mine.forEach(x => picked.set(...x)); render(); });
+}
+
 /* ---------- التذكيرات ---------- */
 // الجوال يفعّلها مرة. وبعدها أي جهاز فاتح فيه الموقع يحدّث القائمة عند السكربت إذا تغيرت مواعيدك
 const PLUG = 'my-day-alerts', TOLD = 'my-day-alerts-told';
@@ -1176,14 +1220,14 @@ function reminders() {
     for (const p of projectsOn(s)) days.push({ title: 'تسليم ' + p.title, date: s });
   }
   for (const r of awaiting()) if (r.due >= today()) days.push({ ask: true, title: r.from ? 'تابع مع ' + r.from : 'وقت المتابعة', date: r.due, text: 'ما جاك رد على: ' + r.title });
-  const l = plan(days, alerts().hide);
+  const l = plan([...days, ...NIGHT.wakes()], alerts().hide);
   // دخل جهاز جديد؟ ينضاف له إشعار بعد دقيقتين من الدخول
   for (const d of gadgets) { const at = Math.floor(Date.parse(d.since) / 60000); if (!d.off && Date.now() / 60000 - at < 12) l.unshift([at + 2, at + 720, 'دخول جديد على حسابك', `${d.name}. إذا مو أنت، افتح الإعدادات وطلّعه وغيّر رمزك.`]); }
   return l.slice(0, 150);
 }
 const alertsBox = () => {
   if (!remind && !DEMO) return '';
-  const on = plugged(), sure = '<p class="calm">يوصلك إشعار قبل كل موعد بيوم، وقبله بساعة، حتى لو الموقع مسكر. والموعد اللي بدون وقت تذكيره الساعة 6 المساء قبله بيوم. وإذا انتظرت رد وما جاك، نذكرك تتابعه الساعة 10 الصباح.</p>';
+  const on = plugged(), sure = '<p class="calm">يوصلك إشعار قبل كل موعد بيوم، وقبله بساعة، حتى لو الموقع مسكر. والموعد اللي بدون وقت تذكيره الساعة 6 المساء قبله بيوم. وإذا انتظرت رد وما جاك، نذكرك تتابعه الساعة 10 الصباح. وإذا حددت من "قبل النوم" متى تقوم، يوصلك وقتها أول شي تسويه.</p>';
   let h = '';
   if (DEMO) h = '<p class="calm">تتفعل من حسابك، مو من نسخة التجربة.</p>';
   else if (plugging) h = '<button type="button" class="go" disabled>لحظة…</button>';
@@ -1688,6 +1732,14 @@ $('view').addEventListener('click', e => {
     if (!did.delete(s.dayOf)) did.add(s.dayOf);
     quiet('habits', s.tick, { done: [...did].sort() });
   } else if (s.shade) quiet('prefs', 'site', { shade: s.shade });
+  else if (s.wake) setNight({ wake: s.wake === NIGHT.plan(nextDay()).wake ? '' : s.wake });
+  else if (s.first) { const x = PG.todos().find(o => o.key === s.first); if (x) setNight({ first: { key: x.key, t: x.title } }); }
+  else if ('nofirst' in s) setNight({ first: null });
+  else if (s.pack) { const day = s.night || nextDay(), l = packOf(day), x = l[+s.pack]; if (x) { x.done = !x.done; setNight({ pack: l }, day); } }
+  else if (s.unpack) { const l = packOf(nextDay()); l.splice(+s.unpack, 1); setNight({ pack: l }); }
+  else if (b.id === 'samepack') { const old = NIGHT.past(nextDay()).find(p => p.pack.length); if (old) setNight({ pack: old.pack.map(x => ({ t: x.t, done: false })) }); }
+  else if (b.id === 'keepall') keepHead(b);
+  else if (b.id === 'morehead') { slept = null; render(); $('brain').focus(); }
   else if (b.id === 'copylog') copy(logText(), 'انتسخ السجل، الصقه في تقريرك');
   else if (b.id === 'copyformal') { const need = data.logs.filter(l => !l.formal || stale(l)), l = need.length ? need : data.logs; copy(rewriteText(l, data.logs), `انتسخ ${days(new Set(l.map(x => x.date)).size)}، الصقه في محادثة كلاود`); }
   else if (b.id === 'pasteformal') open('formal', null, {});
@@ -1778,6 +1830,16 @@ $('view').addEventListener('click', e => {
   else if (s.edit === 'tunes') { const o = M.tunes.find(x => x.id === s.id); if (o) open('tune', o.id, o); }
   else if (s.edit) { const o = data[s.edit].find(x => x.id === s.id); if (o) open(s.edit === 'events' ? kindOf(o) : s.edit === 'replies' ? (o.wait ? 'wait' : 'reply') : TYPE_OF[s.edit], o.id, o); }
 });
+$('view').addEventListener('input', e => { if (e.target.id === 'brain') { setBrain(e.target.value); paintHead(); } });
+$('view').addEventListener('change', e => {
+  const x = e.target;
+  if (x.dataset.as) { const l = sort(brain, picked)[+x.dataset.as]; if (l) picked.set(l.line, x.value); paintHead(); $('view').querySelector(`[data-as="${x.dataset.as}"]`)?.focus({ preventScroll: true }); }
+  if (x.id !== 'wake' || !x.value) return;
+  // نحفظ الوقت والقائمة مفتوحة، والصفحة نفسها تتحدث بعد ما تخلص
+  setNight({ wake: x.value });
+  $('view').querySelector('.near em').textContent = 'قم ' + t12(x.value);
+});
+$('view').addEventListener('focusout', e => { if (e.target.id === 'wake') setTimeout(() => { if (redraw) render(); }, 300); });
 $('view').addEventListener('submit', e => {
   const f = e.target.closest('[data-form]');
   if (!f) return;
@@ -1792,6 +1854,8 @@ $('view').addEventListener('submit', e => {
   else if (f.dataset.form === 'idea') db.collection('ideas').doc().set({ body: text, created: new Date().toISOString() }).then(() => toast('انحفظت الفكرة'), er => { $('newidea').value = text; toast(why(er)); });
   else if (f.dataset.form === 'point') addPoints(sub(), [text]);
   else if (f.dataset.form === 'task') newTask(text);
+  else if (f.dataset.form === 'first') firstTask(text);
+  else if (f.dataset.form === 'pack') setNight({ pack: [...packOf(nextDay()), ...text.split(/[،,]/).map(x => x.trim().slice(0, 120)).filter(Boolean).map(t => ({ t, done: false }))].slice(0, 30) });
   else { const p = data.projects.find(o => o.id === f.dataset.pid); if (p) quiet('projects', p.id, { steps: [...stepsOf(p), { t: text, done: false }] }); }
 });
 // المهمة تنحفظ على طول، ويومها وتكرارها ينفهم من الجملة
@@ -1925,6 +1989,7 @@ addEventListener('hashchange', () => {
   if (!d && guestSong && !small()) { stay = true; history.forward(); return size(true); }
   if (d) { stay = true; history.forward(); if (d === $('paper') || d === $('player') || d === $('dlg') && draft() === was) d.close(); return; }
   if ($('more').open) $('more').close();
+  if (location.hash !== '#night/empty') slept = null;
   move(render); scrollTo(0, 0);
 });
 let last = today();
@@ -2086,6 +2151,7 @@ function stop(keep) {
   subs = []; db = null; pending = []; boxed = []; bin = []; gadgets = []; me = ''; trouble = '';
   unsent.clear(); clearTimeout(holdTimer); clearTimeout(copyTimer);
   for (const c in data) { if (!keep) data[c] = []; delete got[c]; delete fresh[c]; delete gone[c]; }
+  brain = ''; slept = null; picked.clear();
   opened = null; mychat = false; M.closeTunes(); closeGuest();
   if (!keep) { $('q').value = asking = ''; $('q').classList.remove('out'); }
   for (const id of ['dlg', 'more', 'think', 'paper', 'player']) if ($(id).open) $(id).close();
@@ -2120,6 +2186,7 @@ onUser(user => {
 function start(user) {
   const now = turn, live = dbFor(user.uid), all = Object.keys(data), seen = {}, began = Date.now();
   clearInterval(ticking);
+  if (!DEMO) try { const x = JSON.parse(localStorage.getItem(BRAIN)); if (x?.uid === user.uid) brain = x.t; } catch {}
   show('app'); render(); loadFeed(); whose(user);
   M.openTunes(user.uid, draw, DEMO).then(use => { if (now === turn) use?.(); }, e => console.warn(e));
   const slow = setTimeout(() => { if (!all.every(c => got[c])) { trouble = 'التحميل ماخذ وقت. تأكد من الاتصال.'; net(); } }, 10000);
@@ -2283,7 +2350,7 @@ if (!oob && !DEMO) {
     try { render(); } catch (e) { console.error(e); }
   }
 }
-if (CHECK) import('./check.js?v=34');
+if (CHECK) import('./check.js?v=35');
 else {
   document.addEventListener('visibilitychange', () => refresh());
   addEventListener('pageshow', () => refresh());

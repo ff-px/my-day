@@ -627,8 +627,9 @@ label.chk{display:flex;gap:10px;align-items:center}
 
 /* تبديل بين شكلين */
 .seg{display:flex;width:fit-content;padding:4px;border-radius:16px;background:var(--flat)}
-.seg button{padding:4px 16px;border-radius:12px;font-weight:600;color:var(--soft)}
-.seg [aria-pressed=true]{background:var(--panel);color:var(--mark);box-shadow:0 2px 0 var(--edge)}
+.seg :is(button,a){padding:4px 16px;border-radius:12px;font-weight:600;color:var(--soft)}
+.seg a{display:grid;place-items:center;min-height:44px;text-decoration:none;text-align:center}
+.seg :is([aria-pressed=true],[aria-current]){background:var(--panel);color:var(--mark);box-shadow:0 2px 0 var(--edge)}
 #view>.seg{margin-bottom:16px}
 .trio{display:flex;gap:6px}
 
@@ -772,7 +773,7 @@ mark{background:light-dark(#ffd98a,#7a5b12);color:var(--ink);border-radius:4px;p
 
 @media(min-width:861px){.touch{display:none}}
 @media(pointer:coarse){.tmr{display:none}}
-@media(max-height:840px) and (min-width:861px){#nav .drawer a{min-height:39px}aside,#nav{gap:8px}aside{padding-block:12px}.foot .item{min-height:40px;padding-block:4px}}
+@media(max-height:840px) and (min-width:861px){#nav .drawer a{min-height:35px;padding-block:2px;line-height:1.2}aside,#nav{gap:7px}aside{padding-block:12px}.foot .item{min-height:40px;padding-block:4px}}
 @media(max-width:1080px){.cal,.cols{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:860px){
   #app{display:block}
@@ -801,7 +802,7 @@ mark{background:light-dark(#ffd98a,#7a5b12);color:var(--ink);border-radius:4px;p
   #more header button{display:grid;place-items:center;flex:none;width:44px;border-radius:50%}
   #more .drawer{flex:none}
   #more .drawer h3{font-size:calc(16px*var(--z))}
-  #more .drawer a{min-height:65px;gap:8px;padding:4px 10px;font-size:calc(16px*var(--z));line-height:1.3}
+  #more .drawer a{min-height:58px;gap:8px;padding:4px 10px;font-size:calc(16px*var(--z));line-height:1.3}
   #more .stk{width:40px;height:40px}
   .wk{gap:4px;margin:0 -3px 16px}
   .desk{display:block;margin-bottom:0}
@@ -845,6 +846,64 @@ mark{background:light-dark(#ffd98a,#7a5b12);color:var(--ink);border-radius:4px;p
 }
 [data-still] *,[data-still] ::before,[data-still] ::after{animation:none!important;transition:none!important}
 @media(prefers-reduced-motion:reduce){*,::before,::after,::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important;transition:none!important}}
+
+/* قبل النوم: خطة بكرة، وفرّغ راسك، واللي يطلع منها في "اليوم" */
+.wakes{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:16px 0}
+.wakes :is(button,label){position:relative;display:grid;place-items:center;align-content:center;min-height:62px;padding:6px 4px;border-radius:14px;background:var(--panel);box-shadow:0 2px 0 var(--edge);text-align:center;cursor:pointer}
+.wakes :is(button,label):hover{background:var(--raise)}
+.wakes :is(b,input){font:600 calc(17px*var(--z))/1.4 var(--title)}
+.wakes :is([aria-pressed=true],.on){background:var(--hero);color:var(--onhero);box-shadow:0 2px 0 var(--under)}
+.wakes :is([aria-pressed=true],.on):hover{background:var(--hero)}
+.wakes :is([aria-pressed=true],.on) :is(small,input){color:inherit}
+/* الخانة على كامل المربع، عشان أي ضغطة عليه تفتح الوقت */
+.wakes label{align-content:end;padding-bottom:8px}
+.wakes input{position:absolute;inset:0;height:100%;min-height:0;padding:0 4px calc(20px*var(--z));border:0;background:none;text-align:center;font-size:max(16px,calc(16px*var(--z)))}
+.wakes input::-webkit-date-and-time-value{text-align:center}
+.wakes input::-webkit-datetime-edit{flex:1;text-align:center}
+.wakes input::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.wakes label:focus-within{outline:3px solid var(--mark);outline-offset:2px}
+.wakes input:focus-visible{outline:0}
+.hello{margin-bottom:24px}
+.hello h3{margin-bottom:8px;color:var(--soft);font-weight:500}
+.hello>div{display:flex;align-items:flex-start;gap:12px;padding:12px 14px;border-radius:20px;background:var(--raise);box-shadow:0 3px 0 var(--edge)}
+.hello img{flex:none;border-radius:11px}
+.hello div p{flex:1;display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 10px}
+.hello div span{flex:1 0 100%;overflow-wrap:anywhere}
+.hello .calm{margin:10px 2px 0}
+.brain{display:block;margin-bottom:20px}
+.brain>span{display:block;margin-bottom:8px;color:var(--soft)}
+.brain textarea{min-height:190px;padding:14px 18px;border:2px solid var(--hero);border-radius:20px;background:var(--panel);font-size:max(17px,calc(18px*var(--z)));line-height:1.8;field-sizing:content;max-height:60vh}
+#sorted h2{font-size:calc(19px*var(--z))}
+.sorted{list-style:none;margin:0 0 16px;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,400px),1fr));gap:8px}
+.sorted li{display:flex;align-items:center;gap:14px;min-height:72px;padding:8px 16px;border:0;border-radius:18px;background:var(--panel);box-shadow:0 3px 0 var(--edge)}
+.sorted .stk{flex:none;width:40px;height:40px}
+.sorted :is(div,a){flex:1;min-width:0;text-decoration:none}
+.sorted strong{display:block;font-weight:600;overflow-wrap:anywhere}
+.sorted p{display:flex;flex-wrap:wrap;align-items:center;gap:0 10px}
+.pick{position:relative;display:inline-block}
+.pick svg{position:absolute;inset-inline-end:8px;top:50%;width:14px;height:14px;margin-top:-7px;stroke-width:2.6;pointer-events:none}
+.sorted :is(.k-idea,.k-link) .pick svg{color:var(--on3)}
+.sorted .k-note .pick svg{color:var(--on2)}
+.sorted .pick svg{color:var(--on1)}
+.sorted select{appearance:none;width:auto;min-height:32px;padding:0 10px;padding-inline-end:28px;border-radius:9px;font-size:16px;font-weight:600;cursor:pointer;background:var(--d1);color:var(--on1)}
+.sorted .tag{background:var(--d1);color:var(--on1);font-weight:600}
+.sorted :is(.k-idea,.k-link) :is(select,.tag){background:var(--d3);color:var(--on3)}
+.sorted .k-note :is(select,.tag){background:var(--d2);color:var(--on2)}
+.sorted select option{background:var(--panel);color:var(--ink)}
+.go.wide{width:100%;min-height:54px;font-size:calc(18px*var(--z))}
+.rest-well{display:grid;justify-items:center;text-align:center;padding:18px 0 14px}
+.rest-well .stk{width:84px;height:84px;margin-bottom:10px}
+.rest-well h2{font-size:calc(25px*var(--z));margin-inline:auto}
+.rest-well .acts{justify-content:center;margin-top:6px}
+.rest-well .go{display:grid;place-items:center;min-height:44px;text-decoration:none}
+.eve{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;margin-bottom:18px;padding:12px 14px;border-radius:18px;background:var(--d3);color:var(--on3)}
+.eve .stk{flex:none;width:38px;height:38px}
+.eve div{flex:1 1 180px;min-width:0}
+.eve h2{font-size:calc(18px*var(--z));margin:0}
+.eve small{display:block;color:inherit;overflow-wrap:anywhere}
+.eve .sq{flex:1 0 auto;color:var(--ink)}
+.dawn{margin-bottom:18px}
+.dawn li>span{flex:1;padding:5px 0}
 
 /* تقرير التدريب على الورق */
 #print{display:none}

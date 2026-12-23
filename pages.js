@@ -1,6 +1,6 @@
 // أقسام الموقع الجديدة: المهام، وأهم 3 اليوم، والتقويم بالساعات، وصفحة الشخص، وأرقام الشهر، وسلة المحذوفات، والأجهزة.
 // كل دالة ترجع نص الصفحة بس. الضغط والحفظ في app.js، والأدوات المشتركة تجي في k.
-import { D, DAYS, MON, plus, diff, today, nowTime, t12, span, dlong, dshort, days, away, iso, weekStart, repeats, repText, times, mins, slot, lanes } from './days.js?v=34';
+import { D, DAYS, MON, plus, diff, today, nowTime, t12, span, dlong, dshort, days, away, iso, weekStart, repeats, repText, times, mins, slot, lanes } from './days.js?v=35';
 
 export default function pages(k) {
   const { data, esc, icon, btn, join, empty, stepsOf, active, waiting, awaiting, eventsOn, classesOn, projOf, catOf, emailOf } = k;
@@ -32,7 +32,7 @@ export default function pages(k) {
   /* ---------- أهم 3 اليوم ---------- */
   // الترتيب: اللي ينتظره منك أحد، ثم أقرب تسليم، ثم المتأخر. مشروع واحد ما ياخذ أكثر من سطر
   function best() {
-    const t = today(), now = nowTime(), off = data.prefs.find(p => p.id === 'top'), hidden = new Set(off?.day === t ? off.off : []), l = [], used = new Set();
+    const t = today(), now = nowTime(), off = data.prefs.find(p => p.id === 'top'), hidden = new Set([...(off?.day === t ? off.off : []), k.dawn()?.key]), l = [], used = new Set();
     const put = (rank, key, title, why, act, project) => { if (!hidden.has(key)) l.push({ rank, key, title, why, act, project }); };
     const meets = eventsOn(t).filter(e => e.time && e.time > now && e.with);
     for (const r of waiting()) if (r.due && r.due <= t) {

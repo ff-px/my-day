@@ -20,7 +20,7 @@ function fs() {
 // يمسح نسخة الجهاز. لو الموقع مفتوح في صفحة ثانية، المتصفح يكمل المسح أول ما تتسكر
 const COPY = 'my-day-copy';
 export async function wipe() {
-  localStorage.removeItem(COPY);
+  localStorage.removeItem(COPY); localStorage.removeItem('my-day-brain'); // والكلام اللي ما انحفظ من "فرّغ راسك"
   const old = base, had = old ? local : (await indexedDB.databases?.().catch(() => []) || []).some(d => d.name?.startsWith('firestore/'));
   base = null; writes = 0;
   if (!old && !had) return;
@@ -100,7 +100,7 @@ export async function enter(email, pass, stay) {
 export const resetEmail = code => timed(F.verifyPasswordResetCode(auth, code));
 export const setPass = (code, pass) => timed(F.confirmPasswordReset(auth, code, full(pass)));
 export function dbFor(uid) {
-  const doc = p => { const r = F.doc(fs(), 'users/' + uid + '/' + p); return { set: d => kept(F.setDoc(r, d)), delete: () => kept(F.deleteDoc(r)) }; };
+  const doc = p => { const r = F.doc(fs(), 'users/' + uid + '/' + p); return { id: r.id, set: d => kept(F.setDoc(r, d)), delete: () => kept(F.deleteDoc(r)) }; };
   return {
     doc,
     collection: c => {
