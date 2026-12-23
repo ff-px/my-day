@@ -1,21 +1,21 @@
 import config from './config.js?v=4';
-import { onUser, enter, reset, leave, resetEmail, setPass, dbFor, saving, passed, verify, forget, remind, stays, onFail, login, revoke, lastCopy, keepCopy, wipe } from './store.js?v=41';
-import { DAYS, MON, pad, iso, D, plus, diff, today, nowTime, minute, t12, span, dlong, dshort, days, away, weekStart, REP, repeats, inWeeks, occurs, times, repText, mins, clockOf, slot, clash, free, spread } from './days.js?v=41';
-import { norm, wordsOf, score, paint } from './search.js?v=41';
-import pages from './pages.js?v=41';
-import desk, { stickers, stick } from './desk.js?v=41';
-import night, { nextDay, sort, as } from './night.js?v=41';
-import { stock, trial, pin, current, tidy } from './update.js?v=41';
-import { merge, parse, needsOk } from './inbox.js?v=41';
-import { read } from './sentence.js?v=41';
-import { ratios, num } from './ratios.js?v=41';
-import { rewriteText, deckText, cvText, storyText, readRewrite } from './training.js?v=41';
-import { pack, unpack } from './backup.js?v=41';
-import { nudgeText, postDraft, postPrompt, finished, prepText, readPoints, askLink, askFits } from './words.js?v=41';
-import { islamic, matches, newsPrompt, isNews } from './occasions.js?v=41';
-import * as M from './music.js?v=41';
-import { plan, rides, agenda, SPAN, works, address, unplug } from './alerts.js?v=41';
-import { readMap, spotIn, way, hudhud } from './maps.js?v=41';
+import { onUser, enter, reset, leave, resetEmail, setPass, dbFor, saving, passed, verify, forget, remind, stays, onFail, login, revoke, lastCopy, keepCopy, wipe } from './store.js?v=42';
+import { DAYS, MON, pad, iso, D, plus, diff, today, nowTime, minute, t12, span, dlong, dshort, days, away, weekStart, REP, repeats, inWeeks, occurs, times, repText, mins, clockOf, slot, clash, free, spread } from './days.js?v=42';
+import { norm, wordsOf, score, paint } from './search.js?v=42';
+import pages from './pages.js?v=42';
+import desk, { stickers, stick } from './desk.js?v=42';
+import night, { nextDay, sort, as } from './night.js?v=42';
+import { stock, trial, pin, current, tidy } from './update.js?v=42';
+import { merge, parse, needsOk } from './inbox.js?v=42';
+import { read } from './sentence.js?v=42';
+import { ratios, num } from './ratios.js?v=42';
+import { rewriteText, deckText, cvText, storyText, readRewrite } from './training.js?v=42';
+import { pack, unpack } from './backup.js?v=42';
+import { nudgeText, postDraft, postPrompt, finished, prepText, readPoints, askLink, askFits } from './words.js?v=42';
+import { islamic, matches, newsPrompt, isNews } from './occasions.js?v=42';
+import * as M from './music.js?v=42';
+import { plan, rides, agenda, SPAN, works, address, unplug } from './alerts.js?v=42';
+import { readMap, spotIn, way, hudhud } from './maps.js?v=42';
 
 const VERSION = Number(new URL(import.meta.url).searchParams.get('v'));
 const $ = id => document.getElementById(id);
@@ -1419,7 +1419,7 @@ function carDays() {
 const carBox = () => {
   const on = !!car().key;
   return `<section class="box" id="car"><h3>السيارة</h3><p class="calm">مواعيدك تطلع في تطبيق التقويم على الآيفون، وعلى شاشة السيارة في CarPlay: اسم الموعد ووقته ومكانه.</p>${DEMO ? '<p class="calm">يتفعل من حسابك، مو من نسخة التجربة.</p>' : on ? `<button type="button" class="go" id="carcopy">انسخ رابط التقويم</button>
-<ol class="guide"><li>افتح تطبيق التقويم في الآيفون، واضغط زر التقويمات، ثم "إضافة تقويم".</li><li>اضغط "إضافة تقويم اشتراك"، والصق الرابط، ثم اضغط "بحث" وأضفه.</li><li>وصّل جوالك بالسيارة، وافتح التقويم من شاشتها.</li></ol>
+<ol class="guide"><li>افتح تطبيق التقويم في الآيفون، واضغط زر التقويمات، ثم "إضافة تقويم" (Add Calendar).</li><li>اختر "إضافة تقويم اشتراك" (Add Subscription Calendar)، مو التقويم العادي، والصق الرابط، ثم اضغط "بحث" وأضفه.</li><li>إذا ضبط، يطلع لك باسم "يومي" ومكتوب تحته إنه اشتراك.</li><li>وصّل جوالك بالسيارة، وافتح التقويم من شاشتها.</li></ol>
 <label class="chk"><input type="checkbox" id="carhide"${car().hide ? ' checked' : ''}><span>أخفِ أسماء المواعيد، ويطلع بدالها "موعد"</span></label>
 <p class="calm">يتحدث لحاله إذا تغيرت مواعيدك، والآيفون هو اللي يحدد كل كم. واللي معه الرابط يشوف مواعيدك، فلا ترسله لأحد.</p><button type="button" class="edit" id="caroff"${carBusy ? ' disabled' : ''}>ألغِ الرابط</button>` : `<button type="button" class="go" id="caron"${carBusy ? ' disabled' : ''}>${carBusy ? 'لحظة…' : 'جهّز رابط التقويم'}</button><p class="calm">الرابط خاص فيك ويقرأ مواعيدك بس، وتقدر تلغيه متى ما بغيت.</p>`}</section>`;
 };
@@ -2588,7 +2588,7 @@ if (!oob && !DEMO) {
     try { render(); } catch (e) { console.error(e); }
   }
 }
-if (CHECK) import('./check.js?v=41');
+if (CHECK) import('./check.js?v=42');
 else {
   document.addEventListener('visibilitychange', () => refresh());
   addEventListener('pageshow', () => refresh());
