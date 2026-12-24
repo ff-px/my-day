@@ -768,10 +768,13 @@ mark{background:light-dark(#ffd98a,#7a5b12);color:var(--ink);border-radius:4px;p
   aside,#ask,#add{display:none}
   .bar{flex-wrap:wrap;padding:10px 20px 8px}
   #title{font-size:calc(22px*var(--z));flex:1}
-  #top{display:block}
-  .meets{display:flex;align-items:center;gap:7px;min-height:44px;padding:0 14px;border-radius:14px;background:var(--panel);box-shadow:0 2px 0 var(--edge);color:var(--mark);font-weight:600;text-decoration:none}
+  #top{display:flex;gap:8px}
+  #top .asks{display:grid;place-items:center;width:44px;padding:0}
+  .meets,#top .asks{min-height:44px;border-radius:14px;background:var(--panel);box-shadow:0 2px 0 var(--edge);color:var(--mark)}
+  .meets{display:flex;align-items:center;gap:7px;padding:0 14px;font-weight:600;text-decoration:none}
   .meets svg{width:20px;height:20px}
   .meets[aria-current]{background:var(--hero);color:var(--onhero);box-shadow:0 2px 0 var(--under)}
+  @media(max-width:420px){#title{font-size:calc(20px*var(--z))}.meets svg{display:none}}
   /* البحث يطلع تحت العنوان إذا ضغطته من الأدراج، ويبقى ما دام فيه كلام */
   .bar #q{flex:none;position:absolute;width:1px;height:1px;min-height:0;padding:0;opacity:0;pointer-events:none}
   .bar #q:is(:focus,.out,:not(:placeholder-shown)){position:static;width:100%;height:48px;padding:0 16px;opacity:1;pointer-events:auto}

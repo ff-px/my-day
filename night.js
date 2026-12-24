@@ -1,7 +1,7 @@
 // قبل النوم: صفحتين. "بكرة أول ما تقوم" فيها متى تقوم وأول شي تسويه ووش تجهز، و"فرّغ راسك" توزع اللي تكتبه على أقسام الموقع.
 // كل دالة ترجع نص أو بيانات بس. الضغط والحفظ في app.js، والأدوات المشتركة تجي في k.
-import { D, DAYS, plus, diff, today, nowTime, t12, dlong, dshort, mins, clockOf } from './days.js?v=42';
-import { read } from './sentence.js?v=42';
+import { D, DAYS, plus, diff, today, nowTime, t12, dlong, dshort, mins, clockOf } from './days.js?v=43';
+import { read } from './sentence.js?v=43';
 
 const DAWN = '05:00', DUSK = '20:00', NOON = '12:00';
 // بعد نص الليل "بكرة" هي الصباح اللي جاي، يعني نفس تاريخ اليوم

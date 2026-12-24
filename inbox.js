@@ -2,7 +2,8 @@
 // اللي من الإيميل يندمج تلقائي، واللي من المحادثة ينتظر موافقتك (needsOk).
 // قاعدة وحدة للدمج: الرسالة الأحدث تحدّث البند، والرسالة نفسها ما تمسح تعديلك ولا ترجّع شي حذفته.
 
-import { mapUrl, spotIn } from './maps.js?v=42';
+import { mapUrl, spotIn } from './maps.js?v=43';
+import { REP, inWeeks, times } from './days.js?v=43';
 
 // أي رسالة قبل 22 ديسمبر 2026 بتوقيت الرياض ما تدخل الموقع.
 const SINCE = '2026-12-21T21:00:00Z';
@@ -13,10 +14,12 @@ const match = re => v => typeof v === 'string' && re.test(v) ? v : undefined;
 const oneOf = list => v => list.includes(v) ? v : undefined;
 const flag = v => typeof v === 'boolean' ? v : undefined;
 const count = v => Number.isInteger(v) && v >= 1 && v <= 7 ? v : undefined;
+const weekdays = v => Array.isArray(v) ? [...new Set(v.filter(n => Number.isInteger(n) && n >= 0 && n <= 6))].sort() : undefined;
+const dates = v => Array.isArray(v) ? [...new Set(v.filter(s => match(DATE)(s)))].sort().slice(0, 100) : undefined;
 const steps = v => Array.isArray(v) ? v.slice(0, 60).map(x => ({ t: text(200)(x?.t ?? x), done: x?.done === true, ...(match(DATE)(x?.due) && { due: x.due }) })).filter(x => x.t) : undefined;
 
 const FIELDS = {
-  events: { title: text(200), date: match(DATE), until: match(DATE), src: oneOf(['mail', 'chat']), project: text(80), points: steps, time: match(TIME), end: match(TIME), place: text(300), map: v => mapUrl(v)?.href, with: text(120), note: text(1000), kind: oneOf(['appt', 'exam', 'other']), received: text(40) },
+  events: { title: text(200), date: match(DATE), until: match(DATE), src: oneOf(['mail', 'chat']), project: text(80), points: steps, time: match(TIME), end: match(TIME), place: text(300), map: v => mapUrl(v)?.href, with: text(120), note: text(1000), kind: oneOf(['appt', 'exam', 'other']), repeat: oneOf(Object.keys(REP)), days: weekdays, stop: match(DATE), skip: dates, received: text(40) },
   replies: { title: text(200), from: text(120), email: text(200), subject: text(200), due: match(DATE), note: text(1000), url: match(MAIL), done: flag, wait: flag, src: oneOf(['mail', 'chat']), received: text(40) },
   people: { name: text(120), role: text(200), email: text(200), phone: text(40), social: text(200), received: text(40) },
   projects: { title: text(200), about: text(1000), due: match(DATE), people: text(300), folder: match(WEB), steps, src: oneOf(['chat']), received: text(40) },
@@ -39,6 +42,8 @@ export function merge(type, raw, old) {
   if (!(Date.parse(v.received) >= Date.parse(SINCE))) return null;
   if (v.map) v.spot = spotIn(v.map);
 
+  if (type === 'events' && (v.repeat || v.days || v.stop || v.skip) && !again(v, old)) return null;
+
   if (type === 'people') {
     if (old) {
       if (old.gone) return null;
@@ -58,13 +63,26 @@ export function merge(type, raw, old) {
     return { ...old, ...v, gone: false, ...(type === 'replies' && { done: !!v.done, wait: !!v.wait }) };
   }
   if (NEEDED[type].some(k => !v[k]) || v.done) return null;
-  if (type === 'events') { v.kind ??= 'appt'; v.repeat = 'none'; }
+  if (type === 'events') { v.kind ??= 'appt'; v.repeat ??= 'none'; }
   if (type === 'projects') { v.state = 'active'; v.steps ??= []; v.created = v.received; }
   if (type === 'tasks') { v.done = false; v.repeat = 'none'; v.created = v.received; }
   if (type === 'files') v.state ??= 'draft';
   if (type === 'habits') { v.goal ??= 7; v.color = 'orange'; }
   if (type === 'files' || type === 'notes') v.updated = v.received;
   return { ...v, mail: true };
+}
+
+// الموعد المتكرر: أول يوم لازم يكون من أيامه، والمرات اللي لغيتها بنفسك تبقى ملغية. يرجع false إذا ما بقى ولا مرة
+function again(v, old) {
+  const x = { ...old, ...v };
+  if (!x.repeat || x.repeat === 'none' || x.until) { for (const k of ['days', 'stop', 'skip']) delete v[k]; if (v.repeat || x.until) v.repeat = 'none'; return true; }
+  if (!inWeeks(x.repeat)) v.days = x.days = [];
+  if (old?.skip?.length) v.skip = x.skip = [...new Set([...old.skip, ...(v.skip || [])])].sort();
+  if (!x.date) return true; // الناقص ينرفض تحت
+  const first = times({ ...x, skip: [] }, x.date, 1)[0];
+  if (!first || !times(x, first, 1).length) return false;
+  if (first !== x.date) v.date = first;
+  return true;
 }
 
 // خطواتك وعلامات الصح تبقى مثل ما هي، والجديد ينضاف تحتها

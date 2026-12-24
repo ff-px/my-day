@@ -1,12 +1,13 @@
 // فحص النسخة الجديدة قبل ما تنفتح لك (?demo&check): يشتغل في صفحة مخفية وببيانات وهمية، ويرسل النتيجة للصفحة الأصلية.
 // كل فحص يسوي اللي تسويه أنت: يفتح ويضيف ويعدل ويحذف. ولو فشل واحد، تبقى على نسختك الحالية.
-import * as T from './days.js?v=42';
-import { read } from './sentence.js?v=42';
-import { pack, unpack } from './backup.js?v=42';
-import { plan, rides, agenda } from './alerts.js?v=42';
-import { readMap, way } from './maps.js?v=42';
-import { wordsOf, score } from './search.js?v=42';
-import { sort } from './night.js?v=42';
+import * as T from './days.js?v=43';
+import { read } from './sentence.js?v=43';
+import { pack, unpack } from './backup.js?v=43';
+import { plan, rides, agenda } from './alerts.js?v=43';
+import { readMap, way } from './maps.js?v=43';
+import { wordsOf, score } from './search.js?v=43';
+import { sort } from './night.js?v=43';
+import { merge } from './inbox.js?v=43';
 
 const $ = q => document.querySelector(q), wait = ms => new Promise(r => setTimeout(r, ms));
 const must = (ok, why) => { if (!ok) throw new Error(why); };
@@ -28,6 +29,7 @@ const CHECKS = {
     must(document.querySelectorAll('.wk [data-see]').length === 7 && $('#view .near') && $('#title').textContent.trim(), 'today');
     $('#moreb').click();
     await until(() => $('#more').open, 'menu');
+    must($('#top .asks') && $('#top a[href="#agenda"]'), 'top');
     const l = [...document.querySelectorAll('#more .drawer a')];
     must(l.length > 10 && l.every(a => $(a.querySelector('use').getAttribute('href'))), 'stickers');
     l.find(a => a.hash === '#tasks').click();
@@ -81,6 +83,11 @@ const CHECKS = {
     must(T.times(e, '2026-12-22', 3).join() === '2026-12-22,2026-12-29,2026-12-31', 'repeat');
     must(T.clash({ time: '18:30' }, [e]).length === 1 && !T.clash({ time: '19:00' }, [e]).length, 'clash');
   },
+  'الإضافة المتكررة من كلاود': () => {
+    const raw = { title: 'أ', date: '2027-01-17', time: '19:00', end: '19:50', repeat: 'weekly', days: [0, 2], stop: '2027-02-02', skip: ['2027-01-26'], src: 'chat', received: '2026-12-24T10:00:00Z' }, x = merge('events', raw);
+    must(T.times(x, x.date, 9).join() === '2027-01-17,2027-01-19,2027-01-24,2027-01-31,2027-02-02', 'times');
+    must(merge('events', { ...raw, received: '2026-12-25T10:00:00Z' }, { ...x, skip: ['2027-01-19'] }).skip.length === 2 && merge('events', { title: 'ب', date: '2027-01-17', received: raw.received }).repeat === 'none', 'merge');
+  },
   'التذكيرات': () => { const l = plan([{ title: 'أ', date: '2030-01-02', time: '10:00', when: 'الساعة 10' }], false); must(l.length === 2 && l[1][1] - l[1][0] === 60, 'plan'); const [w] = plan([{ wake: true, date: '2030-01-02', time: '06:45', text: 'ب' }], false); must(w[3] === 'ب' && w[1] - w[0] === 120, 'wake'); },
   'مكان الموعد والطريق': async () => {
     const g = readMap('https://www.google.com/maps/place/A/@24.7,46.7,17z/data=!3d24.7136!4d46.6753');
@@ -98,9 +105,9 @@ const CHECKS = {
   'النسخة الاحتياطية': () => { const x = unpack(pack({ notes: [{ id: 'a', body: 'ب' }] }, 'x'), { notes: [] }); must(x.missing.length === 1 && x.missing[0].v.body === 'ب', 'backup'); },
   // الدخول ما ينفع نجربه بحسابك، فنتأكد إن ملفاته موجودة وتركب على بعضها
   'ملفات الدخول والحفظ': async () => {
-    const text = await (await fetch('./store.js?v=42')).text(), lib = await import(text.match(/from '(\.\/firebase\.js\?v=\d+)'/)[1]);
+    const text = await (await fetch('./store.js?v=43')).text(), lib = await import(text.match(/from '(\.\/firebase\.js\?v=\d+)'/)[1]);
     for (const [, name] of text.matchAll(/\bF\.(\w+)/g)) must(name in lib, name);
-    const need = (await (await fetch('./app.js?v=42')).text()).match(/import \{([^}]+)\} from '\.\/store\.js/)[1].split(',').map(x => x.trim());
+    const need = (await (await fetch('./app.js?v=43')).text()).match(/import \{([^}]+)\} from '\.\/store\.js/)[1].split(',').map(x => x.trim());
     for (const name of need) must(new RegExp(`export (?:const|async function|function) ${name}\\b`).test(text), name);
   }
 };

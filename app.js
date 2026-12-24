@@ -1,21 +1,21 @@
 import config from './config.js?v=4';
-import { onUser, enter, reset, leave, resetEmail, setPass, dbFor, saving, passed, verify, forget, remind, stays, onFail, login, revoke, lastCopy, keepCopy, wipe } from './store.js?v=42';
-import { DAYS, MON, pad, iso, D, plus, diff, today, nowTime, minute, t12, span, dlong, dshort, days, away, weekStart, REP, repeats, inWeeks, occurs, times, repText, mins, clockOf, slot, clash, free, spread } from './days.js?v=42';
-import { norm, wordsOf, score, paint } from './search.js?v=42';
-import pages from './pages.js?v=42';
-import desk, { stickers, stick } from './desk.js?v=42';
-import night, { nextDay, sort, as } from './night.js?v=42';
-import { stock, trial, pin, current, tidy } from './update.js?v=42';
-import { merge, parse, needsOk } from './inbox.js?v=42';
-import { read } from './sentence.js?v=42';
-import { ratios, num } from './ratios.js?v=42';
-import { rewriteText, deckText, cvText, storyText, readRewrite } from './training.js?v=42';
-import { pack, unpack } from './backup.js?v=42';
-import { nudgeText, postDraft, postPrompt, finished, prepText, readPoints, askLink, askFits } from './words.js?v=42';
-import { islamic, matches, newsPrompt, isNews } from './occasions.js?v=42';
-import * as M from './music.js?v=42';
-import { plan, rides, agenda, SPAN, works, address, unplug } from './alerts.js?v=42';
-import { readMap, spotIn, way, hudhud } from './maps.js?v=42';
+import { onUser, enter, reset, leave, resetEmail, setPass, dbFor, saving, passed, verify, forget, remind, stays, onFail, login, revoke, lastCopy, keepCopy, wipe } from './store.js?v=43';
+import { DAYS, MON, pad, iso, D, plus, diff, today, nowTime, minute, t12, span, dlong, dshort, days, away, weekStart, REP, repeats, inWeeks, occurs, times, repText, mins, clockOf, slot, clash, free, spread } from './days.js?v=43';
+import { norm, wordsOf, score, paint } from './search.js?v=43';
+import pages from './pages.js?v=43';
+import desk, { stickers, stick } from './desk.js?v=43';
+import night, { nextDay, sort, as } from './night.js?v=43';
+import { stock, trial, pin, current, tidy } from './update.js?v=43';
+import { merge, parse, needsOk } from './inbox.js?v=43';
+import { read } from './sentence.js?v=43';
+import { ratios, num } from './ratios.js?v=43';
+import { rewriteText, deckText, cvText, storyText, readRewrite } from './training.js?v=43';
+import { pack, unpack } from './backup.js?v=43';
+import { nudgeText, postDraft, postPrompt, finished, prepText, readPoints, askLink, askFits } from './words.js?v=43';
+import { islamic, matches, newsPrompt, isNews } from './occasions.js?v=43';
+import * as M from './music.js?v=43';
+import { plan, rides, agenda, SPAN, works, address, unplug } from './alerts.js?v=43';
+import { readMap, spotIn, way, hudhud } from './maps.js?v=43';
 
 const VERSION = Number(new URL(import.meta.url).searchParams.get('v'));
 const $ = id => document.getElementById(id);
@@ -320,9 +320,11 @@ const projectText = p => [`مشروع: ${p.title}`, p.about && 'المطلوب: 
 const PART = { events: 'المواعيد', replies: 'الردود', people: 'الأشخاص', projects: 'المشاريع', files: 'الملفات', ideas: 'الأفكار', notes: 'الملاحظات', links: 'الروابط', habits: 'العادات', tasks: 'المهام' };
 const nameOf = v => v.title || v.name || v.body || '';
 const typeOf = (col, v) => col === 'events' ? kindOf(v) : col === 'replies' ? (v.wait ? 'wait' : 'reply') : TYPE_OF[col];
+// الأيام الملغية اللي تطيح على أيام التكرار، مثل الإجازات
+const offDays = v => { const l = times({ ...v, skip: [] }, v.date, 400).filter(s => v.skip?.includes(s)); return l.slice(0, 12).map(s => dshort(s).replace(' ', '\u00a0')).join('، ') + (l.length > 12 ? ` و${l.length - 12} غيرها` : ''); };
 const pendCard = x => {
   const v = x.next, p = v.project && data.projects.find(o => o.id === v.project), rows = [
-    ['القسم', v.kind === 'exam' ? 'الاختبارات' : PART[x.type]], ['اليوم', v.date && (v.until ? range(v) : dlong(v.date))], ['الوقت', v.time && span(v.time, v.end)], ['المكان', v.place && esc(v.place)], ['الموقع', wayTo(v, 'lnk')], ['مع', v.with && esc(v.with)],
+    ['القسم', v.kind === 'exam' ? 'الاختبارات' : PART[x.type]], [repeats(v) ? 'أول مرة' : 'اليوم', v.date && (v.until ? range(v) : dlong(v.date))], ['التكرار', repeats(v) && esc(repText(v))], ['بدون', repeats(v) && offDays(v)], ['الوقت', v.time && span(v.time, v.end)], ['المكان', v.place && esc(v.place)], ['الموقع', wayTo(v, 'lnk')], ['مع', v.with && esc(v.with)],
     ['مين', v.from && esc(v.from)], ['التسليم', x.type === 'projects' && v.due && dlong(v.due)], ['التذكير', x.type === 'replies' && v.due && dlong(v.due)], ['المشروع', p && esc(p.title)], ['الخطوات', v.steps?.length && esc(v.steps.map(s => s.t).join('، '))], ['النقاط', v.points?.length && esc(v.points.map(s => s.t).join('، '))], ['الرابط', web(v.url) && `<a href="${esc(v.url)}" target="_blank" rel="noopener">افتحه</a>`], ['تفاصيل', (v.note || v.about || v.role || v.title && v.body) && esc(v.note || v.about || v.role || v.body)]
   ].filter(r => r[1]);
   return `<article class="card pend"><h3>${esc(String(nameOf(v)).slice(0, 140))}</h3>${x.old ? '<small>تحديث لشي موجود عندك</small>' : ''}<dl class="contact">${rows.map(([k, t]) => `<div><dt>${k}</dt><dd>${t}</dd></div>`).join('')}</dl><div class="acts"><button type="button" class="yes" data-ok="${esc(x.box)}">أضفه</button><button type="button" class="sq" data-fix="${esc(x.box)}">عدّل أول</button><button type="button" class="edit" data-no="${esc(x.box)}">لا تضيفه</button></div></article>`;
@@ -2588,7 +2590,7 @@ if (!oob && !DEMO) {
     try { render(); } catch (e) { console.error(e); }
   }
 }
-if (CHECK) import('./check.js?v=42');
+if (CHECK) import('./check.js?v=43');
 else {
   document.addEventListener('visibilitychange', () => refresh());
   addEventListener('pageshow', () => refresh());
