@@ -1,5 +1,6 @@
 // تذكيرات موقع "يومي". يشتغل في Google Apps Script بحساب صاحب الموقع، وصلاحيته إرسال إشعارات الموقع فقط.
 // الموقع يعطيه قائمة تذكيرات جاهزة لكل حساب، و tick يشتغل كل 5 دقايق ويرسل اللي جا وقته. ما يقرأ بيانات الموقع ولا البريد.
+// ومواعيد الإيميل يعطيه كلاود إشعارها على طول (ring)، وتبقى لين ينفتح الموقع ويرسل قائمته.
 // ويعطي الآيفون تقويم فيه مواعيدك الجاية، عشان تطلع في شاشة السيارة (doGet).
 // ومعها مشاوير المواعيد اللي لها مكان: قبلها بساعتين يحسب الطريق من خرائط قوقل ويرسل كم ياخذ ومتى الأفضل تمشي، وبعدها "تحرك الحين" في وقتها.
 const API_KEY = 'WEB_API_KEY'; // نفس apiKey في config.js
@@ -9,6 +10,9 @@ const PASSES = 'https://firestore.googleapis.com/v1/projects/' + PROJECT + '/dat
 const SEND = 'https://fcm.googleapis.com/v1/projects/' + PROJECT + '/messages:send';
 const MAX = 150, DEVICES = 5, CHUNK = 2500, TESTS = 20; // تذكيرات الحساب، وأجهزته، وحجم القطعة المحفوظة، والتجارب كل 6 ساعات
 const RIDES = 40, SPARE = 10, AGAIN = 20, ROADS = 20, FINDS = 60; // مشاوير الحساب، ودقايق احتياط، وكل كم دقيقة نعيد حساب الطريق، وأكثر عدد في المرة، والروابط كل 6 ساعات
+
+// بصمة مفتاح الإضافة، نفسها اللي في firestore.rules. المفتاح عند كلاود بس، وما يفتح هنا إلا إضافة إشعار لموعد
+const RING = 'da204b0177463a1f7566b899ee2835bfbec6f3f54b7ca0e49d5d61dc40b5a1c2', BELLS = 40;
 
 function doPost(e) {
   let out;
@@ -20,7 +24,9 @@ function doPost(e) {
 // rides: [متى نبدأ نحسب، بداية الموعد، العنوان، وقت الموعد مكتوب، البيت (عرض، طول)، المكان (عرض، طول)، رابط هدهد، فرق التوقيت]. العنوان والوقت فاضيين إذا اختار يخفيهم
 // find: رابط خرائط مختصر نتبعه، و ride: مشوار واحد نحسبه الحين ونرسله كتجربة
 // car: { key مفتاح رابط التقويم، list مواعيده }، أو false يلغي الرابط
-function answer({ token, device, off, list, rides, test, find, ride, car }) {
+// bells: مواعيد جديدة من الإيميل يرسلها send.py ومعها key و uid، عشان يوصل إشعارها ولو ما انفتح الموقع
+function answer({ token, device, off, list, rides, test, find, ride, car, bells, key, uid: to }) {
+  if (bells) return ring(String(key), String(to), bells);
   const uid = who(String(token));
   if (!uid) return { error: 'login' };
   if (find) return often('f:' + uid, FINDS) ? { error: 'limit' } : follow(String(find));
@@ -33,7 +39,7 @@ function answer({ token, device, off, list, rides, test, find, ride, car }) {
     return { sent: r === 'ok', mins: m };
   }
   const count = locked(() => {
-    const all = props().getProperties(), u = load(all, uid) || { devices: [], last: minute(), list: [], rides: [], roads: {} };
+    const all = props().getProperties(), u = load(all, uid) || { devices: [], last: minute(), list: [], rides: [], roads: {}, bells: [] };
     if (off) u.devices = u.devices.filter(d => d !== off);
     if (device && DEVICE.test(device)) {
       // الجهاز يتبع آخر حساب فعّل التنبيهات عليه، عشان ما توصل تذكيرات حساب لجوال غيره
@@ -43,7 +49,8 @@ function answer({ token, device, off, list, rides, test, find, ride, car }) {
       }
       u.devices = [device].concat(u.devices.filter(d => d !== device)).slice(0, DEVICES);
     }
-    if (Array.isArray(list)) u.list = list.slice(0, MAX).map(clean).filter(Boolean).sort((a, b) => a[0] - b[0]);
+    // الموقع انفتح ودخلت فيه مواعيد الإيميل، فقائمته تكفي عن bells
+    if (Array.isArray(list)) { u.list = list.slice(0, MAX).map(clean).filter(Boolean).sort((a, b) => a[0] - b[0]); u.bells = []; }
     if (Array.isArray(rides)) u.rides = rides.slice(0, RIDES).map(trip).filter(Boolean).sort((a, b) => a[0] - b[0]);
     save(all, uid, u);
     return u.devices.length;
@@ -68,7 +75,8 @@ function tick() {
       const u = load(all, uid);
       // عطل في خرائط قوقل ما يوقف باقي التذكيرات
       try { if (leave(u, now, left)) save(all, uid, u); } catch (e) { console.error(e); }
-      const due = u.list.filter(([at, start]) => at > u.last && at <= now && now < start);
+      const listed = u.list.filter(([at, start]) => at > u.last && at <= now && now < start);
+      const due = listed.concat(u.bells.filter(b => b[0] <= now && now < b[1] && !listed.some(x => x[0] === b[0] && x[2] === b[2])));
       if (!due.length || !u.devices.length) continue;
       const jobs = [];
       due.forEach(([at, start, t, b]) => u.devices.forEach(d => jobs.push([d, t, b, at + '-' + start + '-' + t, (start - now) * 60])));
@@ -76,11 +84,48 @@ function tick() {
       const dead = jobs.filter((j, i) => got[i] === 'dead').map(j => j[0]);
       // اللي ما راح بسبب عطل مؤقت نعيده المرة الجاية. الجهاز يبدل الإشعار بنفس الاسم، فما يتكرر عليك
       const late = due.filter((x, i) => u.devices.some((d, k) => got[i * u.devices.length + k] === 'retry'));
-      u.last = late.length ? late[0][0] - 1 : now;
+      const held = late.find(x => listed.includes(x));
+      u.last = held ? held[0] - 1 : now;
+      u.bells = u.bells.filter(b => b[1] > now && (b[0] > now || late.includes(b)));
       u.devices = u.devices.filter(d => !dead.includes(d));
       save(all, uid, u);
     }
   });
+}
+
+/* ---------- مواعيد الإيميل ---------- */
+// bells: [{ id, title, date, time, place, kind }]، و off يشيل إشعار الموعد. قائمة فاضية ترجع عدد الأجهزة بس
+function ring(key, uid, bells) {
+  const mark = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, key, Utilities.Charset.UTF_8).map(b => (b & 255).toString(16).padStart(2, '0')).join('');
+  if (mark !== RING || !/^\w{10,64}$/.test(uid)) return { error: 'login' };
+  if (!Array.isArray(bells) || often('b:' + uid, FINDS)) return { error: 'limit' };
+  return locked(() => {
+    const all = props().getProperties(), u = load(all, uid), now = minute();
+    if (!u || !u.devices.length) return { devices: 0 };
+    const names = u.list.map(x => x[2]).filter(t => !/^(أخبار (اليوم|المساء)|دخول جديد على حسابك)$/.test(t));
+    const hide = !names.length || names.includes('يومي'); // مخفية أسماء مواعيده في الإشعار؟ نعرفها من قائمته، وإذا ما ندري نخفيها
+    let set = 0;
+    for (const b of bells.slice(0, 20)) {
+      const id = String(b.id).slice(0, 80), l = b.off ? [] : chimes(b, now, hide);
+      u.bells = u.bells.filter(x => x[4] !== id).concat(l.map(x => x.concat(id)));
+      set += l.length;
+    }
+    u.bells = u.bells.filter(x => x[1] > now).sort((a, b) => a[0] - b[0]).slice(0, BELLS);
+    save(all, uid, u);
+    return { devices: u.devices.length, set };
+  });
+}
+// نفس كلام plan في alerts.js: قبله بيوم وبساعة، وبدون وقت الساعة 6 المساء قبله. واللي وصل إيميله متأخر نعلمك فيه الحين
+function chimes({ title, date, time, place, kind }, now, hide) {
+  if (!title || !/^\d{4}-\d\d-\d\d$/.test(date) || time && !/^\d\d:\d\d$/.test(time)) return [];
+  const start = Date.parse(date + 'T' + (time || '00:00') + ':00+03:00') / 60000, late = now - 6;
+  if (!(start > now)) return [];
+  const [h, m] = (time || '').split(':'), name = (kind === 'exam' && !/^اختبار/.test(title) ? 'اختبار ' : '') + title;
+  const at = [time && 'الساعة ' + (h % 12 || 12) + ':' + m + (h < 12 ? '\u00a0ص' : '\u00a0م'), String(place || '').slice(0, 50)].filter(Boolean).join('، ');
+  const say = (when, open, closed) => [when, start, hide ? 'يومي' : name.slice(0, 80), hide ? closed : open.slice(0, 160)];
+  if (!time) return [say(Math.max(start - 360, now), at ? 'بكرة، ' + at : 'بكرة', 'عندك موعد بكرة')];
+  if (start - 60 <= late) return [say(now, 'موعد قريب، ' + at, 'عندك موعد قريب')];
+  return [say(start - 1440, 'بكرة ' + at, 'عندك موعد بكرة'), say(start - 60, 'بعد ساعة تقريبًا، ' + at, 'عندك موعد بعد ساعة تقريبًا')].filter(x => x[0] > late);
 }
 
 /* ---------- الطريق للمواعيد ---------- */
@@ -273,20 +318,20 @@ function locked(f) {
   try { return f(); } finally { lock.releaseLock(); }
 }
 
-/* الحفظ: u:الحساب فيه الأجهزة وآخر إرسال، و l:الحساب:رقم فيه القائمة مقسمة، و r:الحساب:رقم فيه المشاوير، لأن كل قيمة حدها 9 كيلوبايت */
+/* الحفظ: u:الحساب فيه الأجهزة وآخر إرسال، و l:الحساب:رقم فيه القائمة مقسمة، و r:الحساب:رقم فيه المشاوير، و b:الحساب:رقم فيه مواعيد الإيميل، لأن كل قيمة حدها 9 كيلوبايت */
 const props = () => PropertiesService.getScriptProperties();
 const people = all => Object.keys(all).filter(k => k.startsWith('u:')).map(k => k.slice(2));
-const parts = (all, uid) => Object.keys(all).filter(k => k.startsWith('l:' + uid + ':') || k.startsWith('r:' + uid + ':'));
+const parts = (all, uid) => Object.keys(all).filter(k => ['l:', 'r:', 'b:'].some(p => k.startsWith(p + uid + ':')));
 function load(all, uid) {
   if (!all['u:' + uid]) return null;
   const read = kind => { let text = ''; for (let i = 0; all[kind + uid + ':' + i]; i++) text += all[kind + uid + ':' + i]; return JSON.parse(text || '[]'); };
-  return Object.assign({ roads: {} }, JSON.parse(all['u:' + uid]), { list: read('l:'), rides: read('r:') });
+  return Object.assign({ roads: {} }, JSON.parse(all['u:' + uid]), { list: read('l:'), rides: read('r:'), bells: read('b:') });
 }
-function save(all, uid, { devices, last, list, rides, roads }) {
+function save(all, uid, { devices, last, list, rides, roads, bells }) {
   const p = props(), old = parts(all, uid), fresh = {};
   if (devices.length) {
     fresh['u:' + uid] = JSON.stringify({ devices, last, roads });
-    for (const [kind, l] of [['l:', list], ['r:', rides]]) {
+    for (const [kind, l] of [['l:', list], ['r:', rides], ['b:', bells]]) {
       const text = JSON.stringify(l);
       for (let i = 0; i * CHUNK < text.length; i++) fresh[kind + uid + ':' + i] = text.slice(i * CHUNK, (i + 1) * CHUNK);
     }
