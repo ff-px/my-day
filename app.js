@@ -1,22 +1,22 @@
 import config from './config.js?v=4';
-import { onUser, enter, reset, leave, resetEmail, setPass, dbFor, saving, passed, verify, forget, remind, stays, onFail, login, revoke, lastCopy, keepCopy, wipe } from './store.js?v=47';
-import { DAYS, MON, pad, iso, D, plus, diff, today, nowTime, minute, t12, span, dlong, dshort, days, away, weekStart, REP, repeats, inWeeks, occurs, times, repText, mins, clockOf, slot, clash, free, spread } from './days.js?v=47';
-import { norm, wordsOf, score, paint } from './search.js?v=47';
-import pages from './pages.js?v=47';
-import desk, { stickers, stick } from './desk.js?v=47';
-import night, { nextDay, sort, as } from './night.js?v=47';
-import { stock, trial, pin, current, tidy } from './update.js?v=47';
-import { merge, parse, needsOk } from './inbox.js?v=47';
-import { read } from './sentence.js?v=47';
-import { ratios, num } from './ratios.js?v=47';
-import { rewriteText, deckText, cvText, storyText, readRewrite } from './training.js?v=47';
-import { pack, unpack } from './backup.js?v=47';
-import { nudgeText, postDraft, postPrompt, finished, prepText, readPoints, askLink, askFits } from './words.js?v=47';
-import { islamic, matches, newsPrompt, isNews } from './occasions.js?v=47';
-import news, { load as loadNews, pings } from './news.js?v=47';
-import * as M from './music.js?v=47';
-import { plan, rides, agenda, SPAN, works, address, unplug } from './alerts.js?v=47';
-import { readMap, spotIn, way, hudhud } from './maps.js?v=47';
+import { onUser, enter, reset, leave, resetEmail, setPass, dbFor, saving, passed, verify, forget, remind, stays, onFail, login, revoke, lastCopy, keepCopy, wipe } from './store.js?v=48';
+import { DAYS, MON, pad, iso, D, plus, diff, today, nowTime, minute, t12, span, dlong, dshort, days, away, weekStart, REP, repeats, inWeeks, occurs, times, repText, mins, clockOf, slot, clash, free, spread } from './days.js?v=48';
+import { norm, wordsOf, score, paint } from './search.js?v=48';
+import pages from './pages.js?v=48';
+import desk, { stickers, stick } from './desk.js?v=48';
+import night, { nextDay, sort, as } from './night.js?v=48';
+import { stock, trial, pin, current, tidy } from './update.js?v=48';
+import { merge, parse, needsOk } from './inbox.js?v=48';
+import { read } from './sentence.js?v=48';
+import { ratios, num } from './ratios.js?v=48';
+import { rewriteText, deckText, cvText, storyText, readRewrite } from './training.js?v=48';
+import { pack, unpack } from './backup.js?v=48';
+import { nudgeText, postDraft, postPrompt, finished, prepText, readPoints, askLink, askFits } from './words.js?v=48';
+import { islamic, matches, newsPrompt, isNews } from './occasions.js?v=48';
+import news, { load as loadNews, pings } from './news.js?v=48';
+import * as M from './music.js?v=48';
+import { plan, rides, agenda, SPAN, works, address, unplug } from './alerts.js?v=48';
+import { readMap, spotIn, way, hudhud, twin } from './maps.js?v=48';
 
 const VERSION = Number(new URL(import.meta.url).searchParams.get('v'));
 const $ = id => document.getElementById(id);
@@ -1092,13 +1092,15 @@ async function locate(v) {
   if (x.none) v.spot = false;
   return way(v).hudhud ? 'انحفظ ويفتح بهدهد. بس الرابط ما فيه نقطة المكان، فما ينحسب وقت الطريق.' : x.none ? 'انحفظ، بس الرابط ما فيه مكان واضح، فيفتح بموقعه الأصلي. جرّب تشاركه من هدهد.' : 'انحفظ. الرابط ما تحوّل لهدهد للحين، ونجرب مرة ثانية لحالنا.';
 }
-// مواعيد جاية رابطها ما انعرف مكانه (جت من المحادثة، أو انحفظت بدون نت): نكملها ورا الكواليس، مرة لكل رابط
+// مواعيد جاية رابطها ما انعرف مكانه (جت من المحادثة، أو انحفظت بدون نت): نكملها ورا الكواليس، مرة لكل رابط ولو كان على أكثر من موعد
 const sought = new Set();
 async function settle() {
-  for (const e of data.events.filter(e => e.map && e.spot == null && nextOf(e) && !sought.has(e.map)).slice(0, 5)) {
-    sought.add(e.map);
-    const here = spotIn(e.map), x = here ? { spot: here } : await seekSpot(e.map), now = data.events.find(o => o.id === e.id);
-    if (db && now?.map === e.map && (x.spot || x.none)) await quiet('events', e.id, { spot: x.spot || false, ...(x.name && !now.place && { place: x.name }) });
+  const lost = e => e.map && nextOf(e) && (e.spot == null || twin(e.map));
+  for (const map of [...new Set(data.events.filter(lost).map(e => e.map))].filter(m => !sought.has(m)).slice(0, 5)) {
+    sought.add(map);
+    const two = twin(map), at = two?.aim || map, here = spotIn(at), x = here ? { spot: here } : await seekSpot(at);
+    if (!db || !x.spot && !x.none) continue;
+    for (const e of data.events.filter(e => e.map === map && lost(e))) await quiet('events', e.id, { spot: x.spot || false, ...(two && { map: two.open }), ...(x.name && !e.place && { place: x.name }) });
   }
 }
 // المشاوير اللي يحسبها السكربت
@@ -2601,7 +2603,7 @@ if (!oob && !DEMO) {
     try { render(); } catch (e) { console.error(e); }
   }
 }
-if (CHECK) import('./check.js?v=47');
+if (CHECK) import('./check.js?v=48');
 else {
   document.addEventListener('visibilitychange', () => refresh());
   addEventListener('pageshow', () => refresh());

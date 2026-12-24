@@ -47,6 +47,12 @@ export function spotIn(text) {
   const eye = path.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/);
   return eye && !/^\/maps\/dir\//.test(path) ? spotOf(eye[1], eye[2]) : null;
 }
+// رابطين لمكان واحد تجي من كلاود كذا: "رابط هدهد#رابط قوقل". الزر يفتح الأول، والنقطة تنعرف من الثاني، لأن رابط المكان في هدهد (/p/) ما فيه نقطة.
+// يرجع { open, aim }، أو null إذا هو رابط واحد. settle في app.js يعرف النقطة ويرجعه رابط واحد
+export function twin(text) {
+  const s = String(text || ''), i = s.indexOf('#'), open = s.slice(0, i), aim = s.slice(i + 1);
+  return i > 0 && mapUrl(open)?.hostname === 'l.hudhud.sa' && mapUrl(aim) ? { open, aim } : null;
+}
 // اللي تلصقه: رابط لحاله، أو كلام المشاركة ومعه الرابط، أو أرقام المكان. يرجع { map, spot, name } أو null إذا ما فيه مكان
 export function readMap(text) {
   const raw = String(text || '').trim(), dots = pair(raw);
@@ -65,7 +71,7 @@ export const hudhud = spot => 'https://l.hudhud.sa/l/' + encode(spot);
 export function way(e) {
   const u = e?.map && mapUrl(e.map);
   if (!u) return null;
-  if (u.hostname === 'l.hudhud.sa') return { url: u.href, hudhud: true };
+  if (u.hostname === 'l.hudhud.sa') return { url: u.href.split('#')[0], hudhud: true };
   return e.spot ? { url: hudhud(e.spot), hudhud: true } : { url: u.href, hudhud: u.hostname.endsWith('hudhud.sa') };
 }
 // المسافة بخط مستقيم، بالكيلو
