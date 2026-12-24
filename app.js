@@ -1,22 +1,22 @@
 import config from './config.js?v=4';
-import { onUser, enter, reset, leave, resetEmail, setPass, dbFor, saving, passed, verify, forget, remind, stays, onFail, login, revoke, lastCopy, keepCopy, wipe } from './store.js?v=48';
-import { DAYS, MON, pad, iso, D, plus, diff, today, nowTime, minute, t12, span, dlong, dshort, days, away, weekStart, REP, repeats, inWeeks, occurs, times, repText, mins, clockOf, slot, clash, free, spread } from './days.js?v=48';
-import { norm, wordsOf, score, paint } from './search.js?v=48';
-import pages from './pages.js?v=48';
-import desk, { stickers, stick } from './desk.js?v=48';
-import night, { nextDay, sort, as } from './night.js?v=48';
-import { stock, trial, pin, current, tidy } from './update.js?v=48';
-import { merge, parse, needsOk } from './inbox.js?v=48';
-import { read } from './sentence.js?v=48';
-import { ratios, num } from './ratios.js?v=48';
-import { rewriteText, deckText, cvText, storyText, readRewrite } from './training.js?v=48';
-import { pack, unpack } from './backup.js?v=48';
-import { nudgeText, postDraft, postPrompt, finished, prepText, readPoints, askLink, askFits } from './words.js?v=48';
-import { islamic, matches, newsPrompt, isNews } from './occasions.js?v=48';
-import news, { load as loadNews, pings } from './news.js?v=48';
-import * as M from './music.js?v=48';
-import { plan, rides, agenda, SPAN, works, address, unplug } from './alerts.js?v=48';
-import { readMap, spotIn, way, hudhud, twin } from './maps.js?v=48';
+import { onUser, enter, reset, leave, resetEmail, setPass, dbFor, saving, passed, verify, forget, remind, stays, onFail, login, revoke, lastCopy, keepCopy, wipe } from './store.js?v=49';
+import { DAYS, MON, pad, iso, D, plus, diff, today, nowTime, minute, t12, span, dlong, dshort, days, away, weekStart, REP, repeats, inWeeks, occurs, times, repText, mins, clockOf, slot, clash, free, spread } from './days.js?v=49';
+import { norm, wordsOf, score, paint } from './search.js?v=49';
+import pages from './pages.js?v=49';
+import desk, { stickers, stick } from './desk.js?v=49';
+import night, { nextDay, sort, as } from './night.js?v=49';
+import { stock, trial, pin, current, tidy } from './update.js?v=49';
+import { merge, parse, needsOk } from './inbox.js?v=49';
+import { read } from './sentence.js?v=49';
+import { ratios, num } from './ratios.js?v=49';
+import { rewriteText, deckText, cvText, storyText, readRewrite } from './training.js?v=49';
+import { pack, unpack } from './backup.js?v=49';
+import { nudgeText, postDraft, postPrompt, finished, prepText, readPoints, askLink, askFits } from './words.js?v=49';
+import { islamic, matches, newsPrompt, isNews } from './occasions.js?v=49';
+import news, { load as loadNews, pings } from './news.js?v=49';
+import * as M from './music.js?v=49';
+import { plan, rides, agenda, SPAN, works, address, unplug } from './alerts.js?v=49';
+import { readMap, spotIn, way, hudhud, twin } from './maps.js?v=49';
 
 const VERSION = Number(new URL(import.meta.url).searchParams.get('v'));
 const $ = id => document.getElementById(id);
@@ -1414,34 +1414,33 @@ async function plugTest() {
   } catch { toast('ما ضبط الاتصال. جرّب مرة ثانية.'); }
 }
 /* ---------- السيارة ---------- */
-// رابط تقويم سري يقرأه الآيفون ويطلع في CarPlay. المفتاح محفوظ في حسابك بس، والسكربت يحفظ بصمته ومواعيدك الجاية
+// مواعيدك تنزل في تقويم اسمه "يومي" في حسابك بقوقل، والآيفون يقراه ويطلع في CarPlay. يشتغل لصاحب الموقع بس، لأن السكربت في حسابه
 const DROVE = 'my-day-car-told';
 let carTimer = 0, driving = false, carBusy = false;
 const car = () => data.prefs.find(p => p.id === 'car') || {};
-const carLink = () => config.remind + '?car=' + car().key;
+const carIs = () => !!(car().on ?? car().key); // key من النسخ القديمة اللي كانت برابط
 function carDays() {
   const l = [];
   // مواعيدك واختباراتك بس. المناسبات والمباريات موجودة في يومي
   for (let i = 0, s = today(); i <= SPAN; i++, s = plus(s, 1)) for (const e of data.events) if (occurs(e, s) && (!e.until || !i || s === e.date)) l.push({ id: e.id + (repeats(e) ? '.' + s : ''), title: fullName(e), date: e.until ? e.date : s, until: e.until, time: e.time, end: e.end, place: e.place, map: e.map, spot: e.spot });
   return agenda(l, car().hide);
 }
-const carBox = () => {
-  const on = !!car().key;
-  return `<section class="box" id="car"><h3>السيارة</h3><p class="calm">مواعيدك تطلع في تطبيق التقويم على الآيفون، وعلى شاشة السيارة في CarPlay: اسم الموعد ووقته ومكانه.</p>${DEMO ? '<p class="calm">يتفعل من حسابك، مو من نسخة التجربة.</p>' : on ? `<button type="button" class="go" id="carcopy">انسخ رابط التقويم</button>
-<ol class="guide"><li>افتح تطبيق التقويم في الآيفون، واضغط زر التقويمات، ثم "إضافة تقويم" (Add Calendar).</li><li>اختر "إضافة تقويم اشتراك" (Add Subscription Calendar)، مو التقويم العادي، والصق الرابط، ثم اضغط "بحث" وأضفه.</li><li>إذا ضبط، يطلع لك باسم "يومي" ومكتوب تحته إنه اشتراك.</li><li>وصّل جوالك بالسيارة، وافتح التقويم من شاشتها.</li></ol>
+const carBox = () => car().other ? '' : `<section class="box" id="car"><h3>السيارة</h3><p class="calm">مواعيدك تنزل في تقويم اسمه "يومي" في حسابك بقوقل، ومنه تطلع في تقويم الآيفون وعلى شاشة السيارة في CarPlay.</p>${DEMO ? '<p class="calm">يتفعل من حسابك، مو من نسخة التجربة.</p>' : carIs() ? `<p><b>على الآيفون مرة وحدة:</b></p>
+<ol class="guide"><li>افتح إعدادات الآيفون، ثم التطبيقات (Apps)، ثم التقويم (Calendar)، ثم حسابات التقويم (Calendar Accounts).</li><li>إذا حسابك في قوقل موجود، افتحه وشغّل التقويمات (Calendars). وإذا مو موجود، اضغط إضافة حساب (Add Account) واختر Google.</li><li>افتح تطبيق التقويم، وبتلقى "يومي" مع تقاويمك. وفي السيارة افتح التقويم من شاشتها.</li></ol>
 <label class="chk"><input type="checkbox" id="carhide"${car().hide ? ' checked' : ''}><span>أخفِ أسماء المواعيد، ويطلع بدالها "موعد"</span></label>
-<p class="calm">يتحدث لحاله إذا تغيرت مواعيدك، والآيفون هو اللي يحدد كل كم. واللي معه الرابط يشوف مواعيدك، فلا ترسله لأحد.</p><button type="button" class="edit" id="caroff"${carBusy ? ' disabled' : ''}>ألغِ الرابط</button>` : `<button type="button" class="go" id="caron"${carBusy ? ' disabled' : ''}>${carBusy ? 'لحظة…' : 'جهّز رابط التقويم'}</button><p class="calm">الرابط خاص فيك ويقرأ مواعيدك بس، وتقدر تلغيه متى ما بغيت.</p>`}</section>`;
-};
+<p class="calm">يتحدث لحاله إذا فتحت يومي وتغيرت مواعيدك. والتعديل يكون من يومي، مو من التقويم.</p><button type="button" class="edit" id="caroff"${carBusy ? ' disabled' : ''}>أوقفه واحذف التقويم</button>` : `<button type="button" class="go" id="caron"${carBusy ? ' disabled' : ''}>${carBusy ? 'لحظة…' : 'شغّل تقويم السيارة'}</button><p class="calm">تقدر توقفه متى ما بغيت، وينحذف التقويم من حسابك.</p>`}</section>`;
+// السكربت يرد owner إذا الحساب مو حساب صاحب الموقع، فنخفي القسم
+const carOther = () => quiet('prefs', 'car', { on: false, key: '', other: true });
 async function carOn() {
   if (!db && !await soon()) return toast(NOTYET);
-  const key = btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(30)))).replaceAll('+', '-').replaceAll('/', '_');
   carBusy = true; render();
   try {
-    const r = await remind(guest, { car: { key, list: carDays() } });
+    const r = await remind(guest, { car: { list: carDays() } });
+    if (r.error === 'owner') { await carOther(); return toast('تقويم السيارة يشتغل لصاحب الموقع بس.'); }
     if (!r.car) throw r;
-    await quiet('prefs', 'car', { key });
-    toast('جهز الرابط. انسخه وأضفه في تقويم الآيفون.');
-  } catch (e) { console.warn(e); toast('ما جهز الرابط. تأكد من الاتصال وجرّب مرة ثانية.'); } finally { carBusy = false; render(); }
+    await quiet('prefs', 'car', { on: true, key: '' });
+    toast('اشتغل التقويم. باقي تضيفه على الآيفون.');
+  } catch (e) { console.warn(e); toast('ما اشتغل التقويم. تأكد من الاتصال وجرّب مرة ثانية.'); } finally { carBusy = false; render(); }
 }
 async function carOff() {
   if (!db && !await soon()) return toast(NOTYET);
@@ -1449,22 +1448,27 @@ async function carOff() {
   try {
     const r = await remind(guest, { car: false });
     if (r.car !== false) throw r;
-    await quiet('prefs', 'car', { key: '' });
-    toast('انلغى الرابط. احذف التقويم من الآيفون بعد.');
-  } catch (e) { console.warn(e); toast('ما انلغى الرابط. تأكد من الاتصال وجرّب مرة ثانية.'); } finally { carBusy = false; render(); }
+    await quiet('prefs', 'car', { on: false, key: '' });
+    localStorage.removeItem(DROVE);
+    toast('وقف، وانحذف تقويم "يومي" من حسابك في قوقل.');
+  } catch (e) { console.warn(e); toast('ما وقف التقويم. تأكد من الاتصال وجرّب مرة ثانية.'); } finally { carBusy = false; render(); }
 }
 function carLater() {
   clearTimeout(carTimer); carTimer = 0;
-  if (remind && car().key) carTimer = setTimeout(carNow, 1500);
+  if (remind && carIs()) carTimer = setTimeout(carNow, 1500);
 }
 async function carNow() {
   clearTimeout(carTimer); carTimer = 0;
   if (driving || carBusy) return carLater();
-  if (!db || !car().key) return;
-  const user = guest, key = car().key, list = carDays(), now = mark(user.uid + key + JSON.stringify(list));
+  if (!db || !carIs()) return;
+  const user = guest, list = carDays(), now = mark(user.uid + JSON.stringify(list));
   if (localStorage.getItem(DROVE) === now) return;
   driving = true;
-  try { if ((await remind(user, { car: { key, list } })).car && user === guest) localStorage.setItem(DROVE, now); } catch { /* نعيدها مع أول تغيير أو أول ما ترجع للموقع */ } finally { driving = false; }
+  try {
+    const r = await remind(user, { car: { list } });
+    if (user !== guest) return;
+    if (r.error === 'owner') await carOther(); else if (r.car) localStorage.setItem(DROVE, now);
+  } catch { /* نعيدها مع أول تغيير أو أول ما ترجع للموقع */ } finally { driving = false; }
 }
 const mark = s => { let n = 0; for (const c of s) n = (n * 31 + c.codePointAt(0)) | 0; return s.length + '.' + n; };
 function tellLater() {
@@ -2049,7 +2053,6 @@ function press(b) {
   else if (b.id === 'roadtest') roadTest();
   else if (b.id === 'caron') carOn();
   else if (b.id === 'caroff') carOff();
-  else if (b.id === 'carcopy') copy(carLink(), 'انتسخ. الصقه في تقويم الآيفون.');
   else if (s.kick) kick(s.kick, b);
   else if (b.id === 'retry') { shown = ''; render(); }
   else if (b.id === 'copyfault') copy(fault, 'انتسخ، الصقه في محادثة كلاود');
@@ -2603,7 +2606,7 @@ if (!oob && !DEMO) {
     try { render(); } catch (e) { console.error(e); }
   }
 }
-if (CHECK) import('./check.js?v=48');
+if (CHECK) import('./check.js?v=49');
 else {
   document.addEventListener('visibilitychange', () => refresh());
   addEventListener('pageshow', () => refresh());

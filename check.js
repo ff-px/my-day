@@ -1,14 +1,14 @@
 // فحص النسخة الجديدة قبل ما تنفتح لك (?demo&check): يشتغل في صفحة مخفية وببيانات وهمية، ويرسل النتيجة للصفحة الأصلية.
 // كل فحص يسوي اللي تسويه أنت: يفتح ويضيف ويعدل ويحذف. ولو فشل واحد، تبقى على نسختك الحالية.
-import * as T from './days.js?v=48';
-import { read } from './sentence.js?v=48';
-import { pack, unpack } from './backup.js?v=48';
-import { plan, rides, agenda } from './alerts.js?v=48';
-import { readMap, way, twin } from './maps.js?v=48';
-import { wordsOf, score } from './search.js?v=48';
-import { sort } from './night.js?v=48';
-import { merge } from './inbox.js?v=48';
-import { clean, pings } from './news.js?v=48';
+import * as T from './days.js?v=49';
+import { read } from './sentence.js?v=49';
+import { pack, unpack } from './backup.js?v=49';
+import { plan, rides, agenda } from './alerts.js?v=49';
+import { readMap, way, twin } from './maps.js?v=49';
+import { wordsOf, score } from './search.js?v=49';
+import { sort } from './night.js?v=49';
+import { merge } from './inbox.js?v=49';
+import { clean, pings } from './news.js?v=49';
 
 const $ = q => document.querySelector(q), wait = ms => new Promise(r => setTimeout(r, ms));
 const must = (ok, why) => { if (!ok) throw new Error(why); };
@@ -120,9 +120,9 @@ const CHECKS = {
   'النسخة الاحتياطية': () => { const x = unpack(pack({ notes: [{ id: 'a', body: 'ب' }] }, 'x'), { notes: [] }); must(x.missing.length === 1 && x.missing[0].v.body === 'ب', 'backup'); },
   // الدخول ما ينفع نجربه بحسابك، فنتأكد إن ملفاته موجودة وتركب على بعضها
   'ملفات الدخول والحفظ': async () => {
-    const text = await (await fetch('./store.js?v=48')).text(), lib = await import(text.match(/from '(\.\/firebase\.js\?v=\d+)'/)[1]);
+    const text = await (await fetch('./store.js?v=49')).text(), lib = await import(text.match(/from '(\.\/firebase\.js\?v=\d+)'/)[1]);
     for (const [, name] of text.matchAll(/\bF\.(\w+)/g)) must(name in lib, name);
-    const need = (await (await fetch('./app.js?v=48')).text()).match(/import \{([^}]+)\} from '\.\/store\.js/)[1].split(',').map(x => x.trim());
+    const need = (await (await fetch('./app.js?v=49')).text()).match(/import \{([^}]+)\} from '\.\/store\.js/)[1].split(',').map(x => x.trim());
     for (const name of need) must(new RegExp(`export (?:const|async function|function) ${name}\\b`).test(text), name);
   }
 };

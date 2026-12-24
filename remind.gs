@@ -1,7 +1,7 @@
-// تذكيرات موقع "يومي". يشتغل في Google Apps Script بحساب صاحب الموقع، وصلاحيته إرسال إشعارات الموقع فقط.
+// تذكيرات موقع "يومي". يشتغل في Google Apps Script بحساب صاحب الموقع، وصلاحيته إرسال إشعارات الموقع، وتقويم "يومي" اللي يسويه هو بس.
 // الموقع يعطيه قائمة تذكيرات جاهزة لكل حساب، و tick يشتغل كل 5 دقايق ويرسل اللي جا وقته. ما يقرأ بيانات الموقع ولا البريد.
 // ومواعيد الإيميل يعطيه كلاود إشعارها على طول (ring)، وتبقى لين ينفتح الموقع ويرسل قائمته.
-// ويعطي الآيفون تقويم فيه مواعيدك الجاية، عشان تطلع في شاشة السيارة (doGet).
+// ويحط مواعيد صاحب الموقع في تقويم "يومي" بحسابه في قوقل، عشان تطلع في شاشة السيارة (drive).
 // ومعها مشاوير المواعيد اللي لها مكان: قبلها بساعتين يحسب الطريق من خرائط قوقل ويرسل كم ياخذ ومتى الأفضل تمشي، وبعدها "تحرك الحين" في وقتها.
 const API_KEY = 'WEB_API_KEY'; // نفس apiKey في config.js
 const PROJECT = 'my-day-88883';
@@ -23,14 +23,14 @@ function doPost(e) {
 // list: [وقت الإرسال، بداية الموعد، العنوان، النص]، والأوقات بالدقايق من 1970
 // rides: [متى نبدأ نحسب، بداية الموعد، العنوان، وقت الموعد مكتوب، البيت (عرض، طول)، المكان (عرض، طول)، رابط هدهد، فرق التوقيت]. العنوان والوقت فاضيين إذا اختار يخفيهم
 // find: رابط خرائط مختصر نتبعه، و ride: مشوار واحد نحسبه الحين ونرسله كتجربة
-// car: { key مفتاح رابط التقويم، list مواعيده }، أو false يلغي الرابط
+// car: { list مواعيد صاحب الموقع } تنزل في تقويمه بقوقل، أو false يحذف التقويم
 // bells: مواعيد جديدة من الإيميل يرسلها send.py ومعها key و uid، عشان يوصل إشعارها ولو ما انفتح الموقع
 function answer({ token, device, off, list, rides, test, find, ride, car, bells, key, uid: to }) {
   if (bells) return ring(String(key), String(to), bells);
   const uid = who(String(token));
   if (!uid) return { error: 'login' };
   if (find) return often('f:' + uid, FINDS) ? { error: 'limit' } : follow(String(find));
-  if (car !== undefined) return { car: drive(uid, car) };
+  if (car !== undefined) return drive(uid, car);
   if (ride) {
     const x = trip(ride);
     if (!x || !DEVICE.test(device)) return { error: 'nowhere' };
@@ -91,6 +91,7 @@ function tick() {
       save(all, uid, u);
     }
   });
+  try { fill(15000); } catch (e) { console.error(e); }
 }
 
 /* ---------- مواعيد الإيميل ---------- */
@@ -217,37 +218,86 @@ function area(hex) {
 }
 
 /* ---------- تقويم السيارة ---------- */
-// الآيفون يقرأ التقويم من رابط فيه مفتاح سري (?car=، لأن قوقل تحجز c لنفسها)، ويعرضه في CarPlay. نحفظ بصمة المفتاح مو المفتاح نفسه.
-// o:الحساب فيه بصمة رابطه، و c:البصمة:رقم فيه المواعيد مقسمة. الرابط الملغي أو الغلط يرجع تقويم فاضي، فتختفي المواعيد من الجوال
-const KEY = /^[\w-]{32,64}$/, SPOTS = 10; // أكثر عدد عناوين نسأل عنها في المرة
-const print = key => Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, key).map(b => (b & 255).toString(16).padStart(2, '0')).join('');
-function doGet(e) {
-  const key = String(e && e.parameter && e.parameter.car), p = props();
-  let text = '';
-  if (KEY.test(key)) for (let i = 0, id = print(key), x; (x = p.getProperty('c:' + id + ':' + i)); i++) text += x;
-  return ContentService.createTextOutput(ics(JSON.parse(text || '[]'))).setMimeType(ContentService.MimeType.ICAL);
-}
+// الآيفون يرفض روابط السكربت، لأنه يفحصها بطلب HEAD وقوقل ترده بـ403. فمواعيد صاحب الموقع تنزل في تقويم لحاله اسمه "يومي" في حسابه بقوقل، والآيفون يقراه من الحساب ويعرضه في CarPlay.
+// الصلاحية calendar.app.created ما توصل إلا للتقويم اللي سواه السكربت، مو لباقي تقاويمه. وخدمة Calendar لازم تكون مضافة في السكربت.
+// me: حساب صاحب الموقع في يومي (ينحط مرة وحدة من المحرر)، و cal: رقم التقويم، و n:رقم فيها المواعيد المطلوبة، و g:رقم فيها اللي نزل فعلًا، و todo: باقي شي ما نزل
+const SPOTS = 10; // أكثر عدد عناوين نسأل عنها في المرة
+const ZONE = 'Asia/Riyadh';
 function drive(uid, car) {
-  const on = !!car && KEY.test(car.key) && Array.isArray(car.list), id = on && print(car.key), all = props().getProperties(), old = all['o:' + uid], fresh = {};
-  if (car && !on) return null;
-  if (on) {
+  if (uid !== props().getProperty('me')) return { error: 'owner' };
+  if (car && !Array.isArray(car.list)) return { car: null };
+  if (car) {
     // عنوان المكان من خرائط قوقل، ونحفظه عشان ما نسأل عنه كل مرة
-    const known = {}, at = x => x[5] + ',' + x[6];
-    let text = '', n = 0;
-    for (let i = 0; all['c:' + old + ':' + i]; i++) text += all['c:' + old + ':' + i];
-    for (const x of JSON.parse(text || '[]')) if (x[8]) known[at(x)] = x[8];
-    const list = car.list.slice(0, 100).map(visit).filter(Boolean);
+    const known = {}, at = x => x[5] + ',' + x[6], list = car.list.slice(0, 100).map(visit).filter(Boolean);
+    let n = 0;
+    for (const x of JSON.parse(pull('n:') || '[]')) if (x[8]) known[at(x)] = x[8];
     for (const x of list) if (x[5] !== '') x[8] = known[at(x)] = known[at(x)] || (n++ < SPOTS ? address(x[5], x[6]) : '');
-    text = JSON.stringify(list);
-    fresh['o:' + uid] = id;
-    for (let i = 0; i * CHUNK < text.length; i++) fresh['c:' + id + ':' + i] = text.slice(i * CHUNK, (i + 1) * CHUNK);
-  }
-  locked(() => {
-    const p = props();
-    if (on) p.setProperties(fresh);
-    Object.keys(all).filter(k => (k === 'o:' + uid || old && k.startsWith('c:' + old + ':')) && !(k in fresh)).forEach(k => p.deleteProperty(k));
+    locked(() => { keep('n:', JSON.stringify(list)); props().setProperty('todo', '1'); });
+    // اللي ما يلحق الحين يكمله tick
+    try { fill(8000); } catch (e) { console.error(e); }
+  } else locked(() => {
+    const p = props(), cal = p.getProperty('cal');
+    if (cal) try { Calendar.Calendars.remove(cal); } catch (e) { if (!gone(e)) throw e; }
+    ['cal', 'todo'].forEach(k => p.deleteProperty(k));
+    keep('n:', ''); keep('g:', '');
   });
-  return on;
+  return { car: !!car };
+}
+// يخلي التقويم مثل القائمة: يضيف ويعدل ويحذف اللي تغير بس. الموعد اللي راح وقته يبقى في التقويم
+function fill(ms) {
+  return locked(() => {
+    const p = props(), stop = Date.now() + ms, want = pull('n:');
+    if (!p.getProperty('todo') || !want) return 0;
+    let cal = p.getProperty('cal'), left = 0;
+    const done = cal ? JSON.parse(pull('g:') || '{}') : {}, next = {};
+    for (const x of JSON.parse(want)) next['e' + print(x[0]).slice(0, 30)] = x;
+    if (!cal) { cal = Calendar.Calendars.insert({ summary: 'يومي', timeZone: ZONE }).id; p.setProperty('cal', cal); }
+    try {
+      for (const id of Object.keys(done)) if (!next[id]) {
+        if (Date.now() > stop) { left++; continue; }
+        if (done[id][1] > minute()) try { Calendar.Events.remove(cal, id); } catch (e) { if (!gone(e)) throw e; }
+        delete done[id];
+      }
+      for (const id of Object.keys(next)) {
+        const e = event(next[id]), mark = print(JSON.stringify(e)).slice(0, 12);
+        if (done[id] && done[id][0] === mark) continue;
+        if (Date.now() > stop) { left++; continue; }
+        write(cal, id, e, !!done[id]);
+        done[id] = [mark, ends(next[id][2])];
+      }
+    } catch (e) {
+      // حذف التقويم بيده من قوقل؟ نسويه من جديد المرة الجاية
+      if (e.message === 'nocal') { p.deleteProperty('cal'); Object.keys(done).forEach(k => delete done[k]); } else console.error(e);
+      left++;
+    }
+    keep('g:', JSON.stringify(done));
+    if (!left) p.deleteProperty('todo');
+    return left;
+  });
+}
+function write(cal, id, e, old) {
+  if (old) try { return Calendar.Events.update(e, cal, id); } catch (x) { if (!gone(x)) throw x; }
+  try { return Calendar.Events.insert(Object.assign({ id }, e), cal); } catch (x) {
+    // الموعد انحذف قبل ورجع: قوقل تحفظ رقمه، فنرجعه بالتعديل
+    if (code(x) === 409) return Calendar.Events.update(e, cal, id);
+    throw gone(x) ? Error('nocal') : x;
+  }
+}
+const code = e => e && e.details && e.details.code, gone = e => [404, 410].includes(code(e));
+function event([, a, b, title, place, , , url, full]) {
+  const day = s => s.replace(/(\d{4})(\d\d)(\d\d)/, '$1-$2-$3'), when = v => typeof v === 'string' ? { date: day(v) } : { dateTime: new Date(v * 60000).toISOString(), timeZone: ZONE };
+  return { status: 'confirmed', summary: title, location: [place, full].filter(Boolean).join('، ').replace(/\s+/g, ' '), description: url ? 'افتح المكان: ' + url : '', start: when(a), end: when(b), reminders: { useDefault: false } };
+}
+// نهاية الموعد بالدقايق
+const ends = v => typeof v === 'string' ? Date.parse(v.replace(/(\d{4})(\d\d)(\d\d)/, '$1-$2-$3') + 'T00:00:00+03:00') / 60000 : v;
+const print = s => Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, s, Utilities.Charset.UTF_8).map(b => (b & 255).toString(16).padStart(2, '0')).join('');
+// كل قيمة حدها 9 كيلوبايت، فنقسم النص
+function pull(kind) { const p = props(); let text = ''; for (let i = 0, x; (x = p.getProperty(kind + i)); i++) text += x; return text; }
+function keep(kind, text) {
+  const p = props(), fresh = {};
+  for (let i = 0; i * CHUNK < text.length; i++) fresh[kind + i] = text.slice(i * CHUNK, (i + 1) * CHUNK);
+  p.setProperties(fresh);
+  p.getKeys().filter(k => k.startsWith(kind) && !(k in fresh)).forEach(k => p.deleteProperty(k));
 }
 function address(lat, lng) {
   try { const g = Maps.newGeocoder().setLanguage('ar').reverseGeocode(lat, lng); return g.status === 'OK' ? String(g.results[0].formatted_address).slice(0, 160) : ''; } catch (e) { console.warn(e); return ''; }
@@ -258,27 +308,6 @@ function visit(x) {
   const [id, a, b, title, place, lat, lng, url] = x, whole = /^\d{8}$/, spot = typeof lat === 'number' && typeof lng === 'number' && Math.abs(lat) <= 90 && Math.abs(lng) <= 180;
   if (!(Number.isInteger(a) && Number.isInteger(b) || whole.test(a) && whole.test(b) && typeof a === 'string') || a >= b) return null;
   return [String(id).replace(/[^\w.-]/g, '').slice(0, 60), a, b, String(title).slice(0, 120), String(place).slice(0, 80), spot ? lat : '', spot ? lng : '', /^https:\/\/[^\s"<>]{4,300}$/.test(url) ? url : '', ''];
-}
-function ics(list) {
-  const time = n => new Date(n * 60000).toISOString().replace(/[-:]|\.\d+/g, ''), when = (k, v) => k + (typeof v === 'string' ? ';VALUE=DATE:' + v : ':' + time(v));
-  const text = s => s.replace(/[\\;,]/g, '\\$&').replace(/\s*\n\s*/g, '\\n'), quoted = s => '"' + s.replace(/["\s]+/g, ' ') + '"';
-  const out = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//yawmi//AR', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'X-WR-CALNAME:يومي', 'X-APPLE-CALENDAR-COLOR:#7A2F4D', 'REFRESH-INTERVAL;VALUE=DURATION:PT15M', 'X-PUBLISHED-TTL:PT15M'];
-  for (const [id, a, b, title, place, lat, lng, url, full] of list) {
-    const name = place || full;
-    out.push('BEGIN:VEVENT', 'UID:' + id + '@yawmi', 'DTSTAMP:' + time(minute()), when('DTSTART', a), when('DTEND', b), 'SUMMARY:' + text(title));
-    if (name) out.push('LOCATION:' + text(place && full ? place + '\n' + full : name));
-    // الآيفون يعرف النقطة بالضبط من سطر أبل، بدون ما يدور على العنوان
-    if (lat !== '') out.push('GEO:' + lat + ';' + lng, 'X-APPLE-STRUCTURED-LOCATION;VALUE=URI;' + (place && full ? 'X-ADDRESS=' + quoted(full) + ';' : '') + 'X-APPLE-RADIUS=100;X-TITLE=' + quoted(name || title) + ':geo:' + lat + ',' + lng);
-    if (url) out.push('URL;VALUE=URI:' + url);
-    out.push('END:VEVENT');
-  }
-  return out.concat('END:VCALENDAR', '').map(fold).join('\r\n');
-}
-// كل سطر حده 75 بايت، والحرف العربي بايتين
-function fold(line) {
-  let out = '', n = 0;
-  for (const c of line) { const w = c < '\u0080' ? 1 : c < '\u0800' ? 2 : c < '\u{10000}' ? 3 : 4; if (n + w > 74) { out += '\r\n '; n = 1; } out += c; n += w; }
-  return out;
 }
 
 function push(jobs) {
