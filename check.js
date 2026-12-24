@@ -1,14 +1,14 @@
 // فحص النسخة الجديدة قبل ما تنفتح لك (?demo&check): يشتغل في صفحة مخفية وببيانات وهمية، ويرسل النتيجة للصفحة الأصلية.
 // كل فحص يسوي اللي تسويه أنت: يفتح ويضيف ويعدل ويحذف. ولو فشل واحد، تبقى على نسختك الحالية.
-import * as T from './days.js?v=44';
-import { read } from './sentence.js?v=44';
-import { pack, unpack } from './backup.js?v=44';
-import { plan, rides, agenda } from './alerts.js?v=44';
-import { readMap, way } from './maps.js?v=44';
-import { wordsOf, score } from './search.js?v=44';
-import { sort } from './night.js?v=44';
-import { merge } from './inbox.js?v=44';
-import { clean, pings } from './news.js?v=44';
+import * as T from './days.js?v=45';
+import { read } from './sentence.js?v=45';
+import { pack, unpack } from './backup.js?v=45';
+import { plan, rides, agenda } from './alerts.js?v=45';
+import { readMap, way } from './maps.js?v=45';
+import { wordsOf, score } from './search.js?v=45';
+import { sort } from './night.js?v=45';
+import { merge } from './inbox.js?v=45';
+import { clean, pings } from './news.js?v=45';
 
 const $ = q => document.querySelector(q), wait = ms => new Promise(r => setTimeout(r, ms));
 const must = (ok, why) => { if (!ok) throw new Error(why); };
@@ -77,11 +77,14 @@ const CHECKS = {
   'أخبار اليوم': async () => {
     const o = { title: 'أ', sum: 'ب', src: 'ج', url: 'https://example.com/a', hit: 'د', tone: 'up', day: '2030-01-01' };
     const x = clean({ date: '2030-01-02', saudi: Array(12).fill(o), world: [o, { ...o, url: 'javascript:1' }, { ...o, src: '' }], invest: null });
-    must(x.saudi.length === 10 && x.world.length === 1 && x.invest.length === 0 && !clean({ date: '2030-01-02', saudi: [] }), 'clean');
+    must(x.saudi.length === 10 && x.world.length === 1 && x.invest.length === 0 && !x.pm && !clean({ date: '2030-01-02', saudi: [] }), 'clean');
+    must(clean({ date: '2030-01-02', part: 'pm', saudi: [{ ...o, time: '15:20' }] }).pm, 'evening');
     const l = plan(pings().map(p => ({ ...p, date: '2030' + p.date.slice(4) })), true);
-    must(l.length > 12 && l[0][2] === 'أخبار اليوم' && l[0][0] % 1440 === 300, 'ping');
-    await open('news'); must(has('أخبار اليوم') && has('أخبار حفظتها') && $('#newsq'), 'page');
-    await open('news/2020-01-01'); await until(() => has('ما فيه ملخص محفوظ') || has('ما قدرنا') || has('أول ملخص'), 'archive');
+    const am = l.filter(x => x[2] === 'أخبار اليوم'), pm = l.filter(x => x[2] === 'أخبار المساء');
+    must(am.length > 12 && pm.length > 8 && am.every(x => x[0] % 1440 === 300) && pm.every(x => x[0] % 1440 === 870), 'ping');
+    await open('news'); must(has('أخبار اليوم') && has('أخبار حفظتها') && $('#newsq') && $('.halves a + a'), 'page');
+    await open('news/2020-01-01'); await until(() => has('ما فيه ملخص صباح') || has('ما قدرنا'), 'archive');
+    await open('news/2020-01-03-pm'); must(has('السوق مسكر'), 'friday');
   },
   'فهم الجملة': () => {
     const x = read('اجتماع مع خالد الخميس 5 العصر', new Date(2026, 11, 22, 9));
@@ -115,9 +118,9 @@ const CHECKS = {
   'النسخة الاحتياطية': () => { const x = unpack(pack({ notes: [{ id: 'a', body: 'ب' }] }, 'x'), { notes: [] }); must(x.missing.length === 1 && x.missing[0].v.body === 'ب', 'backup'); },
   // الدخول ما ينفع نجربه بحسابك، فنتأكد إن ملفاته موجودة وتركب على بعضها
   'ملفات الدخول والحفظ': async () => {
-    const text = await (await fetch('./store.js?v=44')).text(), lib = await import(text.match(/from '(\.\/firebase\.js\?v=\d+)'/)[1]);
+    const text = await (await fetch('./store.js?v=45')).text(), lib = await import(text.match(/from '(\.\/firebase\.js\?v=\d+)'/)[1]);
     for (const [, name] of text.matchAll(/\bF\.(\w+)/g)) must(name in lib, name);
-    const need = (await (await fetch('./app.js?v=44')).text()).match(/import \{([^}]+)\} from '\.\/store\.js/)[1].split(',').map(x => x.trim());
+    const need = (await (await fetch('./app.js?v=45')).text()).match(/import \{([^}]+)\} from '\.\/store\.js/)[1].split(',').map(x => x.trim());
     for (const name of need) must(new RegExp(`export (?:const|async function|function) ${name}\\b`).test(text), name);
   }
 };

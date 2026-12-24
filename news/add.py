@@ -1,8 +1,9 @@
-"""ينشر ملخص يوم: يفحص المسودة، يكتب ملف اليوم، يحدّث list.json، ثم commit و push.
+"""ينشر ملخص الصباح أو المساء: يفحص المسودة، يكتب ملفها، يحدّث list.json، ثم commit و push.
 الاستخدام: python3 -I news/add.py draft.json          (يفحص وينشر)
            python3 -I news/add.py draft.json --check  (يفحص بس)
-المسودة: {"date": "2026-12-24", "saudi": [...], "world": [...], "invest": [...]}
-وكل خبر: title, sum, src, url, hit, tone (up|down|mix|flat), day (تاريخ نشر الخبر). القواعد في README.md
+المسودة: {"date": "2026-12-24", "saudi": [...], "world": [...], "invest": [...]}، وللمساء معها "part": "pm"
+وكل خبر: title, sum, src, url, hit, tone (up|down|mix|flat), day (تاريخ نشر الخبر). وخبر المساء معه time، وقت نشره
+بتوقيت الرياض، بين 10:00 و16:59. القواعد في README.md
 """
 import json, re, subprocess, sys
 from datetime import date, datetime, timedelta, timezone
@@ -21,11 +22,13 @@ ADVICE = re.compile(r"ننصح|نوصي|أنصح|اشتر[ِيوا]?\b|فرصة 
 
 
 def errors(d, today, old):
-    out, urls, titles = [], set(), set()
+    out, urls, titles, pm = [], set(), set(), d.get("part") == "pm"
     if d.get("date") != today:
         out.append(f"التاريخ لازم يكون اليوم بتوقيت الرياض: {today}")
-    if set(d) - {"date", *PARTS}:
-        out.append(f"خانات زايدة: {set(d) - {'date', *PARTS}}")
+    if set(d) - {"date", "part", *PARTS} or d.get("part", "pm") != "pm":
+        out.append("خانات زايدة، أو part مو pm")
+    if pm and date.fromisoformat(today).weekday() in (4, 5):
+        out.append("السوق مسكر الجمعة والسبت، فما فيه ملخص مساء")
     for part, most in PARTS.items():
         items = d.get(part)
         if not isinstance(items, list):
@@ -35,7 +38,7 @@ def errors(d, today, old):
             out.append(f"{part}: أكثر من {most}")
         for i, x in enumerate(items, 1):
             at = f"{part} {i}"
-            if set(x) != {"title", "sum", "src", "url", "hit", "tone", "day"}:
+            if set(x) != {"title", "sum", "src", "url", "hit", "tone", "day", *(["time"] if pm else [])}:
                 out.append(f"{at}: الخانات غلط {sorted(x)}")
                 continue
             for k, (low, high) in LIMIT.items():
@@ -47,6 +50,8 @@ def errors(d, today, old):
                 out.append(f"{at}: فيه صيغة نصيحة استثمارية")
             if x["tone"] not in ("up", "down", "mix", "flat"):
                 out.append(f"{at}: tone غلط")
+            if pm and not (re.fullmatch(r"\d\d:[0-5]\d", str(x["time"])) and "10:00" <= x["time"] <= "16:59" and x["day"] == today):
+                out.append(f"{at}: مو من أخبار اليوم بين 10:00 و16:59 ({x['day']} {x['time']})")
             u = urlsplit(x["url"])
             host = (u.hostname or "").lower()
             if u.scheme != "https" or not any(host == h or host.endswith("." + h) for h in HOSTS):
@@ -63,7 +68,7 @@ def errors(d, today, old):
             if key in urls or x["title"] in titles:
                 out.append(f"{at}: مكرر")
             if key in old:
-                out.append(f"{at}: نفس الرابط انعرض يوم {old[key]}")
+                out.append(f"{at}: نفس الرابط انعرض في {old[key]}")
             urls.add(key)
             titles.add(x["title"])
     if not urls:
@@ -79,20 +84,24 @@ def main():
     draft = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
     now = datetime.now(RIYADH)
     today = now.date().isoformat()
+    half = "pm" if draft.get("part") == "pm" else "days"
+    name = today + ("-pm" if half == "pm" else "")
     only = "--check" in sys.argv
+    if half == "pm" and now.hour < 17 and not only:
+        sys.exit("أخبار المساء ما تنتشر قبل الساعة 5 العصر")
     if not only:
         if git("status", "--porcelain"):
             sys.exit("فيه تعديلات ما انحفظت في المستودع")
         git("checkout", "main")
         git("pull", "--rebase", "origin", "main")
     index = HERE / "list.json"
-    days = json.loads(index.read_text(encoding="utf-8"))["days"] if index.exists() else []
+    lists = {"days": [], "pm": [], **(json.loads(index.read_text(encoding="utf-8")) if index.exists() else {})}
     old = {}
-    for x in days[:7]:
-        if x["d"] != today:
+    for key in [x["d"] for x in lists["days"][:7]] + [x["d"] + "-pm" for x in lists["pm"][:7]]:
+        if key != name:
             for part in PARTS:
-                for s in json.loads((HERE / f"{x['d']}.json").read_text(encoding="utf-8")).get(part, []):
-                    old[unquote(s["url"]).rstrip("/")] = x["d"]
+                for s in json.loads((HERE / f"{key}.json").read_text(encoding="utf-8")).get(part, []):
+                    old[unquote(s["url"]).rstrip("/")] = key
     bad = errors(draft, today, old)
     if bad:
         sys.exit("\n".join(bad))
@@ -100,14 +109,14 @@ def main():
     print("المسودة سليمة", n)
     if only:
         return
-    out = {"date": today, "at": now.isoformat(timespec="minutes"), **{p: draft[p] for p in PARTS}}
-    (HERE / f"{today}.json").write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    out = {"date": today, **({"part": "pm"} if half == "pm" else {}), "at": now.isoformat(timespec="minutes"), **{p: draft[p] for p in PARTS}}
+    (HERE / f"{name}.json").write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     first = next(draft[p][0] for p in PARTS if draft[p])
-    days = [{"d": today, "n": sum(n.values()), "top": first["title"]}, *[x for x in days if x["d"] != today]]
-    days.sort(key=lambda x: x["d"], reverse=True)
-    index.write_text('{"days": [\n' + ",\n".join(json.dumps(x, ensure_ascii=False) for x in days) + "\n]}\n", encoding="utf-8")
+    lists[half] = sorted([{"d": today, "n": sum(n.values()), "top": first["title"]}, *[x for x in lists[half] if x["d"] != today]], key=lambda x: x["d"], reverse=True)
+    rows = [f'"{k}": [\n' + ",\n".join(json.dumps(x, ensure_ascii=False) for x in lists[k]) + "\n]" for k in ("days", "pm")]
+    index.write_text("{" + ",\n".join(rows) + "}\n", encoding="utf-8")
     git("add", "news")
-    git("commit", "-m", f"أخبار {today}: {n['saudi']} و{n['world']} و{n['invest']}\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>")
+    git("commit", "-m", f"أخبار {name}: {n['saudi']} و{n['world']} و{n['invest']}\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>")
     for left in (2, 1, 0):
         try:
             git("push", "origin", "main")

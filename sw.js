@@ -1,18 +1,19 @@
 // يفتح الموقع من الملفات المحفوظة على الجهاز، فيفتح أسرع وبدون نت. وينبهك بالتذكيرات حتى لو الموقع مسكر.
 // أي نسخة تنفتح؟ المثبتة في yawmi-on، ويغيرها update.js بعد ما تنجح في الفحص. وما فيه بياناتك هنا، ملفات الموقع بس.
 const ON = 'yawmi-on', NEWS = /^news\/[\w-]+\.json$/;
-// من الأخبار نحفظ آخر 30 يوم فتحته، والأقدم ينقرأ من السيرفر
+// من الأخبار نحفظ آخر 60 ملخص فتحته، والأقدم ينقرأ من السيرفر
 async function keep(url, r) {
   const box = await caches.open(ON);
   await box.put(url, r);
-  for (const k of (await box.keys()).filter(k => /\/news\/\d/.test(k.url)).sort((a, b) => a.url < b.url ? 1 : -1).slice(30)) await box.delete(k);
+  for (const k of (await box.keys()).filter(k => /\/news\/\d/.test(k.url)).sort((a, b) => a.url < b.url ? 1 : -1).slice(60)) await box.delete(k);
 }
-// إشعار الأخبار ينرسل كل يوم الساعة 8، وهنا نتأكد إن الملخص جهز فعلًا ونكتب أهم عنوان فيه
+// إشعار الأخبار ينرسل الساعة 8 الصباح و5:30 العصر، وهنا نتأكد إن الملخص جهز فعلًا ونكتب أهم عنوان فيه
 async function latest(d) {
+  const pm = d.t === 'أخبار المساء', p = 'news';
   try {
-    const r = await fetch(new URL('news/list.json', registration.scope), { cache: 'no-store', signal: AbortSignal.timeout(8000) }), [x] = (await r.json()).days;
-    return x.d === new Date(Date.now() + 3 * 36e5).toISOString().slice(0, 10) ? { ...d, t: 'أخبار اليوم جاهزة', b: String(x.top).slice(0, 160), p: 'news' } : { ...d, t: 'أخبار اليوم تأخرت', b: 'بتلقاها في صفحة الأخبار أول ما تجهز.', p: 'news' };
-  } catch { return { ...d, p: 'news' }; }
+    const r = await fetch(new URL('news/list.json', registration.scope), { cache: 'no-store', signal: AbortSignal.timeout(8000) }), [x] = (await r.json())[pm ? 'pm' : 'days'];
+    return x.d === new Date(Date.now() + 3 * 36e5).toISOString().slice(0, 10) ? { ...d, t: d.t + ' جاهزة', b: String(x.top).slice(0, 160), p } : { ...d, t: d.t + ' تأخرت', b: 'بتلقاها في صفحة الأخبار أول ما تجهز.', p };
+  } catch { return { ...d, p }; }
 }
 addEventListener('install', () => skipWaiting());
 addEventListener('activate', e => e.waitUntil(clients.claim()));
@@ -37,7 +38,7 @@ addEventListener('fetch', e => {
 addEventListener('push', e => {
   let d = {};
   try { d = e.data.json().data || {}; } catch {}
-  e.waitUntil((d.t === 'أخبار اليوم' ? latest(d) : Promise.resolve(d)).then(d => registration.showNotification(d.t || 'يومي', { body: d.b || 'عندك موعد قريب.', tag: d.id || 'my-day', icon: 'icon-192.png', lang: 'ar', dir: 'rtl', data: { u: /^https:\/\/l\.hudhud\.sa\//.test(d.u) ? d.u : '', p: d.p || '' } })));
+  e.waitUntil((['أخبار اليوم', 'أخبار المساء'].includes(d.t) ? latest(d) : Promise.resolve(d)).then(d => registration.showNotification(d.t || 'يومي', { body: d.b || 'عندك موعد قريب.', tag: d.id || 'my-day', icon: 'icon-192.png', lang: 'ar', dir: 'rtl', data: { u: /^https:\/\/l\.hudhud\.sa\//.test(d.u) ? d.u : '', p: d.p || '' } })));
 });
 addEventListener('notificationclick', e => {
   e.notification.close();

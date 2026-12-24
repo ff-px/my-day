@@ -1,17 +1,17 @@
 // التذكيرات: يحسب متى ينرسل كل تذكير، ويربط هذا الجهاز بالإشعارات. الإرسال نفسه من remind.gs
-import { way, far, hudhud } from './maps.js?v=44';
-import { plus } from './days.js?v=44';
+import { way, far, hudhud } from './maps.js?v=45';
+import { plus } from './days.js?v=45';
 const DAY = 1440, SPAN = 90, MAX = 150, GRACE = 6; // بالدقايق، والأيام اللي نجهزها قدام، وأكبر عدد، ومهلة عشان ما يضيع تذكير جا وقته الحين
 const minutes = (date, time) => { const [y, m, d] = date.split('-').map(Number), [h, n] = (time || '00:00').split(':').map(Number); return Math.floor(new Date(y, m - 1, d, h, n) / 60000); };
 
-// days: [{ title, date, time, when, place }]، و when هو الوقت مكتوب للقراءة. أو { ask, title, date, text } لمتابعة رد ما جاك، أو { wake, date, time, text } لأول ما تقوم، أو { news, date } لملخص الأخبار. يرجع [وقت الإرسال، بداية الموعد، العنوان، النص]
+// days: [{ title, date, time, when, place }]، و when هو الوقت مكتوب للقراءة. أو { ask, title, date, text } لمتابعة رد ما جاك، أو { wake, date, time, text } لأول ما تقوم، أو { news: 'am' أو 'pm', date } لملخص الأخبار. يرجع [وقت الإرسال، بداية الموعد، العنوان، النص]
 export function plan(days, hide, now = Math.floor(Date.now() / 60000)) {
   const out = [];
   for (const x of days) {
     // أول ما تقوم: ينرسل وقت ما تقوم نفسه، ولو كان الجوال مقفل يوصل خلال ساعتين
     if (x.wake) { const at = minutes(x.date, x.time); out.push([at, at + 120, hide ? 'يومي' : 'صباح الخير', hide ? 'صباح الخير. خطة يومك جاهزة.' : x.text.slice(0, 160)]); continue; }
     // أخبار اليوم: sw.js يتأكد إن الملخص جهز قبل ما يعرض الإشعار. وهي عامة، فما تنخفي مع أسماء المواعيد
-    if (x.news) { const at = Math.floor(Date.parse(x.date + 'T08:00:00+03:00') / 6e4); out.push([at, at + 240, 'أخبار اليوم', 'افتح يومي وشف إذا جهز ملخص اليوم.']); continue; }
+    if (x.news) { const pm = x.news === 'pm', at = Math.floor(Date.parse(x.date + (pm ? 'T17:30' : 'T08:00') + ':00+03:00') / 6e4); out.push([at, at + 240, pm ? 'أخبار المساء' : 'أخبار اليوم', `افتح يومي وشف إذا جهز ملخص ${pm ? 'المساء' : 'اليوم'}.`]); continue; }
     if (x.ask) { out.push([minutes(x.date, '10:00'), minutes(x.date, '22:00'), hide ? 'يومي' : x.title.slice(0, 80), hide ? 'تنتظر رد من أحد، وصار وقت تتابعه' : x.text.slice(0, 160)]); continue; }
     const start = minutes(x.date, x.time), title = hide ? 'يومي' : x.title.slice(0, 80), place = (x.place || '').slice(0, 50), at = [x.time && x.when, place].filter(Boolean).join('، ');
     if (x.time) {

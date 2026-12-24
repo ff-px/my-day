@@ -940,6 +940,10 @@ li.at>:first-child{flex:1;min-width:0}
 .inline.place .acts{grid-column:2;margin:0}
 
 /* أخبار اليوم: كل خبر ورقة، ورقمه ترتيبه في قسمه */
+.halves{display:grid;grid-template-columns:1fr 1fr;width:100%;max-width:460px}
+.halves a{align-content:center;min-height:58px;padding-inline:8px;line-height:1.35}
+.halves b{font-size:calc(17px*var(--z));font-weight:700}
+.halves small{font-weight:400;color:var(--soft)}
 .jump{max-width:100%;margin-bottom:8px}
 .jump button{min-height:44px;padding-inline:14px}
 .jump b{color:var(--mark);font-family:var(--title)}

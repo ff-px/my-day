@@ -1,22 +1,22 @@
 import config from './config.js?v=4';
-import { onUser, enter, reset, leave, resetEmail, setPass, dbFor, saving, passed, verify, forget, remind, stays, onFail, login, revoke, lastCopy, keepCopy, wipe } from './store.js?v=44';
-import { DAYS, MON, pad, iso, D, plus, diff, today, nowTime, minute, t12, span, dlong, dshort, days, away, weekStart, REP, repeats, inWeeks, occurs, times, repText, mins, clockOf, slot, clash, free, spread } from './days.js?v=44';
-import { norm, wordsOf, score, paint } from './search.js?v=44';
-import pages from './pages.js?v=44';
-import desk, { stickers, stick } from './desk.js?v=44';
-import night, { nextDay, sort, as } from './night.js?v=44';
-import { stock, trial, pin, current, tidy } from './update.js?v=44';
-import { merge, parse, needsOk } from './inbox.js?v=44';
-import { read } from './sentence.js?v=44';
-import { ratios, num } from './ratios.js?v=44';
-import { rewriteText, deckText, cvText, storyText, readRewrite } from './training.js?v=44';
-import { pack, unpack } from './backup.js?v=44';
-import { nudgeText, postDraft, postPrompt, finished, prepText, readPoints, askLink, askFits } from './words.js?v=44';
-import { islamic, matches, newsPrompt, isNews } from './occasions.js?v=44';
-import news, { load as loadNews, pings } from './news.js?v=44';
-import * as M from './music.js?v=44';
-import { plan, rides, agenda, SPAN, works, address, unplug } from './alerts.js?v=44';
-import { readMap, spotIn, way, hudhud } from './maps.js?v=44';
+import { onUser, enter, reset, leave, resetEmail, setPass, dbFor, saving, passed, verify, forget, remind, stays, onFail, login, revoke, lastCopy, keepCopy, wipe } from './store.js?v=45';
+import { DAYS, MON, pad, iso, D, plus, diff, today, nowTime, minute, t12, span, dlong, dshort, days, away, weekStart, REP, repeats, inWeeks, occurs, times, repText, mins, clockOf, slot, clash, free, spread } from './days.js?v=45';
+import { norm, wordsOf, score, paint } from './search.js?v=45';
+import pages from './pages.js?v=45';
+import desk, { stickers, stick } from './desk.js?v=45';
+import night, { nextDay, sort, as } from './night.js?v=45';
+import { stock, trial, pin, current, tidy } from './update.js?v=45';
+import { merge, parse, needsOk } from './inbox.js?v=45';
+import { read } from './sentence.js?v=45';
+import { ratios, num } from './ratios.js?v=45';
+import { rewriteText, deckText, cvText, storyText, readRewrite } from './training.js?v=45';
+import { pack, unpack } from './backup.js?v=45';
+import { nudgeText, postDraft, postPrompt, finished, prepText, readPoints, askLink, askFits } from './words.js?v=45';
+import { islamic, matches, newsPrompt, isNews } from './occasions.js?v=45';
+import news, { load as loadNews, pings } from './news.js?v=45';
+import * as M from './music.js?v=45';
+import { plan, rides, agenda, SPAN, works, address, unplug } from './alerts.js?v=45';
+import { readMap, spotIn, way, hudhud } from './maps.js?v=45';
 
 const VERSION = Number(new URL(import.meta.url).searchParams.get('v'));
 const $ = id => document.getElementById(id);
@@ -421,7 +421,7 @@ const V = {
     const more = coming().find(x => x.e.kind === 'exam'), far = more && !examMode() && more !== coming()[0] ? `<p class="calm"><a href="#exams">${/^اختبار/.test(more.e.title) ? '' : 'اختبار '}${esc(more.e.title)} ${away(diff(t, more.s))}</a></p>` : '';
     const read = NEWS.brief();
     return DESK.week() + NIGHT.strip() + `<div class="desk">${DESK.card()}${pendBox()}${PG.top3()}${DESK.slips()}</div>` + far + quickBar() + `<div class="cols"><div>${todos.length ? box(PG.best().length ? 'باقي مهام اليوم' : 'مهام اليوم', `<ul class="todo">${todos.map(x => PG.todoRow(x)).join('')}</ul>`) : ''}</div><div>${due.length ? box('ردود ومتابعات', `<ul class="list">${due.map(r => ripe(r) ? ripeRow(r) : replyRow(r)).join('')}</ul>`) : ''}</div></div>` + examBox()
-      + `<div class="cols"><div>${read ? box('أخبار اليوم', read) : ''}${next ? box('بكرة', `<ul class="list">${next}</ul>`) : ''}${pinned.length ? box('ملاحظات مثبتة', `<div class="cards">${pinned.map(noteCard).join('')}</div>`) : ''}`
+      + `<div class="cols"><div>${read ? box(...read) : ''}${next ? box('بكرة', `<ul class="list">${next}</ul>`) : ''}${pinned.length ? box('ملاحظات مثبتة', `<div class="cards">${pinned.map(noteCard).join('')}</div>`) : ''}`
       + (projects.length ? box('مشاريعي', `<ul class="list">${projects.map(projectRow).join('')}</ul>`) : '')
       + '</div><div>'
       + (wd >= 4 ? box('مراجعة الأسبوع', '<p class="calm">شوف وش خلصت ووش جايك.</p><a class="sq" href="#review">افتح المراجعة</a>') : '')
@@ -503,7 +503,7 @@ ${list.some(l => l.formal) ? `<div class="kinds switch" role="group" aria-label=
   },
   news(id) {
     const l = data.links.filter(isNews).sort((a, b) => String(b.received || b.created || '').localeCompare(String(a.received || a.created || '')));
-    return NEWS.page(id) + (alerts().news || DEMO || !remind ? '' : '<p class="calm"><a class="lnk" href="#prefs">فعّل إشعار لما يجهز ملخص اليوم</a></p>') + NEWS.archive(id) + `<div class="head sec"><h2>أخبار حفظتها</h2></div><form class="inline" data-form="news"><label for="newsq">ابحث عن خبر</label><input id="newsq" type="text" autocomplete="off" enterkeyhint="search" placeholder="اكتب الموضوع اللي تبي أخباره"><button class="go">ابحث</button></form><p class="calm">البحث عن موضوع معين يفتح لك محادثة مع كلاود.${mychat ? ` وإذا تبي تحفظ الخبر هنا بضغطة، ابحث من <a href="${esc(config.chat.url)}" target="_blank" rel="noopener">محادثة يومي</a>.` : ''}</p>` + (l.length ? `<div class="cards">${l.map(linkCard).join('')}</div>` : '<div class="empty">' + icon('news') + '<p>ما حفظت أخبار للحين.</p></div>');
+    return NEWS.page(id) + (alerts().news || DEMO || !remind ? '' : '<p class="calm"><a class="lnk" href="#prefs">فعّل إشعار لما تجهز الأخبار</a></p>') + NEWS.archive(id) + `<div class="head sec"><h2>أخبار حفظتها</h2></div><form class="inline" data-form="news"><label for="newsq">ابحث عن خبر</label><input id="newsq" type="text" autocomplete="off" enterkeyhint="search" placeholder="اكتب الموضوع اللي تبي أخباره"><button class="go">ابحث</button></form><p class="calm">البحث عن موضوع معين يفتح لك محادثة مع كلاود.${mychat ? ` وإذا تبي تحفظ الخبر هنا بضغطة، ابحث من <a href="${esc(config.chat.url)}" target="_blank" rel="noopener">محادثة يومي</a>.` : ''}</p>` + (l.length ? `<div class="cards">${l.map(linkCard).join('')}</div>` : '<div class="empty">' + icon('news') + '<p>ما حفظت أخبار للحين.</p></div>');
   },
   calendar() {
     const by = seg('شكل التقويم', [['month', 'شهر'], ['hours', 'بالساعات']], calBy);
@@ -1380,7 +1380,7 @@ const alertsBox = () => {
   else if (!works()) h = `<p class="calm">${isApple() ? canInstall() ? 'على الآيفون لازم يكون الموقع على شاشتك الرئيسية: افتحه في Safari، اضغط زر المشاركة، ثم "إضافة إلى الشاشة الرئيسية"، وافتحه من أيقونته وارجع هنا.' : 'حدّث نظام جهازك إلى iOS 16.4 أو أحدث، وبعدها يطلع لك زر التفعيل هنا.' : 'هذا المتصفح ما يدعم الإشعارات. جرّب Chrome، أو فعّلها من جوالك.'}</p>`;
   else if (Notification.permission === 'denied') h = '<p class="calm">الإشعارات مقفلة لهذا الموقع. افتح إعدادات جهازك، ثم الإشعارات، ثم "يومي"، واسمح بها وارجع هنا.</p>';
   else h = `${alerts().on ? '<p class="calm">شغالة على جهاز ثاني، وهذا الجهاز ما يوصله شي.</p>' : ''}<button type="button" class="go" id="alerton">فعّل التنبيهات</button>`;
-  return `<section class="box" id="alerts"><h3>التذكيرات</h3>${sure}${h}${alerts().on && !DEMO ? `<label class="chk"><input type="checkbox" id="alerthide"${alerts().hide ? ' checked' : ''}><span>أخفِ عنوان الموعد في الإشعار</span></label><label class="chk"><input type="checkbox" id="alertnews"${alerts().news ? ' checked' : ''}><span>أخبار اليوم، الساعة 8 الصباح لما يجهز ملخصها</span></label>` : ''}</section>`;
+  return `<section class="box" id="alerts"><h3>التذكيرات</h3>${sure}${h}${alerts().on && !DEMO ? `<label class="chk"><input type="checkbox" id="alerthide"${alerts().hide ? ' checked' : ''}><span>أخفِ عنوان الموعد في الإشعار</span></label><label class="chk"><input type="checkbox" id="alertnews"${alerts().news ? ' checked' : ''}><span>الأخبار لما تجهز: الساعة 8 الصباح كل يوم، و5:30 العصر في أيام التداول</span></label>` : ''}</section>`;
 };
 async function plugIn() {
   // الطلب أول شي، لأن الآيفون ما يقبله إلا مباشرة بعد الضغطة
@@ -2595,7 +2595,7 @@ if (!oob && !DEMO) {
     try { render(); } catch (e) { console.error(e); }
   }
 }
-if (CHECK) import('./check.js?v=44');
+if (CHECK) import('./check.js?v=45');
 else {
   document.addEventListener('visibilitychange', () => refresh());
   addEventListener('pageshow', () => refresh());
