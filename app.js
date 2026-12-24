@@ -1,22 +1,22 @@
 import config from './config.js?v=4';
-import { onUser, enter, reset, leave, resetEmail, setPass, dbFor, saving, passed, verify, forget, remind, stays, onFail, login, revoke, lastCopy, keepCopy, wipe } from './store.js?v=45';
-import { DAYS, MON, pad, iso, D, plus, diff, today, nowTime, minute, t12, span, dlong, dshort, days, away, weekStart, REP, repeats, inWeeks, occurs, times, repText, mins, clockOf, slot, clash, free, spread } from './days.js?v=45';
-import { norm, wordsOf, score, paint } from './search.js?v=45';
-import pages from './pages.js?v=45';
-import desk, { stickers, stick } from './desk.js?v=45';
-import night, { nextDay, sort, as } from './night.js?v=45';
-import { stock, trial, pin, current, tidy } from './update.js?v=45';
-import { merge, parse, needsOk } from './inbox.js?v=45';
-import { read } from './sentence.js?v=45';
-import { ratios, num } from './ratios.js?v=45';
-import { rewriteText, deckText, cvText, storyText, readRewrite } from './training.js?v=45';
-import { pack, unpack } from './backup.js?v=45';
-import { nudgeText, postDraft, postPrompt, finished, prepText, readPoints, askLink, askFits } from './words.js?v=45';
-import { islamic, matches, newsPrompt, isNews } from './occasions.js?v=45';
-import news, { load as loadNews, pings } from './news.js?v=45';
-import * as M from './music.js?v=45';
-import { plan, rides, agenda, SPAN, works, address, unplug } from './alerts.js?v=45';
-import { readMap, spotIn, way, hudhud } from './maps.js?v=45';
+import { onUser, enter, reset, leave, resetEmail, setPass, dbFor, saving, passed, verify, forget, remind, stays, onFail, login, revoke, lastCopy, keepCopy, wipe } from './store.js?v=46';
+import { DAYS, MON, pad, iso, D, plus, diff, today, nowTime, minute, t12, span, dlong, dshort, days, away, weekStart, REP, repeats, inWeeks, occurs, times, repText, mins, clockOf, slot, clash, free, spread } from './days.js?v=46';
+import { norm, wordsOf, score, paint } from './search.js?v=46';
+import pages from './pages.js?v=46';
+import desk, { stickers, stick } from './desk.js?v=46';
+import night, { nextDay, sort, as } from './night.js?v=46';
+import { stock, trial, pin, current, tidy } from './update.js?v=46';
+import { merge, parse, needsOk } from './inbox.js?v=46';
+import { read } from './sentence.js?v=46';
+import { ratios, num } from './ratios.js?v=46';
+import { rewriteText, deckText, cvText, storyText, readRewrite } from './training.js?v=46';
+import { pack, unpack } from './backup.js?v=46';
+import { nudgeText, postDraft, postPrompt, finished, prepText, readPoints, askLink, askFits } from './words.js?v=46';
+import { islamic, matches, newsPrompt, isNews } from './occasions.js?v=46';
+import news, { load as loadNews, pings } from './news.js?v=46';
+import * as M from './music.js?v=46';
+import { plan, rides, agenda, SPAN, works, address, unplug } from './alerts.js?v=46';
+import { readMap, spotIn, way, hudhud } from './maps.js?v=46';
 
 const VERSION = Number(new URL(import.meta.url).searchParams.get('v'));
 const $ = id => document.getElementById(id);
@@ -121,6 +121,7 @@ const ICON = {
   again: 'M4.5 11V9.5a3 3 0 0 1 3-3h12M17 4l2.5 2.5L17 9M19.5 13v1.5a3 3 0 0 1-3 3h-12M7 20l-2.5-2.5L7 15',
   list: 'M4 7h16M4 12h16M4 17h10',
   down: 'M6 9.5l6 6 6-6',
+  up: 'M12 19V5.5M5.5 12 12 5.5l6.5 6.5',
   upload: 'M12 15.5V4.5M7.5 9 12 4.5 16.5 9M5 15.5V19.5h14v-4',
   close: 'M7 7l10 10M17 7 7 17',
   find: 'M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13M15.4 15.4 20 20',
@@ -1678,7 +1679,7 @@ const small = () => $('guest').classList.contains('small');
 function size(mini) {
   $('guest').classList.toggle('small', mini);
   ROOT.toggleAttribute('data-guest', mini && !!guestSong);
-  for (const x of document.querySelectorAll('#app>aside,#app>.page,#tabs')) x.inert = !mini;
+  for (const x of document.querySelectorAll('#app>aside,#app>.page,#up,#tabs')) x.inert = !mini;
   if (mini) lock?.release(); else { awake(); $('guest').querySelector('[data-pl=small]')?.focus(); }
 }
 function openGuest(t, mini = false) {
@@ -1890,6 +1891,9 @@ $('dlg').addEventListener('close', () => { cur = null; });
 $('pick').addEventListener('change', e => { const f = e.target.files[0]; if (f) openBackup(f); e.target.value = ''; });
 $('add').addEventListener('click', () => add(NEW_ON[tab()] || 'appt'));
 $('ask').addEventListener('click', () => ask());
+// زر الرجوع لفوق: يطلع إذا نزلت أكثر من شاشة. #deep علامة طولها شاشة وشوي من أول الصفحة، والمتصفح يعلمنا إذا راحت، فما نتابع النزول نفسه
+new IntersectionObserver(([x]) => { $('up').hidden = x.isIntersecting; }).observe($('deep'));
+$('up').addEventListener('click', () => { scrollTo({ top: 0, behavior: calmly() ? 'auto' : 'smooth' }); $('title').focus({ preventScroll: true }); });
 $('q').addEventListener('input', draw);
 // خانة البحث تنطوي بعد الضغطة مو معها، عشان ما يتحرك الزر من تحت أصبعك وتضيع الضغطة
 $('q').addEventListener('focus', () => $('q').classList.add('out'));
@@ -2519,6 +2523,7 @@ function keepSoon(user) {
 }
 $('out').innerHTML = icon('out') + '<span>خروج</span>';
 $('ask').innerHTML = icon('ask') + '<span>اكتب لكلاود</span>';
+$('up').innerHTML = icon('up');
 document.body.insertAdjacentHTML('beforeend', stickers());
 $('gart').innerHTML = stick('appt');
 paintTheme();
@@ -2595,7 +2600,7 @@ if (!oob && !DEMO) {
     try { render(); } catch (e) { console.error(e); }
   }
 }
-if (CHECK) import('./check.js?v=45');
+if (CHECK) import('./check.js?v=46');
 else {
   document.addEventListener('visibilitychange', () => refresh());
   addEventListener('pageshow', () => refresh());

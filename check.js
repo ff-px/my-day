@@ -1,14 +1,14 @@
 // فحص النسخة الجديدة قبل ما تنفتح لك (?demo&check): يشتغل في صفحة مخفية وببيانات وهمية، ويرسل النتيجة للصفحة الأصلية.
 // كل فحص يسوي اللي تسويه أنت: يفتح ويضيف ويعدل ويحذف. ولو فشل واحد، تبقى على نسختك الحالية.
-import * as T from './days.js?v=45';
-import { read } from './sentence.js?v=45';
-import { pack, unpack } from './backup.js?v=45';
-import { plan, rides, agenda } from './alerts.js?v=45';
-import { readMap, way } from './maps.js?v=45';
-import { wordsOf, score } from './search.js?v=45';
-import { sort } from './night.js?v=45';
-import { merge } from './inbox.js?v=45';
-import { clean, pings } from './news.js?v=45';
+import * as T from './days.js?v=46';
+import { read } from './sentence.js?v=46';
+import { pack, unpack } from './backup.js?v=46';
+import { plan, rides, agenda } from './alerts.js?v=46';
+import { readMap, way } from './maps.js?v=46';
+import { wordsOf, score } from './search.js?v=46';
+import { sort } from './night.js?v=46';
+import { merge } from './inbox.js?v=46';
+import { clean, pings } from './news.js?v=46';
 
 const $ = q => document.querySelector(q), wait = ms => new Promise(r => setTimeout(r, ms));
 const must = (ok, why) => { if (!ok) throw new Error(why); };
@@ -27,7 +27,7 @@ const CHECKS = {
   },
   'اليوم والأدراج': async () => {
     await open('today');
-    must(document.querySelectorAll('.wk [data-see]').length === 7 && $('#view .near') && $('#title').textContent.trim(), 'today');
+    must(document.querySelectorAll('.wk [data-see]').length === 7 && $('#view .near') && $('#title').textContent.trim() && $('#up svg') && $('#deep'), 'today');
     $('#moreb').click();
     await until(() => $('#more').open, 'menu');
     must($('#top .asks') && $('#top a[href="#agenda"]'), 'top');
@@ -118,9 +118,9 @@ const CHECKS = {
   'النسخة الاحتياطية': () => { const x = unpack(pack({ notes: [{ id: 'a', body: 'ب' }] }, 'x'), { notes: [] }); must(x.missing.length === 1 && x.missing[0].v.body === 'ب', 'backup'); },
   // الدخول ما ينفع نجربه بحسابك، فنتأكد إن ملفاته موجودة وتركب على بعضها
   'ملفات الدخول والحفظ': async () => {
-    const text = await (await fetch('./store.js?v=45')).text(), lib = await import(text.match(/from '(\.\/firebase\.js\?v=\d+)'/)[1]);
+    const text = await (await fetch('./store.js?v=46')).text(), lib = await import(text.match(/from '(\.\/firebase\.js\?v=\d+)'/)[1]);
     for (const [, name] of text.matchAll(/\bF\.(\w+)/g)) must(name in lib, name);
-    const need = (await (await fetch('./app.js?v=45')).text()).match(/import \{([^}]+)\} from '\.\/store\.js/)[1].split(',').map(x => x.trim());
+    const need = (await (await fetch('./app.js?v=46')).text()).match(/import \{([^}]+)\} from '\.\/store\.js/)[1].split(',').map(x => x.trim());
     for (const name of need) must(new RegExp(`export (?:const|async function|function) ${name}\\b`).test(text), name);
   }
 };

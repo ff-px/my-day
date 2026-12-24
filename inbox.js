@@ -2,8 +2,8 @@
 // اللي من الإيميل يندمج تلقائي، واللي من المحادثة ينتظر موافقتك (needsOk).
 // قاعدة وحدة للدمج: الرسالة الأحدث تحدّث البند، والرسالة نفسها ما تمسح تعديلك ولا ترجّع شي حذفته.
 
-import { mapUrl, spotIn } from './maps.js?v=45';
-import { REP, inWeeks, times } from './days.js?v=45';
+import { mapUrl, spotIn } from './maps.js?v=46';
+import { REP, inWeeks, times } from './days.js?v=46';
 
 // أي رسالة قبل 22 ديسمبر 2026 بتوقيت الرياض ما تدخل الموقع.
 const SINCE = '2026-12-21T21:00:00Z';

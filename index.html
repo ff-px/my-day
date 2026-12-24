@@ -29,7 +29,7 @@ if (new URLSearchParams(location.search).has('demo')) {
   root.dataset.demo = '';
   const m = document.createElement('script');
   m.type = 'importmap';
-  m.textContent = '{"imports":{"./store.js?v=45":"./demo.js?v=45"}}';
+  m.textContent = '{"imports":{"./store.js?v=46":"./demo.js?v=46"}}';
   document.head.append(m);
 }
 </script>
@@ -39,7 +39,7 @@ if (new URLSearchParams(location.search).has('demo')) {
 <meta name="apple-mobile-web-app-title" content="يومي">
 <link rel="preload" href="font/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="font/rubik-arabic.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=45">
+<link rel="stylesheet" href="style.css?v=46">
 </head>
 <body>
 <p id="boot">جاري الفتح…</p>
@@ -71,14 +71,16 @@ if (new URLSearchParams(location.search).has('demo')) {
   </aside>
   <div class="page">
     <div class="bar">
-      <h1 id="title"></h1>
+      <h1 id="title" tabindex="-1"></h1>
       <div id="top"></div>
       <input id="q" type="search" placeholder="ابحث في كل شي" aria-label="بحث">
       <button class="sq" id="ask" type="button" aria-label="اكتب لكلاود"></button>
       <button class="go" id="add" type="button">إضافة</button>
     </div>
     <main><p id="status" role="status" hidden></p><div id="view"></div></main>
+    <i id="deep"></i>
   </div>
+  <button type="button" id="up" aria-label="ارجع لفوق" hidden></button>
   <nav id="tabs" aria-label="التنقل"></nav>
   <dialog id="more" aria-label="المزيد"></dialog>
   <dialog id="dlg" aria-labelledby="dt"><h3 id="dt"></h3><label id="sayl"><span>اكتبها بجملة، والخانات تتعبى لحالها</span><input id="say" type="text" autocomplete="off" placeholder="اكتب وش تبي تضيف ومتى"></label><div class="kinds" id="kinds"></div><form id="form" novalidate></form><datalist id="names"></datalist></dialog>
@@ -93,6 +95,6 @@ if (new URLSearchParams(location.search).has('demo')) {
 <input type="file" id="tunes" accept="audio/*,.mp3,.m4a,.aac,.wav,.flac" multiple aria-label="ملفات الأغاني" hidden>
 <div id="print"></div>
 <div id="toast" role="status" hidden><span></span><button type="button" hidden>تراجع</button></div>
-<script type="module" src="app.js?v=45"></script>
+<script type="module" src="app.js?v=46"></script>
 </body>
 </html>
