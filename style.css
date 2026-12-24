@@ -938,3 +938,25 @@ li.at>:first-child{flex:1;min-width:0}
 .homes strong{flex:1}
 .inline.place{display:grid;grid-template-columns:auto minmax(0,1fr);margin-bottom:12px}
 .inline.place .acts{grid-column:2;margin:0}
+
+/* أخبار اليوم: كل خبر ورقة، ورقمه ترتيبه في قسمه */
+.jump{max-width:100%;margin-bottom:8px}
+.jump button{min-height:44px;padding-inline:14px}
+.jump b{color:var(--mark);font-family:var(--title)}
+#view section[id^=n-]{scroll-margin-top:90px}
+.stories{list-style:none;margin:0;padding:0;counter-reset:n;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,400px),1fr));gap:14px}
+.story{counter-increment:n;display:flex;flex-direction:column;padding:16px 18px 6px;border-radius:18px;background:var(--panel);box-shadow:0 3px 0 var(--edge);overflow-wrap:anywhere}
+.story+.story{border-top:0}
+.story h4{margin:0;font-size:calc(17px*var(--z));font-weight:700;line-height:1.55}
+.story h4::before{content:counter(n);display:inline-block;min-width:1.5em;color:var(--mark);font:700 1.15em/1 var(--title)}
+.story p{margin-top:6px}
+.story .hit{padding-top:10px;margin-top:10px;margin-bottom:6px;border-top:1px solid var(--line);color:var(--soft)}
+.story .hit b{color:var(--ink);font-weight:600}
+.story>a{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;margin-top:auto;color:var(--soft);text-decoration:none}
+.story>a small{margin-inline-start:8px}
+.story>a b{flex:none;color:var(--mark);font-weight:600;text-decoration:underline;text-underline-offset:4px}
+.old{margin-top:0}
+.old a.row{color:inherit;text-decoration:none}
+.heads{margin-bottom:12px}
+.heads a{display:block;padding:11px 0;color:inherit;font-weight:600;text-decoration:none;overflow-wrap:anywhere}
+:is(.heads a,.old a.row strong):hover{text-decoration:underline;text-underline-offset:4px}

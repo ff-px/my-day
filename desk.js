@@ -1,6 +1,6 @@
 // شكل المكتب: شريط الجوال، والأدراج (القائمة) وملصقاتها، وأول صفحة "اليوم": أيامك، وبطاقة أقرب شي، وأوراق يومك.
 // كل دالة ترجع نص بس. الضغط والحفظ في app.js، والأدوات المشتركة تجي في k.
-import { D, DAYS, MON, plus, diff, today, nowTime, t12, dlong, dshort, days, away, mins } from './days.js?v=43';
+import { D, DAYS, MON, plus, diff, today, nowTime, t12, dlong, dshort, days, away, mins } from './days.js?v=44';
 
 /* ---------- الملصقات ---------- */
 // ألوانها ثابتة في الفاتح والداكن. كل ملصق مرسوم مرتين: قصة الورق البيضاء تحت، والرسمة فوقها
