@@ -1,6 +1,6 @@
 // أخبار اليوم: ملخص الصباح وملخص المساء، وكل واحد 3 أقسام. يجمعها كلاود من مصادرها في مهمة مجدولة (القواعد في news/README.md).
 // كل ملخص ملف لحاله في news/، و list.json فيه الموجود منها. ما فيها شي من بيانات الحساب، فما تنحفظ معها ولا تدخل النسخة الاحتياطية.
-import { dlong, dshort, MON, plus, diff, t12 } from './days.js?v=46';
+import { dlong, dshort, MON, plus, diff, t12 } from './days.js?v=47';
 
 // [القسم، اسمه، اسمه القصير، كم خبر نبي، وش يغطي]
 export const PARTS = [
@@ -12,6 +12,7 @@ const TONE = { up: ['إيجابي', 'c-green'], down: ['سلبي', 'c-rose'], mi
 const DATE = /^\d{4}-\d\d-\d\d$/, WEB = /^https:\/\/[^\s"'<>]+$/;
 const str = (v, max) => typeof v === 'string' ? v.trim().slice(0, max) : '';
 const KEY = /^(\d{4}-\d\d-\d\d)(-pm)?$/; // اسم الملف: يوم الصباح، ومعه ‎-pm للمساء
+const SEEN = 'my-day-news'; // آخر ملخص فتحته
 const HALF = { am: 'الصباح', pm: 'المساء' };
 export const riyadh = (now = Date.now()) => new Date(now + 3 * 36e5).toISOString().slice(0, 10); // الأخبار تمشي بيوم الرياض وين ما كنت
 const closed = date => new Date(date).getUTCDay() > 4; // الجمعة والسبت السوق مسكر، فما فيه ملخص مساء
@@ -74,6 +75,15 @@ export default function news(k) {
   const ask = key => { if (!kept.has(key) && !lost.has(key) && inList(key)) fetchOne(key).then(k.draw); };
   const newest = () => keysOf(list[0]).at(-1) || '';
   const pick = id => KEY.test(id) ? id : newest() || riyadh();
+  // نقطة الجديد: تطلع لين تفتح آخر ملخص. تنحفظ على الجهاز نفسه، ونسخة التجربة ما تحفظها عشان فحص التحديث ما يطفيها عليك
+  let seen = '';
+  if (!k.demo) try { seen = localStorage.getItem(SEEN) || ''; } catch {}
+  const fresh = () => newest() > seen;
+  function see(id) {
+    if (!fresh() || pick(id) !== newest() || !kept.has(newest())) return;
+    seen = newest();
+    if (!k.demo) try { localStorage.setItem(SEEN, seen); } catch {}
+  }
   const none = (date, pm, now) => {
     if (state === 'wait' || inList(date + (pm ? '-pm' : '')) && !lost.has(date + (pm ? '-pm' : ''))) return 'لحظة، نجيب الأخبار…';
     if (state === 'off' || inList(date + (pm ? '-pm' : ''))) return 'ما قدرنا نجيب الأخبار. تأكد من الاتصال وارجع للصفحة.';
@@ -106,7 +116,7 @@ export default function news(k) {
     const now = riyadh(), x = kept.get(now + '-pm') || kept.get(now);
     return x ? [x.pm ? 'أخبار المساء' : 'أخبار اليوم', `<ul class="list heads">${(x.saudi.length ? x.saudi : [...x.world, ...x.invest]).slice(0, 3).map(o => `<li><a href="#news">${esc(o.title)}</a></li>`).join('')}</ul><a class="sq" href="#news">${x.pm ? 'كل أخبار المساء' : 'كل أخبار اليوم'} (${total(x)})</a>`] : null;
   }
-  return { page, archive, brief };
+  return { page, archive, brief, fresh, see };
 }
 // تذكير الصباح كل يوم وتذكير المساء في أيام التداول. أسبوعين قدام تكفي، لأن القائمة تتجدد كل ما ينفتح الموقع
 export const pings = () => Array.from({ length: 14 }, (_, i) => plus(riyadh(), i)).flatMap(date => [{ news: 'am', date }, ...(closed(date) ? [] : [{ news: 'pm', date }])]);

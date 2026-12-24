@@ -1,6 +1,6 @@
 // شكل المكتب: شريط الجوال، والأدراج (القائمة) وملصقاتها، وأول صفحة "اليوم": أيامك، وبطاقة أقرب شي، وأوراق يومك.
 // كل دالة ترجع نص بس. الضغط والحفظ في app.js، والأدوات المشتركة تجي في k.
-import { D, DAYS, MON, plus, diff, today, nowTime, t12, dlong, dshort, days, away, mins } from './days.js?v=46';
+import { D, DAYS, MON, plus, diff, today, nowTime, t12, dlong, dshort, days, away, mins } from './days.js?v=47';
 
 /* ---------- الملصقات ---------- */
 // ألوانها ثابتة في الفاتح والداكن. كل ملصق مرسوم مرتين: قصة الورق البيضاء تحت، والرسمة فوقها
@@ -45,9 +45,10 @@ export default function desk(k) {
     const on = (x, yes) => yes ? x.setAttribute('aria-current', 'page') : x.removeAttribute('aria-current');
     for (const a of box.querySelectorAll('a')) on(a, a.hash === '#' + t);
     const more = box.querySelector('#moreb');
-    if (more) on(more, TABS.slice(MAIN).some(x => x[0] === t));
+    if (more) on(more, t !== 'news' && TABS.slice(MAIN).some(x => x[0] === t));
   }
   const count = id => {
+    if (id === 'news') return k.newNews() ? '<i class="new" role="img" aria-label="فيها جديد"></i>' : '';
     const n = id === 'replies' ? waiting().length : id === 'today' ? k.pending().length : 0;
     return n ? `<b class="count" aria-label="${n} ${id === 'today' ? 'ينتظر موافقتك' : 'تنتظر ردك'}">${n}</b>` : '';
   };
@@ -66,7 +67,8 @@ export default function desk(k) {
   const side = () => `<div class="drawer"><div>${TABS.slice(0, MAIN).map(cell(icon)).join('')}</div></div>` + drawers();
   // المواعيد وكلاود فوق في الجوال، عشان يبقى مكان لزر الإضافة عند الإبهام
   const top = () => `<button type="button" class="asks" aria-label="اكتب لكلاود">${icon('ask')}</button>` + link('agenda', icon('agenda') + '<span>المواعيد</span>', 'meets');
-  const tabs = () => TABS.slice(0, MAIN).filter(x => x[0] !== 'agenda').map(([id, name]) => link(id, icon(id) + `<span>${name}</span>` + count(id))).join('')
+  const BAR = ['today', 'calendar', 'news', 'replies'].map(id => TABS.find(x => x[0] === id));
+  const tabs = () => BAR.map(([id, name]) => link(id, icon(id) + `<span>${name}</span>` + count(id))).join('')
     + `<button type="button" id="moreb" aria-haspopup="dialog">${icon('projects')}<span>الأدراج</span></button><button type="button" class="plus" aria-label="إضافة">${icon('add')}</button>`;
   const menu = () => `<header><h2>الأدراج</h2><button type="button" class="find" aria-label="ابحث في كل شي">${icon('find')}</button><button type="button" class="asks" aria-label="اكتب لكلاود">${icon('ask')}</button><button type="button" class="theme" aria-label="${k.isDark() ? 'الوضع الفاتح' : 'الوضع الداكن'}">${icon(k.isDark() ? 'light' : 'dark')}</button><button type="button" id="out2" aria-label="خروج">${icon('out')}</button><form method="dialog"><button aria-label="إغلاق">${icon('close')}</button></form></header>` + drawers(true);
 

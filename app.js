@@ -1,22 +1,22 @@
 import config from './config.js?v=4';
-import { onUser, enter, reset, leave, resetEmail, setPass, dbFor, saving, passed, verify, forget, remind, stays, onFail, login, revoke, lastCopy, keepCopy, wipe } from './store.js?v=46';
-import { DAYS, MON, pad, iso, D, plus, diff, today, nowTime, minute, t12, span, dlong, dshort, days, away, weekStart, REP, repeats, inWeeks, occurs, times, repText, mins, clockOf, slot, clash, free, spread } from './days.js?v=46';
-import { norm, wordsOf, score, paint } from './search.js?v=46';
-import pages from './pages.js?v=46';
-import desk, { stickers, stick } from './desk.js?v=46';
-import night, { nextDay, sort, as } from './night.js?v=46';
-import { stock, trial, pin, current, tidy } from './update.js?v=46';
-import { merge, parse, needsOk } from './inbox.js?v=46';
-import { read } from './sentence.js?v=46';
-import { ratios, num } from './ratios.js?v=46';
-import { rewriteText, deckText, cvText, storyText, readRewrite } from './training.js?v=46';
-import { pack, unpack } from './backup.js?v=46';
-import { nudgeText, postDraft, postPrompt, finished, prepText, readPoints, askLink, askFits } from './words.js?v=46';
-import { islamic, matches, newsPrompt, isNews } from './occasions.js?v=46';
-import news, { load as loadNews, pings } from './news.js?v=46';
-import * as M from './music.js?v=46';
-import { plan, rides, agenda, SPAN, works, address, unplug } from './alerts.js?v=46';
-import { readMap, spotIn, way, hudhud } from './maps.js?v=46';
+import { onUser, enter, reset, leave, resetEmail, setPass, dbFor, saving, passed, verify, forget, remind, stays, onFail, login, revoke, lastCopy, keepCopy, wipe } from './store.js?v=47';
+import { DAYS, MON, pad, iso, D, plus, diff, today, nowTime, minute, t12, span, dlong, dshort, days, away, weekStart, REP, repeats, inWeeks, occurs, times, repText, mins, clockOf, slot, clash, free, spread } from './days.js?v=47';
+import { norm, wordsOf, score, paint } from './search.js?v=47';
+import pages from './pages.js?v=47';
+import desk, { stickers, stick } from './desk.js?v=47';
+import night, { nextDay, sort, as } from './night.js?v=47';
+import { stock, trial, pin, current, tidy } from './update.js?v=47';
+import { merge, parse, needsOk } from './inbox.js?v=47';
+import { read } from './sentence.js?v=47';
+import { ratios, num } from './ratios.js?v=47';
+import { rewriteText, deckText, cvText, storyText, readRewrite } from './training.js?v=47';
+import { pack, unpack } from './backup.js?v=47';
+import { nudgeText, postDraft, postPrompt, finished, prepText, readPoints, askLink, askFits } from './words.js?v=47';
+import { islamic, matches, newsPrompt, isNews } from './occasions.js?v=47';
+import news, { load as loadNews, pings } from './news.js?v=47';
+import * as M from './music.js?v=47';
+import { plan, rides, agenda, SPAN, works, address, unplug } from './alerts.js?v=47';
+import { readMap, spotIn, way, hudhud } from './maps.js?v=47';
 
 const VERSION = Number(new URL(import.meta.url).searchParams.get('v'));
 const $ = id => document.getElementById(id);
@@ -386,8 +386,8 @@ const isApple = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator
 const swiped = () => { try { return !!localStorage.getItem('my-day-swiped'); } catch { return true; } };
 const PG = pages({ memo, order, data, esc, icon, btn, join, empty, stepsOf, active, waiting, awaiting, eventsOn, classesOn, projectsOn, projOf, catOf, emailOf, namesOf, norm, ripe, isWith, nextOf, over, tone, kindOf, mailDay, rich, swiped, hoursText: n => hours(n), dawn: () => NIGHT.dawn() });
 const NIGHT = night({ data, esc, icon, stick, join, eventBtn, btn, eventsOn, classesOn, stepsOf, todos: PG.todos, told: () => !!alerts().on, clashes: v => clash(solid(v), taken4(v.date)) });
-const NEWS = news({ esc, icon, draw: () => draw() });
-const DESK = desk({ data, got, wayTo, TABS, FIRST, GROUPS, PG, esc, icon, btn, join, eventBtn, catTag, range, eventsOn, classesOn, projectsOn, repliesOn, coming, waiting, active, nextExams, kindOf, pending: () => pending, isDark: () => isDark() });
+const NEWS = news({ esc, icon, draw: () => draw(), demo: DEMO });
+const DESK = desk({ data, got, wayTo, TABS, FIRST, GROUPS, PG, esc, icon, btn, join, eventBtn, catTag, range, eventsOn, classesOn, projectsOn, repliesOn, coming, waiting, active, nextExams, kindOf, pending: () => pending, newNews: () => NEWS.fresh(), isDark: () => isDark() });
 // اللي انحذف ورجع من جهاز ثاني ما يطلع في السلة
 const binNow = () => bin.filter(x => !(x.col in data) || !data[x.col].some(o => o.id === x.of));
 // الدخول اللي بدون "خلني داخل" ينتهي مع إغلاق المتصفح، فما نعرضه بعد يوم
@@ -752,6 +752,7 @@ function render() {
   if (got.prefs && ROOT.dataset.shade !== shade()) { ROOT.dataset.shade = shade(); paintTheme(); }
   if (got.prefs && !DEMO) try { localStorage.setItem('shade', shade()); } catch {}
   $('bnum').textContent = new Date().getDate();
+  if (at === 'news' && !q) NEWS.see(sub());
   put('nav', DESK.side()); put('top', DESK.top()); put('tabs', DESK.tabs());
   for (const id of ['nav', 'top', 'tabs']) DESK.mark($(id), here());
   if ($('more').open) drawMenu();
@@ -2600,7 +2601,7 @@ if (!oob && !DEMO) {
     try { render(); } catch (e) { console.error(e); }
   }
 }
-if (CHECK) import('./check.js?v=46');
+if (CHECK) import('./check.js?v=47');
 else {
   document.addEventListener('visibilitychange', () => refresh());
   addEventListener('pageshow', () => refresh());
