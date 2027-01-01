@@ -1,6 +1,6 @@
 // أخبار اليوم: ملخص الصباح وملخص المساء، وكل واحد 3 أقسام. يجمعها كلاود من مصادرها في مهمة مجدولة (القواعد في news/README.md).
 // كل ملخص ملف لحاله في news/، و list.json فيه الموجود منها. ما فيها شي من بيانات الحساب، فما تنحفظ معها ولا تدخل النسخة الاحتياطية.
-import { dlong, dshort, MON, plus, diff, t12 } from './days.js?v=49';
+import { dlong, dshort, MON, plus, diff, t12 } from './days.js?v=50';
 
 // [القسم، اسمه، اسمه القصير، كم خبر نبي، وش يغطي]
 export const PARTS = [
@@ -39,7 +39,7 @@ const inList = key => { const [, d, pm] = KEY.exec(key); return !!list.find(o =>
 async function fetchOne(key) {
   try { const x = clean(await pull(key)); if (!x || x.date + (x.pm ? '-pm' : '') !== key) throw new Error(key); kept.set(key, x); lost.delete(key); } catch { lost.add(key); }
 }
-const keysOf = o => o ? [o.am && o.d, o.pm && o.d + '-pm'].filter(Boolean) : [];
+const keys = o => o ? [o.am && o.d, o.pm && o.d + '-pm'].filter(Boolean) : [];
 // تنقرأ مع فتح الموقع، وإذا رجعت له وفيه ملخص جا وقته وما وصل
 export async function load(done, again) {
   lost.clear();
@@ -51,13 +51,14 @@ export async function load(done, again) {
     for (const [half, l] of [['am', x.days], ['pm', x.pm]]) for (const o of Array.isArray(l) ? l : []) if (DATE.test(o?.d)) days.set(o.d, { d: o.d, ...days.get(o.d), [half]: { n: Number(o.n) || 0, top: str(o.top, 200) } });
     list = [...days.values()].sort((a, b) => a.d < b.d ? 1 : -1);
     state = 'ok';
-    await Promise.all(keysOf(list[0]).map(fetchOne));
+    await Promise.all(keys(list[0]).map(fetchOne));
   } catch { if (!list.length) state = 'off'; }
   done();
 }
 
 export default function news(k) {
-  const { esc, icon } = k;
+  const { esc, icon, isOn } = k;
+  const keysOf = o => keys(o).filter(x => isOn('pm') || !x.endsWith('-pm')); // أخبار المساء تنخفي من مزاياي
   const many = n => n === 1 ? 'خبر واحد' : n === 2 ? 'خبرين' : n <= 10 ? `${n} أخبار` : `${n} خبر`;
   const total = x => PARTS.reduce((n, [p]) => n + x[p].length, 0);
   const clock = at => new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Riyadh' }).format(at).replace(/\s?AM/, ' ص').replace(/\s?PM/, ' م');
@@ -74,7 +75,7 @@ export default function news(k) {
 <div class="seg jump" role="group" aria-label="أقسام الأخبار">${PARTS.map(([key, name, short]) => `<button type="button" data-to="n-${key}" aria-label="${name}، ${x[key].length}">${short} <b>${x[key].length}</b></button>`).join('')}</div>${PARTS.map(p => part(x, p)).join('')}`;
   const ask = key => { if (!kept.has(key) && !lost.has(key) && inList(key)) fetchOne(key).then(k.draw); };
   const newest = () => keysOf(list[0]).at(-1) || '';
-  const pick = id => KEY.test(id) ? id : newest() || riyadh();
+  const pick = id => KEY.test(id) ? isOn('pm') ? id : id.slice(0, 10) : newest() || riyadh();
   // نقطة الجديد: تطلع لين تفتح آخر ملخص. تنحفظ على الجهاز نفسه، ونسخة التجربة ما تحفظها عشان فحص التحديث ما يطفيها عليك
   let seen = '';
   if (!k.demo) try { seen = localStorage.getItem(SEEN) || ''; } catch {}
@@ -99,21 +100,22 @@ export default function news(k) {
     const side = (half, to) => `<a href="#news/${to}"${to === key ? ' aria-current="true"' : ''}><b>${HALF[half]}</b><small>${day?.[half] ? many(day[half].n) : half === 'pm' && closed(date) ? 'السوق مسكر' : date === now ? 'ما جهز للحين' : 'ما فيه ملخص'}</small></a>`;
     const h = `<div class="head"><h2>${old ? 'أخبار ' + dlong(date) : 'أخبار اليوم'}</h2>${old ? '<a class="sq" href="#news">آخر ملخص</a>' : ''}</div>`
       + (date !== now && !old ? `<p class="calm"><b>أخبار اليوم ما جهزت للحين.</b> ملخص الصباح يجهز بين 7 و10 بتوقيت السعودية، وهذي أخبار ${diff(date, now) === 1 ? 'أمس' : dlong(date)}.</p>` : '')
-      + `<nav class="seg halves" aria-label="الصباح أو المساء">${side('am', date)}${side('pm', date + '-pm')}</nav>`;
+      + (isOn('pm') ? `<nav class="seg halves" aria-label="الصباح أو المساء">${side('am', date)}${side('pm', date + '-pm')}</nav>` : '');
     if (x) return h + sheet(x);
     const before = pm && date === now && list.find(o => o.pm && o.d < date); // ما جهز؟ هذا آخر مساء موجود
     return h + `<div class="empty">${icon('news')}<p>${none(date, !!pm, now)}</p>${before ? `<a class="sq" href="#news/${before.d}-pm">مساء ${dlong(before.d)}</a>` : ''}</div>`;
   }
   // الأرشيف: شهر ورا شهر، وكل يوم معه أهم عنوان فيه. الضغطة تفتح اليوم، وفوقه الصباح والمساء
   function archive(id) {
-    const [, shown] = KEY.exec(pick(id)), l = list.filter(o => o.d !== shown), months = {};
+    const [, shown] = KEY.exec(pick(id)), l = list.filter(o => o.d !== shown && keysOf(o).length), months = {};
     for (const o of l) (months[o.d.slice(0, 7)] ??= []).push(o);
-    const count = o => o.am && o.pm ? `الصباح ${o.am.n}، والمساء ${o.pm.n}` : (o.am ? 'الصباح ' : 'المساء ') + (o.am || o.pm).n;
+    const count = o => o.am && o.pm && isOn('pm') ? `الصباح ${o.am.n}، والمساء ${o.pm.n}` : (o.am ? 'الصباح ' : 'المساء ') + (o.am || o.pm).n;
     return l.length ? `<div class="head sec"><h2>الأرشيف</h2></div>` + Object.entries(months).map(([m, days], i) => `<details class="old"${i ? '' : ' open'}><summary>${MON[+m.slice(5) - 1]} ${m.slice(0, 4)} (${days.length})</summary><ul class="list">${days.map(o => `<li><a class="row" href="#news/${keysOf(o)[0]}"><small>${dshort(o.d)}</small><span><strong>${esc((o.am || o.pm).top || 'ملخص اليوم')}</strong><small>${count(o)}</small></span></a></li>`).join('')}</ul></details>`).join('') : '';
   }
   // في صفحة اليوم: أول 3 عناوين من آخر ملخص جهز اليوم. يرجع [عنوان الصندوق، محتواه]
   function brief() {
-    const now = riyadh(), x = kept.get(now + '-pm') || kept.get(now);
+    if (!isOn('news')) return null;
+    const now = riyadh(), x = isOn('pm') && kept.get(now + '-pm') || kept.get(now);
     return x ? [x.pm ? 'أخبار المساء' : 'أخبار اليوم', `<ul class="list heads">${(x.saudi.length ? x.saudi : [...x.world, ...x.invest]).slice(0, 3).map(o => `<li><a href="#news">${esc(o.title)}</a></li>`).join('')}</ul><a class="sq" href="#news">${x.pm ? 'كل أخبار المساء' : 'كل أخبار اليوم'} (${total(x)})</a>`] : null;
   }
   return { page, archive, brief, fresh, see };

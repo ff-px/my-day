@@ -1,18 +1,18 @@
 // أقسام الموقع الجديدة: المهام، وأهم 3 اليوم، والتقويم بالساعات، وصفحة الشخص، وأرقام الشهر، وسلة المحذوفات، والأجهزة.
 // كل دالة ترجع نص الصفحة بس. الضغط والحفظ في app.js، والأدوات المشتركة تجي في k.
-import { D, DAYS, MON, plus, diff, today, nowTime, t12, span, dlong, dshort, days, away, iso, weekStart, repeats, repText, times, mins, slot, lanes } from './days.js?v=49';
+import { D, DAYS, MON, plus, diff, today, nowTime, t12, span, dlong, dshort, days, away, iso, weekStart, repeats, repText, times, mins, slot, lanes } from './days.js?v=50';
 
 export default function pages(k) {
-  const { data, esc, icon, btn, join, empty, stepsOf, active, waiting, awaiting, eventsOn, classesOn, projOf, catOf, emailOf } = k;
+  const { data, esc, icon, btn, join, empty, stepsOf, active, waiting, awaiting, eventsOn, classesOn, projOf, catOf, emailOf, isOn, live } = k;
   const head = (t, more = '') => `<div class="head"><h2>${t}</h2>${more}</div>`;
 
   /* ---------- المهام ---------- */
   // خطوات المشاريع اللي لها تاريخ تطلع مع المهام، وتخلص من هنا أو من صفحة المشروع
   const dueOf = t => t.move || t.date || '';
   const todos = k.memo(() => [
-    ...data.tasks.filter(t => !t.done).map(t => ({ key: t.id, title: t.title, due: dueOf(t), sub: join([projOf(t)?.title, repText({ ...t, date: t.date || today() })]), note: t.note, tag: catOf(t), edit: `data-edit="tasks" data-id="${esc(t.id)}"`, order: t.created || '' })),
+    ...live('tasks').filter(t => !t.done).map(t => ({ key: t.id, title: t.title, due: dueOf(t), sub: join([projOf(t)?.title, repText({ ...t, date: t.date || today() })]), note: t.note, tag: catOf(t), edit: `data-edit="tasks" data-id="${esc(t.id)}"`, order: t.created || '' })),
     ...active().flatMap(p => stepsOf(p).map((x, i) => ({ x, i })).filter(o => !o.x.done && o.x.due).map(({ x, i }) => ({ key: p.id + '|' + i, step: true, title: x.t, due: x.due, sub: 'خطوة في ' + p.title, href: '#projects/' + encodeURIComponent(p.id), order: String(i).padStart(3, '0') })))
-  ].sort((a, b) => k.order(a.due || '9', b.due || '9') || k.order(a.order, b.order)), 'tasks', 'projects', 'cats');
+  ].sort((a, b) => k.order(a.due || '9', b.due || '9') || k.order(a.order, b.order)), 'tasks', 'projects', 'cats', 'prefs');
   const todoRow = (t, when) => {
     const late = t.due && t.due < today(), text = `<strong>${esc(t.title)}</strong><small>${esc(join([when && t.due && !late ? (diff(today(), t.due) < 2 ? away(diff(today(), t.due)) : diff(today(), t.due) < 7 ? DAYS[D(t.due).getDay()] : dshort(t.due)) : '', t.sub, t.note]))}</small>`;
     return `<li class="swipe" data-sw="${esc(t.key)}"><div class="under" aria-hidden="true"><b>${icon('habits')}خلصت</b><b>بكرة${icon('agenda')}</b></div><div class="top"><button type="button" class="tick c-green" data-finish="${esc(t.key)}" aria-pressed="false" aria-label="خلصت: ${esc(t.title)}"></button>${t.href ? `<a class="body" href="${esc(t.href)}">${text}</a>` : `<button type="button" class="body" ${t.edit}>${text}</button>`}${late ? `<span class="tag late">متأخرة ${days(-diff(today(), t.due))}</span>` : ''}<button type="button" class="sq tmr" data-tmr="${esc(t.key)}">بكرة</button></div></li>`;
@@ -32,6 +32,7 @@ export default function pages(k) {
   /* ---------- أهم 3 اليوم ---------- */
   // الترتيب: اللي ينتظره منك أحد، ثم أقرب تسليم، ثم المتأخر. مشروع واحد ما ياخذ أكثر من سطر
   function best() {
+    if (!isOn('best')) return [];
     const t = today(), now = nowTime(), off = data.prefs.find(p => p.id === 'top'), hidden = new Set([...(off?.day === t ? off.off : []), k.dawn()?.key]), l = [], used = new Set();
     const put = (rank, key, title, why, act, project) => { if (!hidden.has(key)) l.push({ rank, key, title, why, act, project }); };
     const meets = eventsOn(t).filter(e => e.time && e.time > now && e.with);
@@ -39,7 +40,7 @@ export default function pages(k) {
       const m = meets.find(e => r.from && k.namesOf(e).some(n => k.norm(n) === k.norm(r.from))), n = -diff(t, r.due);
       put(200 + (m ? 100 : 0) + n, 'r:' + r.id, r.title, m ? `${r.from} ينتظرها، ومعاكم موعد الساعة ${t12(m.time)}` : join([(r.from || 'فيه أحد') + ' ينتظر ردك', n > 0 && 'متأخر ' + days(n)]), 'href="#replies"');
     }
-    for (const e of data.events) if (e.kind === 'exam' && e.date >= t && diff(t, e.date) <= 5 && !(e.date === t && e.time && e.time <= now)) {
+    if (isOn('exams')) for (const e of data.events) if (e.kind === 'exam' && e.date >= t && diff(t, e.date) <= 5 && !(e.date === t && e.time && e.time <= now)) {
       const n = diff(t, e.date);
       put(150 - n * 6, 'e:' + e.id, 'راجع ' + e.title, n ? `اختبارك ${away(n)}` : `اختبارك اليوم${e.time ? ' الساعة ' + t12(e.time) : ''}`, 'href="#exams"');
     }
@@ -72,15 +73,15 @@ export default function pages(k) {
       const [p, q] = slot(x), h = Math.max(24, y(q) - y(p) - 2), cls = x.start ? 'c-gray' : k.tone(x), box = `style="top:${y(p)}px;height:${h}px;inset-inline-start:${i / of * 100}%;width:calc(${100 / of}% - 3px)"`, text = `<b>${esc(x.title)}</b>${h > 44 ? `<small>${t12(x.time || x.start)}</small>` : ''}`, name = ` aria-label="${esc(x.title)}، ${dlong(s)}، ${span(x.time || x.start, x.end)}"`;
       if (x.start) return `<button type="button" class="ev ${cls}" ${box} data-edit="classes" data-id="${esc(x.id)}"${name}>${text}</button>`;
       if (x.fixed) return `<div class="ev ${cls}" ${box}${name} role="img">${text}</div>`;
-      const drag = ` data-drag="${esc(x.id)}" data-from="${s}"${repeats(x) ? ' data-again' : ''}`;
-      return k.kindOf(x) === 'appt' ? `<a class="ev ${cls}" ${box}${drag}${name} draggable="false" href="#meet/${esc(encodeURIComponent(x.id))}">${text}</a>` : `<button type="button" class="ev ${cls}" ${box}${drag}${name} data-edit="events" data-id="${esc(x.id)}">${text}</button>`;
+      const drag = isOn('drag') ? ` data-drag="${esc(x.id)}" data-from="${s}"${repeats(x) ? ' data-again' : ''}` : '';
+      return k.kindOf(x) === 'appt' && isOn('meet') ? `<a class="ev ${cls}" ${box}${drag}${name} draggable="false" href="#meet/${esc(encodeURIComponent(x.id))}">${text}</a>` : `<button type="button" class="ev ${cls}" ${box}${drag}${name} data-edit="events" data-id="${esc(x.id)}">${text}</button>`;
     };
     const any = cols.some(c => c.day.length), h = (to - from) * PX;
-    const chip = ([cls, title, e, href]) => e?.fixed ? `<span class="pill ${cls}">${esc(title)}</span>` : e ? (k.kindOf(e) === 'appt' ? `<a class="pill ${cls}" href="#meet/${esc(encodeURIComponent(e.id))}">${esc(title)}</a>` : `<button type="button" class="pill ${cls}" data-edit="events" data-id="${esc(e.id)}">${esc(title)}</button>`) : `<a class="pill ${cls}" href="${esc(href)}">${esc(title)}</a>`;
+    const chip = ([cls, title, e, href]) => e?.fixed ? `<span class="pill ${cls}">${esc(title)}</span>` : e ? (k.kindOf(e) === 'appt' && isOn('meet') ? `<a class="pill ${cls}" href="#meet/${esc(encodeURIComponent(e.id))}">${esc(title)}</a>` : `<button type="button" class="pill ${cls}" data-edit="events" data-id="${esc(e.id)}">${esc(title)}</button>`) : `<a class="pill ${cls}" href="${esc(href)}">${esc(title)}</a>`;
     return `<div class="hours" style="--n:${n}"><div class="hd"><i></i>${cols.map(c => `<button type="button" data-pickday="${c.s}"${c.s === t ? ' class="now"' : ''} aria-label="${dlong(c.s)}"><small>${DAYS[D(c.s).getDay()].replace('ال', '')}</small><b>${+c.s.slice(8)}</b></button>`).join('')}</div>
 ${any ? `<div class="hd all"><small>بدون وقت</small>${cols.map(c => `<div>${c.day.slice(0, 3).map(chip).join('')}${c.day.length > 3 ? `<button type="button" class="more" data-pickday="${c.s}">+${c.day.length - 3}</button>` : ''}</div>`).join('')}</div>` : ''}
 <div class="plot" id="plot" data-first="${from}" data-px="${PX}" style="height:${h}px"><div class="rule">${Array.from({ length: to - from }, (_, i) => `<small style="top:${i * PX}px">${t12(String(from + i).padStart(2, '0') + ':00').replace(':00', '')}</small>`).join('')}</div>${cols.map(c => `<div class="lane" data-lane="${c.s}" style="background-size:100% ${PX}px">${lanes(c.timed).map(x => block(c.s, x)).join('')}${c.s === t && mins(nowTime()) / 60 >= from && mins(nowTime()) / 60 <= to ? `<i class="nowline" style="top:${y(mins(nowTime()))}px"></i>` : ''}</div>`).join('')}</div></div>
-<p class="calm">اضغط على وقت فاضي وتضيف فيه موعد. وعشان تنقل موعد، ${matchMedia('(pointer:coarse)').matches ? 'اضغط عليه مطولًا ثم اسحبه' : 'اسحبه لوقته الجديد'}.</p>`;
+<p class="calm">اضغط على وقت فاضي وتضيف فيه موعد.${!isOn('drag') ? '' : ` وعشان تنقل موعد، ${matchMedia('(pointer:coarse)').matches ? 'اضغط عليه مطولًا ثم اسحبه' : 'اسحبه لوقته الجديد'}.`}</p>`;
   }
 
   /* ---------- صفحة الشخص ---------- */
@@ -91,10 +92,10 @@ ${any ? `<div class="hd all"><small>بدون وقت</small>${cols.map(c => `<div
   };
   const letter = p => esc([...String(p.name || '').replace(/^(د|م|أ)\.\s*/, '').trim()][0] || '؟');
   function person(p) {
-    const t = today(), mine = data.events.filter(e => k.namesOf(e).some(n => k.isWith(p, n))), l = [], replies = data.replies.filter(r => k.isWith(p, r.from, r.email));
+    const t = today(), mine = data.events.filter(e => k.namesOf(e).some(n => k.isWith(p, n))), l = [], replies = live('replies').filter(r => k.isWith(p, r.from, r.email) && (!r.wait || isOn('await')));
     const put = (d, text, href, sub = '') => d && l.push({ d, text, href, sub });
     for (const e of mine) {
-      const href = k.kindOf(e) === 'appt' ? '#meet/' + encodeURIComponent(e.id) : '#agenda', talked = (e.points || []).filter(x => x.done).map(x => x.t);
+      const href = k.kindOf(e) === 'appt' && isOn('meet') ? '#meet/' + encodeURIComponent(e.id) : '#agenda', talked = (e.points || []).filter(x => x.done).map(x => x.t);
       const back = repeats(e) ? times(e, plus(t, -120), 60).filter(s => s <= t).slice(-6) : e.date <= t ? [e.date] : [];
       back.forEach(s => put(s + (e.time || ''), e.title, href, talked.length ? 'تكلمتوا عن: ' + talked.join('، ') : join([span(e.time, e.end), e.place])));
       const s = k.nextOf(e);
@@ -107,7 +108,7 @@ ${any ? `<div class="hd all"><small>بدون وقت</small>${cols.map(c => `<div
       if (r.done && r.doneAt) put(r.doneAt, (r.wait ? 'رد عليك: ' : 'رديت عليه: ') + r.title, '#replies');
     }
     const key = k.norm(p.name).split(' ').filter(w => w.length > 2 && w !== 'د.').join(' ');
-    if (key) data.notes.filter(n => k.norm(`${n.title || ''} ${n.body}`).includes(key)).forEach(n => put(n.updated && iso(new Date(n.updated)), 'ملاحظة: ' + (n.title || String(n.body).split('\n')[0].slice(0, 80)), '#notes'));
+    if (key) live('notes').filter(n => k.norm(`${n.title || ''} ${n.body}`).includes(key)).forEach(n => put(n.updated && iso(new Date(n.updated)), 'ملاحظة: ' + (n.title || String(n.body).split('\n')[0].slice(0, 80)), '#notes'));
     l.sort((a, b) => b.d.localeCompare(a.d));
     const met = new Set(mine.flatMap(e => repeats(e) ? times(e, e.date, 400).filter(s => s < t) : e.date < t || e.date === t && k.over(e, t) ? [e.date] : [])), last = [...met].sort().at(-1), open = replies.filter(r => !r.done && !r.wait).length, ask = replies.filter(r => !r.done && r.wait).length;
     const { tel, wa } = phoneOf(p), acts = [tel && `<a class="sq" href="tel:${tel}">اتصل</a>`, wa && `<a class="sq" href="https://wa.me/${wa}" target="_blank" rel="noopener">واتساب</a>`, p.email && `<a class="sq" href="mailto:${esc(encodeURIComponent(p.email).replace(/%40/g, '@'))}">إيميل</a>`, /^https:\/\//i.test(p.social || '') && `<a class="sq" href="${esc(p.social)}" target="_blank" rel="noopener">حسابه</a>`].filter(Boolean);
@@ -122,9 +123,9 @@ ${p.note ? `<p class="about">${k.rich(p.note)}</p>` : ''}<div class="stats wide 
   function count(ym) {
     const inside = inMonth(ym), done = [], late = new Set(), t = today();
     const see = (key, due, at) => { if (at && inside(at)) done.push(at); if (due && inside(due) && (at ? at > due : due < t)) late.add(key); };
-    data.tasks.forEach(x => { (x.history || []).forEach(d => inside(d) && done.push(d)); see('t' + x.id, x.done ? x.date : dueOf(x), x.done && x.doneAt); });
-    data.replies.filter(r => !r.wait).forEach(r => see('r' + r.id, r.due, r.done && r.doneAt));
-    data.projects.forEach(p => stepsOf(p).forEach((x, i) => see(p.id + i, x.due, x.done && x.doneAt)));
+    live('tasks').forEach(x => { (x.history || []).forEach(d => inside(d) && done.push(d)); see('t' + x.id, x.done ? x.date : dueOf(x), x.done && x.doneAt); });
+    live('replies').filter(r => !r.wait).forEach(r => see('r' + r.id, r.due, r.done && r.doneAt));
+    live('projects').forEach(p => stepsOf(p).forEach((x, i) => see(p.id + i, x.due, x.done && x.doneAt)));
     const [y, m] = ym.split('-').map(Number), last = new Date(y, m, 0).getDate(), time = {};
     let meets = 0;
     for (let i = 1; i <= last; i++) {
@@ -137,7 +138,7 @@ ${p.note ? `<p class="about">${k.rich(p.note)}</p>` : ''}<div class="stats wide 
         time[name] = (time[name] || 0) + (z - a) / 60;
       }
     }
-    const logs = data.logs.filter(l => inside(l.date)).reduce((n, l) => n + (+l.hours || 0), 0);
+    const logs = live('logs').filter(l => inside(l.date)).reduce((n, l) => n + (+l.hours || 0), 0);
     if (logs) time['التدريب'] = logs;
     return { done, late: late.size, meets, logs, time: Object.entries(time).sort((a, b) => b[1] - a[1]) };
   }
@@ -181,7 +182,7 @@ ${sum >= 8 && best[0][1] > (best[1]?.[1] || 0) ? `<section class="tip"><strong>�
   }
 
   /* ---------- سلة المحذوفات والأجهزة ---------- */
-  const NAMES = { events: 'موعد', classes: 'حصة بالجدول', notes: 'ملاحظة', links: 'رابط', people: 'شخص', replies: 'رد', habits: 'عادة', logs: 'يوم تدريب', projects: 'مشروع', files: 'ملف', ideas: 'فكرة', companies: 'بطاقة شركة', cats: 'تصنيف', songs: 'أغنية', mixes: 'بلاي ليست', tasks: 'مهمة', steps: 'خطوة', points: 'نقطة', prefs: 'إعداد' };
+  const NAMES = { events: 'موعد', classes: 'حصة بالجدول', notes: 'ملاحظة', links: 'رابط', people: 'شخص', replies: 'رد', habits: 'عادة', logs: 'يوم تدريب', projects: 'مشروع', files: 'ملف', ideas: 'فكرة', companies: 'بطاقة شركة', cats: 'تصنيف', songs: 'أغنية', mixes: 'بلاي ليست', tasks: 'مهمة', steps: 'خطوة', points: 'نقطة', pics: 'صورة', prefs: 'إعداد' };
   const KEEP = 30;
   function trash(list) {
     const l = [...list].sort((a, b) => b.at.localeCompare(a.at));

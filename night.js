@@ -1,7 +1,7 @@
 // قبل النوم: صفحتين. "بكرة أول ما تقوم" فيها متى تقوم وأول شي تسويه ووش تجهز، و"فرّغ راسك" توزع اللي تكتبه على أقسام الموقع.
 // كل دالة ترجع نص أو بيانات بس. الضغط والحفظ في app.js، والأدوات المشتركة تجي في k.
-import { D, DAYS, plus, diff, today, nowTime, t12, dlong, dshort, mins, clockOf } from './days.js?v=49';
-import { read } from './sentence.js?v=49';
+import { D, DAYS, plus, diff, today, nowTime, t12, dlong, dshort, mins, clockOf } from './days.js?v=50';
+import { read } from './sentence.js?v=50';
 
 const DAWN = '05:00', DUSK = '20:00', NOON = '12:00';
 // بعد نص الليل "بكرة" هي الصباح اللي جاي، يعني نفس تاريخ اليوم
@@ -42,11 +42,12 @@ export function guess(line, now = new Date()) {
   return IDEA.test(s) ? 'idea' : 'note';
 }
 export const lines = text => String(text).split('\n').map(x => x.replace(/^\s*(?:[-*•]|[\d٠-٩]{1,2}[.)-](?=\s))\s*/, '').trim().slice(0, 1000)).filter(Boolean).slice(0, 60);
-export function sort(text, picked = new Map()) {
+// can: الأقسام اللي أخفيتها ما يروح لها شي، فيصير السطر ملاحظة أو مهمة أو موعد
+export function sort(text, picked = new Map(), can = () => true) {
   // بعد نص الليل نفهم "بكرة" على الصباح اللي جاي، وما نرجع ليوم مضى
   const day = nextDay(), now = day === today() ? new Date(D(plus(day, -1)).setHours(23)) : new Date();
   return lines(text).map(line => {
-    const auto = guess(line, now), x = as(picked.get(line) || auto, line, now) || as(auto, line, now) || as('note', line, now);
+    const first = guess(line, now), auto = can(first) ? first : ['note', 'task'].find(can) || 'appt', x = as(picked.get(line) || auto, line, now) || as(auto, line, now) || as('note', line, now);
     for (const f of ['date', 'due']) if (x.v[f] && x.v[f] < today()) x.v[f] = today();
     if (x.type === 'reply') x.v.due ||= day;
     return { ...x, line, auto, dated: !!as('appt', line, now) };
@@ -58,7 +59,7 @@ const ART = { task: 'tasks', appt: 'appt', idea: 'ideas', note: 'notes', exam: '
 const PAGE = { task: 'tasks', appt: 'agenda', idea: 'ideas', note: 'notes', exam: 'exams', reply: 'replies', link: 'links' };
 
 export default function night(k) {
-  const { data, esc, icon, stick, join, eventBtn, btn, eventsOn, classesOn, stepsOf, clashes } = k;
+  const { data, esc, icon, stick, join, eventBtn, btn, eventsOn, classesOn, stepsOf, clashes, isOn, live, canAdd } = k;
   const label = s => { const n = diff(today(), s); return n === 1 ? 'بكرة' : n > 1 && n < 7 ? DAYS[D(s).getDay()] : n ? dshort(s) : nextDay() === today() ? DAYS[D(s).getDay()] : 'اليوم'; };
 
   /* ---------- الخطة ---------- */
@@ -71,8 +72,8 @@ export default function night(k) {
   function job(f, day) {
     if (!f) return null;
     const [id, i] = f.key.split('|');
-    if (i === undefined) { const t = data.tasks.find(x => x.id === id); return t ? { key: id, title: t.title, done: !!t.done || !!t.move && t.move > day } : null; }
-    const l = stepsOf(data.projects.find(p => p.id === id) || {}), n = l[+i]?.t === f.t ? +i : l.findIndex(x => x.t === f.t);
+    if (i === undefined) { const t = live('tasks').find(x => x.id === id); return t ? { key: id, title: t.title, done: !!t.done || !!t.move && t.move > day } : null; }
+    const l = stepsOf(live('projects').find(p => p.id === id) || {}), n = l[+i]?.t === f.t ? +i : l.findIndex(x => x.t === f.t);
     return n < 0 ? null : { key: id + '|' + n, title: l[n].t, done: !!l[n].done };
   }
   const agenda = day => [...eventsOn(day).filter(e => e.time && !e.fixed && (!e.until || e.date === day)).map(e => ({ e, at: e.time })), ...classesOn(D(day).getDay()).filter(c => c.start).map(e => ({ e, at: e.start, cls: true }))].sort((a, b) => a.at.localeCompare(b.at));
@@ -86,7 +87,7 @@ export default function night(k) {
   const wakes = () => all().filter(p => p.wake && p.day >= today()).map(p => ({ wake: true, date: p.day, time: p.wake, text: hello(p) }));
 
   /* ---------- بكرة أول ما تقوم ---------- */
-  const tabs = at => `<nav class="seg" aria-label="قبل النوم">${[['', 'بكرة أول ما تقوم'], ['/empty', 'فرّغ راسك']].map(([h, t]) => `<a href="#night${h}"${h === at ? ' aria-current="page"' : ''}>${t}</a>`).join('')}</nav>`;
+  const tabs = at => !isOn('brain') ? '' : `<nav class="seg" aria-label="قبل النوم">${[['', 'بكرة أول ما تقوم'], ['/empty', 'فرّغ راسك']].map(([h, t]) => `<a href="#night${h}"${h === at ? ' aria-current="page"' : ''}>${t}</a>`).join('')}</nav>`;
   const todo = (x, act, off) => `<li><button type="button" class="tick c-green" ${act} aria-pressed="${!!x.done}" aria-label="${esc(x.t)}">${x.done ? icon('habits') : ''}</button><span${x.done ? ' class="did"' : ''}>${esc(x.t)}</span><button type="button" class="x" ${off} aria-label="شيل ${esc(x.t)}">${icon('close')}</button></li>`;
   const form = (name, label, hint) => `<form class="inline" data-form="${name}"><label for="new${name}">${label}</label><input id="new${name}" type="text" autocomplete="off" enterkeyhint="done" placeholder="${hint}"><button class="sq">أضف</button></form>`;
   const box = (t, body) => `<section class="box"><h2>${t}</h2>${body}</section>`;
@@ -109,7 +110,7 @@ ${box('جهّز الليلة', `${p.pack.length ? `<ul class="steps">${p.pack.ma
   /* ---------- فرّغ راسك ---------- */
   const when = x => x.type === 'reply' ? 'ذكرني ' + label(x.v.due) : x.v.date ? join([label(x.v.date), x.v.time && t12(x.v.time)]) : '';
   const row = (x, i) => {
-    const kinds = [...new Set([x.auto, 'task', 'appt', 'idea', 'note'])], hit = x.col === 'events' && x.v.time ? clashes(x.v)[0] : null;
+    const kinds = [...new Set([x.auto, 'task', 'appt', 'idea', 'note'])].filter(t => t === x.auto || canAdd(t)), hit = x.col === 'events' && x.v.time ? clashes(x.v)[0] : null;
     return `<li class="k-${x.type}">${stick(ART[x.type])}<div><strong>${esc(x.title)}</strong><p><span class="pick"><select data-as="${i}" aria-label="وين يروح: ${esc(x.title)}">${kinds.map(t => `<option value="${t}"${t === x.type ? ' selected' : ''}${t === 'appt' && !x.dated ? ' disabled' : ''}>${NAME[t]}</option>`).join('')}</select>${icon('down')}</span><small>${esc(when(x))}</small></p>${hit ? `<small class="late">نفس وقت ${esc(hit.title)}</small>` : ''}</div></li>`;
   };
   const sorted = l => l.length ? `<h2>كل سطر يروح لمكانه</h2><p class="calm">اضغط على النوع إذا تبي تغيره. والموعد لازم تكتب يومه في السطر.</p><ul class="sorted">${l.map(row).join('')}</ul><button type="button" class="go wide" id="keepall">${l.length === 1 ? 'احفظه' : 'احفظها كلها'}</button>` : '';
@@ -119,14 +120,15 @@ ${box('جهّز الليلة', `${p.pack.length ? `<ul class="steps">${p.pack.ma
 
   /* ---------- في صفحة اليوم ---------- */
   const evening = () => nowTime() >= DUSK || nowTime() < DAWN;
-  const dawn = () => { const t = nowTime(), p = plan(today()), f = t >= DAWN && t < NOON ? job(p.first, today()) : null; return f && !f.done ? f : null; };
+  const dawn = () => { if (!isOn('dawn')) return null; const t = nowTime(), p = plan(today()), f = t >= DAWN && t < NOON ? job(p.first, today()) : null; return f && !f.done ? f : null; };
   function strip() {
     const t = nowTime();
+    if (!isOn('night')) return '';
     if (evening()) {
       const p = plan(nextDay()), f = job(p.first, p.day), set = join([p.wake && 'قم ' + t12(p.wake), f && !f.done && 'أول شي: ' + f.title]);
-      return `<section class="eve">${stick('night')}<div><h2>قبل النوم</h2>${set ? `<small>${esc(set)}</small>` : ''}</div><a class="sq" href="#night/empty">فرّغ راسك</a><a class="sq" href="#night">${set ? 'خطة بكرة' : 'جهّز بكرة'}</a></section>`;
+      return `<section class="eve">${stick('night')}<div><h2>قبل النوم</h2>${set ? `<small>${esc(set)}</small>` : ''}</div>${isOn('brain') ? '<a class="sq" href="#night/empty">فرّغ راسك</a>' : ''}<a class="sq" href="#night">${set ? 'خطة بكرة' : 'جهّز بكرة'}</a></section>`;
     }
-    const f = dawn(), p = plan(today()), l = t < NOON ? p.pack.map((x, i) => ({ ...x, i })).filter(x => !x.done) : [];
+    const f = dawn(), p = plan(today()), l = t < NOON && isOn('dawn') ? p.pack.map((x, i) => ({ ...x, i })).filter(x => !x.done) : [];
     if (!f && !l.length) return '';
     const li = (act, title, sub) => `<li><button type="button" class="tick c-green" ${act} aria-pressed="false" aria-label="خلصت: ${esc(title)}"></button><span><strong>${esc(title)}</strong><small>${sub}</small></span></li>`;
     return `<section class="best dawn"><h2>صباح الخير</h2><ol>${f ? li(`data-finish="${esc(f.key)}"`, f.title, 'أول شي تسويه') : ''}${l.map(x => li(`data-pack="${x.i}" data-night="${p.day}"`, x.t, 'ما جهزته أمس')).join('')}</ol></section>`;

@@ -104,6 +104,8 @@ export function dbFor(uid) {
   const doc = p => { const r = F.doc(fs(), 'users/' + uid + '/' + p); return { id: r.id, set: d => kept(F.setDoc(r, d)), delete: () => kept(F.deleteDoc(r)) }; };
   return {
     doc,
+    // قراءة وحدة، للصور. من نسخة الجهاز إذا فيها، وإلا من السيرفر
+    read: p => { let off; return timed(new Promise((yes, no) => { off = F.onSnapshot(F.doc(fs(), 'users/' + uid + '/' + p), { includeMetadataChanges: true }, s => (s.exists() || !s.metadata.fromCache) && yes(s.exists() ? s.data() : null), no); })).finally(() => off()); },
     collection: c => {
       const r = F.collection(fs(), 'users/' + uid + '/' + c);
       return { doc: () => doc(c + '/' + F.doc(r).id), onSnapshot: (ok, bad) => F.onSnapshot(r, { includeMetadataChanges: true }, ok, bad) };

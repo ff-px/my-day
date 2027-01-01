@@ -1,14 +1,15 @@
 // فحص النسخة الجديدة قبل ما تنفتح لك (?demo&check): يشتغل في صفحة مخفية وببيانات وهمية، ويرسل النتيجة للصفحة الأصلية.
 // كل فحص يسوي اللي تسويه أنت: يفتح ويضيف ويعدل ويحذف. ولو فشل واحد، تبقى على نسختك الحالية.
-import * as T from './days.js?v=49';
-import { read } from './sentence.js?v=49';
-import { pack, unpack } from './backup.js?v=49';
-import { plan, rides, agenda } from './alerts.js?v=49';
-import { readMap, way, twin } from './maps.js?v=49';
-import { wordsOf, score } from './search.js?v=49';
-import { sort } from './night.js?v=49';
-import { merge } from './inbox.js?v=49';
-import { clean, pings } from './news.js?v=49';
+import * as T from './days.js?v=50';
+import { read } from './sentence.js?v=50';
+import { pack, unpack } from './backup.js?v=50';
+import { plan, rides, agenda } from './alerts.js?v=50';
+import { readMap, way, twin } from './maps.js?v=50';
+import { wordsOf, score } from './search.js?v=50';
+import { sort } from './night.js?v=50';
+import { merge } from './inbox.js?v=50';
+import { clean, pings } from './news.js?v=50';
+import { shrink } from './pics.js?v=50';
 
 const $ = q => document.querySelector(q), wait = ms => new Promise(r => setTimeout(r, ms));
 const must = (ok, why) => { if (!ok) throw new Error(why); };
@@ -74,6 +75,24 @@ const CHECKS = {
     await until(() => row(NAME)?.querySelector('[aria-pressed=true]'), 'tick');
     must($('.near em') && $('#wake'), 'wake');
   },
+  'إخفاء الميزات': async () => {
+    await open('prefs/mine');
+    const flip = id => $(`[data-flip49="${id}"]`), off = id => until(() => flip(id)?.getAttribute('aria-checked') === 'false', id + ' off'), on = id => until(() => flip(id)?.getAttribute('aria-checked') === 'true', id + ' on');
+    flip('notes').click(); await off('notes');
+    must(!$('#nav a[href="#notes"]') && $('#nav a[href="#links"]'), 'drawer');
+    await open('notes'); must($('#view a[href="#prefs/mine"]') && !$('#view article'), 'page');
+    await open('prefs/mine'); flip('notes').click(); await on('notes');
+    await open('notes'); must(has('ملاحظات المشرف'), 'same');
+    await open('prefs/mine'); $('[data-open49=tasks]').click(); await until(() => flip('swipe'), 'inside');
+  },
+  'الصور والجديد': async () => {
+    const c = document.createElement('canvas'); c.width = 2400; c.height = 1200; c.getContext('2d').fillRect(0, 0, 900, 900);
+    const x = await shrink(await new Promise(r => c.toBlob(r)));
+    must(x.w === 1600 && x.h === 800 && x.img.startsWith('data:image/jpeg'), 'shrink');
+    await open('notes'); must(row('ملاحظات المشرف').querySelector('[data-shot] img[data-pic]'), 'note');
+    await open('fresh'); must(document.querySelectorAll('#view .news-list a').length > 10 && $('#howq'), 'list');
+    await open('fresh/pics'); must($('#view .ways li') && $('#view .go'), 'steps');
+  },
   'أخبار اليوم': async () => {
     const o = { title: 'أ', sum: 'ب', src: 'ج', url: 'https://example.com/a', hit: 'د', tone: 'up', day: '2030-01-01' };
     const x = clean({ date: '2030-01-02', saudi: Array(12).fill(o), world: [o, { ...o, url: 'javascript:1' }, { ...o, src: '' }], invest: null });
@@ -120,9 +139,9 @@ const CHECKS = {
   'النسخة الاحتياطية': () => { const x = unpack(pack({ notes: [{ id: 'a', body: 'ب' }] }, 'x'), { notes: [] }); must(x.missing.length === 1 && x.missing[0].v.body === 'ب', 'backup'); },
   // الدخول ما ينفع نجربه بحسابك، فنتأكد إن ملفاته موجودة وتركب على بعضها
   'ملفات الدخول والحفظ': async () => {
-    const text = await (await fetch('./store.js?v=49')).text(), lib = await import(text.match(/from '(\.\/firebase\.js\?v=\d+)'/)[1]);
+    const text = await (await fetch('./store.js?v=50')).text(), lib = await import(text.match(/from '(\.\/firebase\.js\?v=\d+)'/)[1]);
     for (const [, name] of text.matchAll(/\bF\.(\w+)/g)) must(name in lib, name);
-    const need = (await (await fetch('./app.js?v=49')).text()).match(/import \{([^}]+)\} from '\.\/store\.js/)[1].split(',').map(x => x.trim());
+    const need = (await (await fetch('./app.js?v=50')).text()).match(/import \{([^}]+)\} from '\.\/store\.js/)[1].split(',').map(x => x.trim());
     for (const name of need) must(new RegExp(`export (?:const|async function|function) ${name}\\b`).test(text), name);
   }
 };

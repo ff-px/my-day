@@ -1,22 +1,25 @@
 import config from './config.js?v=4';
-import { onUser, enter, reset, leave, resetEmail, setPass, dbFor, saving, passed, verify, forget, remind, stays, onFail, login, revoke, lastCopy, keepCopy, wipe } from './store.js?v=49';
-import { DAYS, MON, pad, iso, D, plus, diff, today, nowTime, minute, t12, span, dlong, dshort, days, away, weekStart, REP, repeats, inWeeks, occurs, times, repText, mins, clockOf, slot, clash, free, spread } from './days.js?v=49';
-import { norm, wordsOf, score, paint } from './search.js?v=49';
-import pages from './pages.js?v=49';
-import desk, { stickers, stick } from './desk.js?v=49';
-import night, { nextDay, sort, as } from './night.js?v=49';
-import { stock, trial, pin, current, tidy } from './update.js?v=49';
-import { merge, parse, needsOk } from './inbox.js?v=49';
-import { read } from './sentence.js?v=49';
-import { ratios, num } from './ratios.js?v=49';
-import { rewriteText, deckText, cvText, storyText, readRewrite } from './training.js?v=49';
-import { pack, unpack } from './backup.js?v=49';
-import { nudgeText, postDraft, postPrompt, finished, prepText, readPoints, askLink, askFits } from './words.js?v=49';
-import { islamic, matches, newsPrompt, isNews } from './occasions.js?v=49';
-import news, { load as loadNews, pings } from './news.js?v=49';
-import * as M from './music.js?v=49';
-import { plan, rides, agenda, SPAN, works, address, unplug } from './alerts.js?v=49';
-import { readMap, spotIn, way, hudhud, twin } from './maps.js?v=49';
+import { onUser, enter, reset, leave, resetEmail, setPass, dbFor, saving, passed, verify, forget, remind, stays, onFail, login, revoke, lastCopy, keepCopy, wipe } from './store.js?v=50';
+import { DAYS, MON, pad, iso, D, plus, diff, today, nowTime, minute, t12, span, dlong, dshort, days, away, weekStart, REP, repeats, inWeeks, occurs, times, repText, mins, clockOf, slot, clash, free, spread } from './days.js?v=50';
+import { norm, wordsOf, score, paint } from './search.js?v=50';
+import pages from './pages.js?v=50';
+import desk, { stickers, stick } from './desk.js?v=50';
+import night, { nextDay, sort, as } from './night.js?v=50';
+import { stock, trial, pin, current, tidy } from './update.js?v=50';
+import { merge, parse, needsOk } from './inbox.js?v=50';
+import { read } from './sentence.js?v=50';
+import { ratios, num } from './ratios.js?v=50';
+import { rewriteText, deckText, cvText, storyText, readRewrite } from './training.js?v=50';
+import { pack, unpack } from './backup.js?v=50';
+import { nudgeText, postDraft, postPrompt, finished, prepText, readPoints, askLink, askFits } from './words.js?v=50';
+import { islamic, matches, newsPrompt, isNews } from './occasions.js?v=50';
+import news, { load as loadNews, pings } from './news.js?v=50';
+import * as M from './music.js?v=50';
+import { plan, rides, agenda, SPAN, works, address, unplug } from './alerts.js?v=50';
+import { readMap, spotIn, way, hudhud, twin } from './maps.js?v=50';
+import features, { shown as allowed, flip as flipped, count as running, nameOf as featureName, setDemo, TOTAL } from './features.js?v=50';
+import pictures, { shrink, fileOf, listOf as picsOf, LIMIT } from './pics.js?v=50';
+import freshPage from './fresh.js?v=50';
 
 const VERSION = Number(new URL(import.meta.url).searchParams.get('v'));
 const $ = id => document.getElementById(id);
@@ -26,10 +29,9 @@ const CHECK = DEMO && parent !== window && new URLSearchParams(location.search).
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 
 /* ---------- الثوابت ---------- */
-// مرتبة بمجموعات: يومك، ثم شغلك، ثم دراستك، ثم الباقي. FIRST أول قسم في كل مجموعة
-const TABS = [['today', 'اليوم'], ['calendar', 'التقويم'], ['agenda', 'المواعيد'], ['replies', 'الردود'], ['tasks', 'المهام'], ['projects', 'المشاريع'], ['ideas', 'الأفكار'], ['notes', 'الملاحظات'], ['links', 'الروابط'], ['exams', 'الاختبارات'], ['week', 'الجدول'], ['logs', 'سجل التدريب'], ['habits', 'العادات'], ['night', 'قبل النوم'], ['music', 'الأغاني'], ['news', 'الأخبار'], ['people', 'الأشخاص'], ['review', 'مراجعة الأسبوع'], ['prefs', 'الإعدادات']];
-const FIRST = ['tasks', 'exams', 'habits'];
-const GROUPS = { tasks: 'شغلي', exams: 'الدراسة والتدريب', habits: 'متابعتي' };
+const TABS = [['today', 'اليوم'], ['calendar', 'التقويم'], ['agenda', 'المواعيد'], ['replies', 'الردود'], ['tasks', 'المهام'], ['projects', 'المشاريع'], ['ideas', 'الأفكار'], ['notes', 'الملاحظات'], ['links', 'الروابط'], ['exams', 'الاختبارات'], ['week', 'الجدول'], ['logs', 'سجل التدريب'], ['habits', 'العادات'], ['night', 'قبل النوم'], ['music', 'الأغاني'], ['news', 'الأخبار'], ['people', 'الأشخاص'], ['review', 'مراجعة الأسبوع'], ['fresh', 'جديد يومي'], ['prefs', 'الإعدادات']];
+// يومك فوق، والباقي في الأدراج
+const DRAWERS = [['شغلي', ['tasks', 'projects', 'ideas', 'notes', 'links']], ['الدراسة والتدريب', ['exams', 'week', 'logs']], ['متابعتي', ['habits', 'night', 'music', 'news', 'people', 'review', 'fresh', 'prefs']]];
 const KIND = { appt: 'موعد', exam: 'اختبار', other: 'شخصي' };
 const FIXED = { islam: ['مناسبة إسلامية', 'c-green'], match: ['مباراة', 'c-amber'] }; // يجيبها الموقع لحاله، وما تتعدل
 const TYPES = { appt: 'موعد', task: 'مهمة', exam: 'اختبار', other: 'مناسبة شخصية', cls: 'حصة بالجدول', note: 'ملاحظة', link: 'رابط', person: 'شخص', reply: 'تذكير بالرد', wait: 'أنتظر ردهم', habit: 'عادة', log: 'يوم تدريب', project: 'مشروع', file: 'ملف', idea: 'فكرة', company: 'بطاقة شركة', cat: 'تصنيف', song: 'أغنية', mix: 'بلاي ليست' };
@@ -67,7 +69,7 @@ const FORM = {
   step: [['t', 'الخطوة', 'text', 1], ['due', 'تاريخها', 'date']],
   exam: [['title', 'المادة', 'text', 1], ['date', 'التاريخ', 'date', 1], ['time', 'من الساعة', 'time'], ['end', 'إلى الساعة', 'time'], ['place', 'المكان', 'text'], MAPF, ['cat', 'التصنيف', 'cat'], ['note', 'المقرر أو تفاصيل', 'area']],
   cls: [['title', 'المادة', 'text', 1], ['day', 'اليوم', { ...DAYS }], ['start', 'من الساعة', 'time', 1], ['end', 'إلى الساعة', 'time'], ['place', 'القاعة أو المكان', 'text']],
-  note: [['title', 'العنوان', 'text'], ['body', 'الملاحظة', 'area', 1], ['project', 'المشروع', 'proj'], ['cat', 'التصنيف', 'cat'], ['pinned', 'ثبّتها فوق', 'chk']],
+  note: [['title', 'العنوان', 'text'], ['body', 'الملاحظة', 'area', 1], ['pics', 'الصور', 'pics'], ['project', 'المشروع', 'proj'], ['cat', 'التصنيف', 'cat'], ['pinned', 'ثبّتها فوق', 'chk']],
   link: [['title', 'الاسم', 'text', 1], ['url', 'الرابط', 'url', 1], ['group', 'التصنيف', 'text'], ['project', 'المشروع', 'proj']],
   song: [['url', 'رابط الأغنية', 'url', 1], ['title', 'اسمها', 'text'], ['artist', 'الفنان', 'text']],
   tune: [['title', 'اسمها', 'text', 1], ['artist', 'الفنان', 'text']],
@@ -87,6 +89,12 @@ const FORM = {
   formal: [['text', 'الصق الصياغة هنا', 'area', 1]]
 };
 const ICON = {
+  fresh: 'M12 3.5l1.9 5.1 5.1 1.9-5.1 1.9L12 17.5l-1.9-5.1L5 10.5l5.1-1.9zM18.5 15.5v5M16 18h5',
+  camera: 'M4 8h3.5L9 5.5h6L16.5 8H20v11H4zM12 10a3.4 3.4 0 1 0 0 6.8 3.4 3.4 0 0 0 0-6.8',
+  image: 'M4 5h16v14H4zM4 16l4.5-4.5 3.5 3.5 2.5-2.5L20 17.5M15.5 8.2a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6',
+  share: 'M12 15V4M8 7.5 12 3.5l4 4M6 11.5v8h12v-8',
+  go: 'M14.5 6l-6 6 6 6',
+  back: 'M9.5 6l6 6-6 6',
   tasks: 'M4 7l2 2 3.5-3.5M4 16l2 2 3.5-3.5M13 7.5h7M13 16.5h7',
   trash: 'M4.5 7h15M9.5 7V4.5h5V7M6.5 7l1 12.5h9l1-12.5M10 11v5M14 11v5',
   pin: 'M12 21c-4-4-6.5-7.3-6.5-10.7a6.5 6.5 0 0 1 13 0C18.5 13.7 16 17 12 21M12 8a2.4 2.4 0 1 0 0 4.8A2.4 2.4 0 0 0 12 8',
@@ -133,6 +141,18 @@ const ICON = {
 const icon = n => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[n]}"/></svg>`;
 
 /* ---------- البيانات ---------- */
+// مزاياي: isOn('الميزة') يقول شغالة أو أخفيتها. والمخفي بياناته موجودة، بس live ما يعطيها أحد
+setDemo(DEMO);
+const isOn = id => allowed(data.prefs, id);
+const OWNER = { tasks: 'tasks', projects: 'projects', files: 'files', companies: 'firms', ideas: 'ideas', notes: 'notes', links: 'links', classes: 'week', logs: 'logs', habits: 'habits', songs: 'music', mixes: 'music', people: 'people', replies: 'replies', cats: 'cats' };
+const live = c => !OWNER[c] || isOn(OWNER[c]) ? data[c] : [];
+// القسم أو نوع الإضافة يتبع أي ميزة
+const PAGE_OF = { meet: 'meet', replies: 'replies', tasks: 'tasks', projects: 'projects', ideas: 'ideas', notes: 'notes', links: 'links', exams: 'exams', week: 'week', logs: 'logs', habits: 'habits', night: 'night', music: 'music', news: 'news', people: 'people', review: 'review', fresh: 'fresh' };
+const views = () => [['month', 'شهر'], ['hours', 'بالساعات']].filter(x => isOn(x[0]));
+const pageOn = t => t === 'calendar' ? views().length > 0 : !PAGE_OF[t] || isOn(PAGE_OF[t]);
+const tabsOn = () => TABS.filter(x => pageOn(x[0]));
+const KIND_OF = { task: 'tasks', exam: 'exams', cls: 'week', note: 'notes', link: 'links', person: 'people', reply: 'replies', wait: 'await', habit: 'habits', log: 'logs', project: 'projects', file: 'files', idea: 'ideas', company: 'firms', cat: 'cats', song: 'music', mix: 'mixes' };
+const canAdd = k => !KIND_OF[k] || isOn(KIND_OF[k]);
 const data = { events: [], classes: [], notes: [], links: [], people: [], replies: [], habits: [], logs: [], projects: [], files: [], ideas: [], companies: [], cats: [], prefs: [], songs: [], mixes: [], tasks: [] };
 let pending = []; // اللي جا من محادثة كلاود وينتظر موافقتك
 const gone = {}; // بنود جت من الإيميل وانحذفت، نتذكرها عشان ما ترجع
@@ -175,24 +195,23 @@ const findNext = e => {
   return times(e, today(), 2).find(s => !over(e, s)) || null;
 };
 const byTime = (a, b) => order(a.time || a.start || '', b.time || b.start || '');
-// المناسبات الإسلامية ومباريات النصر: مو من بياناتك، وتقدر تخفيها من الإعدادات
+// المناسبات الإسلامية ومباريات النصر: مو من بياناتك، وتقدر تخفيها من مزاياي
 let feed = {}, fixedAt = '', islam = [], games = [];
-const shows = k => (data.prefs.find(p => p.id === 'site')?.[k] ?? !(DEMO && k === 'match')) !== false;
 function fixed() {
   if (fixedAt !== today()) { fixedAt = today(); islam = islamic(plus(fixedAt, -400), 1200, feed.moon); games = matches(feed.matches); }
-  return [...(shows('islam') ? islam : []), ...(shows('match') ? games : [])];
+  return [...(isOn('islam') ? islam : []), ...(isOn('match') ? games : [])];
 }
 async function loadFeed() {
   try { const r = await fetch('nassr.json', { cache: 'no-cache' }); if (r.ok) { feed = await r.json(); fixedAt = ''; draw(); tellLater(); } } catch { /* المناسبات تنحسب بدونه، والمباريات تطلع مع أول اتصال */ }
 }
 const eventsOn = memo(s => [...data.events, ...fixed()].filter(e => occurs(e, s)).sort(byTime), 'events', 'prefs');
-const classesOn = memo(n => data.classes.filter(c => +c.day === n).sort(byTime), 'classes');
+const classesOn = memo(n => live('classes').filter(c => +c.day === n).sort(byTime), 'classes', 'prefs');
 const coming = memo(() => data.events.map(e => ({ e, s: nextOf(e) })).filter(x => x.s).sort((a, b) => order(a.s, b.s) || byTime(a.e, b.e)), 'events');
 const byDue = (a, b) => order(String(a.due || ''), String(b.due || ''));
-const waiting = memo(() => data.replies.filter(r => !r.done && !r.wait).sort(byDue), 'replies'); // عليّ أرد
-const awaiting = memo(() => data.replies.filter(r => !r.done && r.wait).sort(byDue), 'replies'); // أنتظر ردهم
+const waiting = memo(() => live('replies').filter(r => !r.done && !r.wait).sort(byDue), 'replies', 'prefs'); // عليّ أرد
+const awaiting = memo(() => isOn('await') ? data.replies.filter(r => !r.done && r.wait).sort(byDue) : [], 'replies', 'prefs'); // أنتظر ردهم
 const repliesOn = s => [...waiting(), ...awaiting()].filter(r => s === today() ? r.due <= s : s > today() && r.due === s);
-const catOf = o => o.cat ? data.cats.find(c => c.id === o.cat) : null;
+const catOf = o => o.cat ? live('cats').find(c => c.id === o.cat) : null;
 const tint = c => 'c-' + (COLORS[c] ? c : 'gray');
 const kindOf = e => KIND[e.kind] ? e.kind : 'other';
 const tone = e => { if (e.fixed) return FIXED[e.kind][1]; const c = catOf(e); return c ? tint(c.color) : kindOf(e); };
@@ -218,17 +237,17 @@ const auto = x => x.mail && x.src !== 'chat' ? ' <span class="tag auto">من ا�
 const rich = s => esc(s).replace(/https:\/\/(?:(?!&#(?:34|39|60|62);)[^\s])+/g, u => `<a href="${u}" target="_blank" rel="noopener">${u}</a>`);
 
 const range = e => e.until ? `من ${dshort(e.date)} إلى ${dshort(e.until)} ${e.until.slice(0, 4)}` : '';
-const projOf = o => o.project ? data.projects.find(p => p.id === o.project) : null;
-const inProject = (col, id) => data[col].filter(o => o.project === id);
+const projOf = o => o.project ? live('projects').find(p => p.id === o.project) : null;
+const inProject = (col, id) => live(col).filter(o => o.project === id);
 const projTag = o => { const p = projOf(o); return p && sub() !== p.id ? `<span class="tag auto">${esc(p.title)}</span> ` : ''; };
 const catTag = o => { const c = catOf(o); return c ? `<span class="tag ${tint(c.color)}">${esc(c.name)}</span> ` : ''; };
 const kindTag = e => e.fixed ? `<span class="tag ${FIXED[e.kind][1]}">${FIXED[e.kind][0]}</span>` : catTag(e) + (catOf(e) && e.kind !== 'exam' ? '' : `<span class="tag ${kindOf(e)}">${KIND[kindOf(e)]}</span>`);
 // الموعد يفتح صفحته، والاختبار والمناسبة يفتحون للتعديل
-const eventBtn = (e, cls, html) => e.fixed ? `<button type="button" class="${cls}" data-see="${e.date}">${html}</button>` : kindOf(e) === 'appt' ? `<a class="${cls}" href="#meet/${esc(encodeURIComponent(e.id))}">${html}</a>` : btn('events', e.id, cls, html);
+const eventBtn = (e, cls, html) => e.fixed ? `<button type="button" class="${cls}" data-see="${e.date}">${html}</button>` : kindOf(e) === 'appt' && isOn('meet') ? `<a class="${cls}" href="#meet/${esc(encodeURIComponent(e.id))}">${html}</a>` : btn('events', e.id, cls, html);
 // زر المكان: يفتح بهدهد. full: مكتوب عليه، وإلا دبوس جنب الموعد
 const wayTo = (e, full) => {
   const w = way(e), t = w?.hudhud ? 'افتح بهدهد' : 'افتح المكان';
-  return !w ? '' : full ? `<a class="${full} way" href="${esc(w.url)}" target="_blank" rel="noopener">${icon('pin')}${t}</a>` : `<a class="pin" href="${esc(w.url)}" target="_blank" rel="noopener" aria-label="${t}: ${esc(e.title)}">${icon('pin')}</a>`;
+  return !w || !isOn('hudhud') ? '' : full ? `<a class="${full} way" href="${esc(w.url)}" target="_blank" rel="noopener">${icon('pin')}${t}</a>` : `<a class="pin" href="${esc(w.url)}" target="_blank" rel="noopener" aria-label="${t}: ${esc(e.title)}">${icon('pin')}</a>`;
 };
 const eventRow = (e, left) => `<li${way(e) ? ' class="at"' : ''}>` + eventBtn(e, 'row', `<small>${esc(left ?? (e.until && !e.time ? 'فترة' : e.kind === 'match' && !e.time ? 'ما تحدد الوقت' : span(e.time, e.end)))}</small><span><strong>${esc(e.title)}</strong>${kindTag(e)} ${projTag(e)}${auto(e)} <small>${esc(join([range(e), left != null && e.time ? span(e.time, e.end) : '', e.with ? 'مع ' + e.with : '', e.cup, e.hijri, e.moon ? 'حسب إعلان الرؤية' : '', e.place, repText(e)]))}</small>${e.note ? `<small style="display:block">${esc(e.note)}</small>` : ''}</span>`) + wayTo(e) + '</li>';
 const classRow = c => '<li>' + btn('classes', c.id, 'row', `<small>${esc(span(c.start, c.end))}</small><span><strong>${esc(c.title)}</strong><small>${esc(join(['من الجدول', c.place]))}</small></span>`) + '</li>';
@@ -238,7 +257,7 @@ const mailDay = r => r.received && r.src !== 'chat' ? iso(new Date(r.received)) 
 const mailTime = r => { const n = new Date(r.received); return t12(pad(n.getHours()) + ':' + pad(n.getMinutes())); };
 const replyRow = (r, left) => '<li>' + btn('replies', r.id, 'row', `<small>${esc(left ?? (r.wait ? 'تابع' : 'رد'))}</small><span><strong>${esc(r.title)}</strong><span class="tag ${r.wait ? 'auto' : 'reply'}">${r.wait ? (r.done ? 'ردوا' : 'تنتظر ردهم') : r.done ? 'رديت' : 'ينتظر ردك'}</span> <small>${esc(join([r.from, left == null && mailDay(r) && (r.wait ? 'أرسلت ' : 'وصلك ') + dlong(mailDay(r))]))}</small></span>`) + '</li>';
 const ripeRow = r => `<li><button type="button" class="row" data-nudge="${esc(r.id)}"><small>تابع</small><span><strong>${esc(r.title)}</strong><span class="tag auto">ما جاك رد</span> <small>${esc(join([r.from, 'رسالة المتابعة جاهزة']))}</small></span></button></li>`;
-const noteCard = n => `<article class="card"><div class="cardtop"><div><h3>${esc(n.title || 'ملاحظة')}</h3>${catTag(n)}${projTag(n)}${n.pinned ? '<small>مثبتة</small>' : ''}</div>${btn('notes', n.id, 'edit', 'تعديل')}</div><p>${rich(n.body)}</p></article>`;
+const noteCard = n => `<article class="card"><div class="cardtop"><div><h3>${esc(n.title || 'ملاحظة')}</h3>${catTag(n)}${projTag(n)}${n.pinned ? '<small>مثبتة</small>' : ''}</div>${btn('notes', n.id, 'edit', 'تعديل')}</div>${isOn('pics') ? PICS.inside('notes', n, n.body, rich) : `<p>${rich(n.body)}</p>`}</article>`;
 const linkCard = l => {
   const text = `${esc(l.title)}<small>${esc(String(l.url || '').replace(/^https:\/\/(www\.)?/i, '').slice(0, 48))}</small>`;
   return `<div class="link">${/^https:\/\//i.test(l.url || '') ? `<a href="${esc(l.url)}" target="_blank" rel="noopener">${text}</a>` : `<div>${text}</div>`}${btn('links', l.id, 'edit', 'تعديل')}</div>`;
@@ -254,7 +273,7 @@ const replyCard = r => {
   if (r.due) rows.push([r.wait ? 'المتابعة' : 'التذكير', dueText(r)]);
   if (r.nudged?.length) rows.push(['تابعتهم', `${howMany(r.nudged.length)}، آخرها ${away(diff(today(), r.nudged.at(-1)))}`]);
   return `<article class="card reply-card"><div class="cardtop"><div><h3>${esc(r.title)}</h3><small>${esc(r.from || '')}</small></div>${btn('replies', r.id, 'edit', 'تعديل')}</div>${r.note ? `<p>${rich(r.note)}</p>` : ''}${rows.length ? `<dl class="contact">${rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>` : ''}
-<div class="acts">${ripe(r) ? `<button type="button" class="yes" data-nudge="${esc(r.id)}">رسالة المتابعة</button>` : ''}<button type="button" class="${ripe(r) ? 'sq' : 'yes'}" data-done="${esc(r.id)}">${r.wait ? 'ردوا علي' : 'رديت'}</button>${r.wait && !ripe(r) ? `<button type="button" class="sq" data-nudge="${esc(r.id)}">تابعهم الحين</button>` : ''}${/^https:\/\/mail\.google\.com\//.test(r.url || '') ? `<a class="sq" href="${esc(r.url)}" target="_blank" rel="noopener">افتح الإيميل</a>` : ''}<button type="button" class="sq" data-later="${esc(r.id)}">ذكرني بكرة</button></div></article>`;
+<div class="acts">${ripe(r) && isOn('nudge') ? `<button type="button" class="yes" data-nudge="${esc(r.id)}">رسالة المتابعة</button>` : ''}<button type="button" class="${ripe(r) && isOn('nudge') ? 'sq' : 'yes'}" data-done="${esc(r.id)}">${r.wait ? 'ردوا علي' : 'رديت'}</button>${r.wait && !ripe(r) && isOn('nudge') ? `<button type="button" class="sq" data-nudge="${esc(r.id)}">تابعهم الحين</button>` : ''}${/^https:\/\/mail\.google\.com\//.test(r.url || '') ? `<a class="sq" href="${esc(r.url)}" target="_blank" rel="noopener">افتح الإيميل</a>` : ''}<button type="button" class="sq" data-later="${esc(r.id)}">ذكرني بكرة</button></div></article>`;
 };
 const openReply = r => btn('replies', r.id, '', `<span class="tag ${r.wait ? 'auto' : 'reply'}">${r.wait ? 'تنتظره' : 'رد'}</span><span>${esc(r.title)}</span>`);
 // skip: الموعد اللي فاتح صفحته، ما نكرره في بطاقة الشخص
@@ -287,7 +306,7 @@ const mixRow = m => `<li${mixOn?.id === m.id && (guestSong || M.state().now) ? '
 /* المشاريع والملفات */
 const web = u => /^https:\/\//i.test(u || '');
 const stepsOf = p => Array.isArray(p.steps) ? p.steps : [];
-const active = memo(() => data.projects.filter(p => (p.state || 'active') === 'active').sort((a, b) => order(a.due || '9', b.due || '9') || AR.compare(String(a.title), String(b.title))), 'projects');
+const active = memo(() => live('projects').filter(p => (p.state || 'active') === 'active').sort((a, b) => order(a.due || '9', b.due || '9') || AR.compare(String(a.title), String(b.title))), 'projects', 'prefs');
 const projectsOn = s => active().filter(p => p.due === s);
 const dueNote = p => { if (!p.due) return ''; const n = diff(today(), p.due); return p.state === 'done' ? 'التسليم ' + dshort(p.due) : n < 0 ? `<span class="late">فات تسليمه ${away(n)}</span>` : 'التسليم ' + away(n); };
 const bar = p => { const all = stepsOf(p), n = all.filter(x => x.done).length; return all.length ? `<div class="prog" role="img" aria-label="خلص ${n} من ${all.length}"><i style="width:${n / all.length * 100}%"></i></div><small>${n} من ${all.length} خطوات</small>` : '<small>بدون خطوات للحين</small>'; };
@@ -314,7 +333,7 @@ const companyCard = c => {
   const table = (first, body, last) => `<table class="ratios"><thead><tr><th>${first}</th><th>${esc(c.y0)}</th><th>${esc(c.y1)}</th>${last ? `<th>${last}</th>` : ''}</tr></thead><tbody>${body}</tbody></table>`;
   return `<article class="card"><div class="cardtop"><div><h3>${esc(c.name)}</h3></div>${btn('companies', c.id, 'edit', 'تعديل')}</div>${rows.length ? table('النسبة', rows.map(x => `<tr><th>${x.name}</th><td>${ltr(x.a)}</td><td>${ltr(x.b)}</td><td class="${x.good === true ? 'good' : x.good === false ? 'late' : ''}">${x.say}</td></tr>`).join(''), 'وش يعني') : '<p class="calm">اكتب أرقام القوائم من "تعديل"، والنسب تنحسب لحالها.</p>'}${c.note ? `<p>${rich(c.note)}</p>` : ''}<details><summary>الأرقام وطريقة الحساب</summary>${table('الرقم', raw.map(([t, k]) => `<tr><th>${t}</th><td>${ltr(money(c[k + '0']))}</td><td>${ltr(money(c[k + '1']))}</td></tr>`).join(''))}${rows.map(x => `<small class="how">${x.name} = ${x.how}</small>`).join('')}</details></article>`;
 };
-const ideaCard = i => `<article class="card"><div class="cardtop"><div>${VERDICT[i.verdict] ? `<span class="tag ${VERDICT[i.verdict][1]}">${VERDICT[i.verdict][0]}</span> ` : ''}<small>${esc(when(i.created || i.received))}</small></div>${btn('ideas', i.id, 'edit', 'تعديل')}</div><p>${rich(i.body)}</p>${answers(i).length ? `<details class="thought"><summary>إجاباتك (${answers(i).length} من ${HATS.length})</summary><dl>${answers(i).map(([k, t]) => `<dt>${t}</dt><dd>${rich(i.think[k])}</dd>`).join('')}</dl></details>` : ''}<div class="acts turn"><button type="button" class="yes" data-think="${esc(i.id)}">${answers(i).length ? 'كمّل التفكير فيها' : 'فكّر فيها قبل تبدأ'}</button></div><div class="acts turn"><small>حوّلها إلى</small>${[['project', 'مشروع'], ['appt', 'موعد'], ['note', 'ملاحظة']].map(([k, t]) => `<button type="button" class="sq" data-turn="${k}" data-id="${esc(i.id)}">${t}</button>`).join('')}</div></article>`;
+const ideaCard = i => `<article class="card"><div class="cardtop"><div>${VERDICT[i.verdict] ? `<span class="tag ${VERDICT[i.verdict][1]}">${VERDICT[i.verdict][0]}</span> ` : ''}<small>${esc(when(i.created || i.received))}</small></div>${btn('ideas', i.id, 'edit', 'تعديل')}</div><p>${rich(i.body)}</p>${answers(i).length ? `<details class="thought"><summary>إجاباتك (${answers(i).length} من ${HATS.length})</summary><dl>${answers(i).map(([k, t]) => `<dt>${t}</dt><dd>${rich(i.think[k])}</dd>`).join('')}</dl></details>` : ''}${isOn('think') ? `<div class="acts turn"><button type="button" class="yes" data-think="${esc(i.id)}">${answers(i).length ? 'كمّل التفكير فيها' : 'فكّر فيها قبل تبدأ'}</button></div>` : ''}<div class="acts turn"><small>حوّلها إلى</small>${[['project', 'مشروع'], ['appt', 'موعد'], ['note', 'ملاحظة']].filter(([k]) => canAdd(k) && (k !== 'project' || isOn('turn'))).map(([k, t]) => `<button type="button" class="sq" data-turn="${k}" data-id="${esc(i.id)}">${t}</button>`).join('')}</div></article>`;
 // نص المشروع كامل عشان تلصقه في محادثة كلاود ويكمل من وين وقفت
 const projectText = p => [`مشروع: ${p.title}`, p.about && 'المطلوب: ' + p.about, p.due && 'التسليم: ' + p.due, p.people && 'معي فيه: ' + p.people, stepsOf(p).length && 'الخطوات:\n' + stepsOf(p).map(x => (x.done ? '[تم] ' : '[باقي] ') + x.t + (x.due ? '، يوم ' + x.due : '')).join('\n'), inProject('files', p.id).length && 'الملفات:\n' + inProject('files', p.id).map(f => `${f.name} (${FSTATE[f.state] || FSTATE.draft})${f.note ? '، ' + f.note : ''}\n${f.url}`).join('\n')].filter(Boolean).join('\n');
 
@@ -352,11 +371,11 @@ const tick = (h, day, label) => { const on = (h.done || []).includes(day); retur
 const habitRow = h => `<li class="habit">${tick(h, today(), '')}<span><strong>${esc(h.title)}</strong><small>هالأسبوع ${inWeek(h, weekStart(today()))} من ${+h.goal || 7}</small></span></li>`;
 const habitCard = h => {
   const start = weekStart(today());
-  return `<article class="card"><div class="cardtop"><div><h3>${esc(h.title)}</h3><small>هالأسبوع ${inWeek(h, start)} من ${+h.goal || 7}${streak(h) ? '، ' + streak(h) : ''}</small></div>${btn('habits', h.id, 'edit', 'تعديل')}</div><div class="ticks">${DAYS.map((d, i) => { const s = plus(start, i); return `<span${s > today() ? ' class="off"' : ''}><small>${d.replace('ال', '')}</small>${tick(h, s, D(s).getDate())}</span>`; }).join('')}</div>${PG.habitMap(h, tint(h.color))}</article>`;
+  return `<article class="card"><div class="cardtop"><div><h3>${esc(h.title)}</h3><small>هالأسبوع ${inWeek(h, start)} من ${+h.goal || 7}${isOn('streak') && streak(h) ? '، ' + streak(h) : ''}</small></div>${btn('habits', h.id, 'edit', 'تعديل')}</div><div class="ticks">${DAYS.map((d, i) => { const s = plus(start, i); return `<span${s > today() ? ' class="off"' : ''}><small>${d.replace('ال', '')}</small>${tick(h, s, D(s).getDate())}</span>`; }).join('')}</div>${isOn('hmap') ? PG.habitMap(h, tint(h.color)) : ''}</article>`;
 };
 let showFormal = false; // وش يعرض السجل: كلامك أو الصياغة. كلامك ما يتغير أبدًا
 const stale = l => !!l.formal && l.formal.of !== [l.did, l.learned || ''].join('\n');
-const logCard = l => `<article class="card"><div class="cardtop"><div><h3>${dlong(l.date)}</h3><small>${esc(join([l.dept, +l.hours ? hours(+l.hours) : '']))}</small></div>${btn('logs', l.id, 'edit', 'تعديل')}</div>${showFormal && l.formal ? `<p>${rich(l.formal.did)}</p>${l.formal.learned ? `<p><strong>تعلمت:</strong> ${rich(l.formal.learned)}</p>` : ''}${stale(l) ? '<small class="late">غيّرت كلامك بعد هذي الصياغة</small>' : ''}` : `<p>${rich(l.did)}</p>${l.learned ? `<p><strong>تعلمت:</strong> ${rich(l.learned)}</p>` : ''}${showFormal ? '<small>ما له صياغة رسمية للحين، وهذا كلامك</small>' : ''}`}</article>`;
+const logCard = l => `<article class="card"><div class="cardtop"><div><h3>${dlong(l.date)}</h3><small>${esc(join([l.dept, +l.hours ? hours(+l.hours) : '']))}</small></div>${btn('logs', l.id, 'edit', 'تعديل')}</div>${showFormal && isOn('formal') && l.formal ? `<p>${rich(l.formal.did)}</p>${l.formal.learned ? `<p><strong>تعلمت:</strong> ${rich(l.formal.learned)}</p>` : ''}${stale(l) ? '<small class="late">غيّرت كلامك بعد هذي الصياغة</small>' : ''}` : `<p>${rich(l.did)}</p>${l.learned ? `<p><strong>تعلمت:</strong> ${rich(l.learned)}</p>` : ''}${showFormal && isOn('formal') ? '<small>ما له صياغة رسمية للحين، وهذا كلامك</small>' : ''}`}</article>`;
 const hours = n => n === 1 ? 'ساعة' : n === 2 ? 'ساعتين' : n % 1 || n > 10 ? n + ' ساعة' : n + ' ساعات';
 const logText = () => [...data.logs].sort((a, b) => String(a.date).localeCompare(String(b.date))).map(l => [join([dlong(l.date), l.dept, +l.hours ? hours(+l.hours) : '']), l.did, l.learned ? 'تعلمت: ' + l.learned : ''].filter(Boolean).join('\n')).join('\n\n');
 
@@ -366,7 +385,7 @@ const past = (label, items, row) => items.length ? `<details><summary>${label} (
 const nextExams = () => data.events.filter(e => e.kind === 'exam' && nextOf(e)).sort((a, b) => a.date.localeCompare(b.date) || byTime(a, b));
 const examMode = () => { const n = nextExams()[0]; return !!n && diff(today(), n.date) <= 14; };
 function examBox() {
-  if (!examMode()) return '';
+  if (!isOn('season') || !isOn('exams') || !examMode()) return '';
   // نفس موسم الاختبارات: اللي بينها وبين اللي قبلها 14 يوم أو أقل
   const all = data.events.filter(e => e.kind === 'exam' && e.date).sort((a, b) => a.date.localeCompare(b.date) || byTime(a, b)), first = nextExams()[0];
   let i = all.indexOf(first), a = i, z = i;
@@ -377,17 +396,24 @@ function examBox() {
 ${listOf(left.slice(0, 3))}${left.length > 3 ? `<details><summary>باقي الاختبارات (${left.length - 3})</summary>${listOf(left.slice(3))}</details>` : ''}</section>`;
 }
 const listOf = l => `<ol class="count-list">${l.map(e => { const n = diff(today(), e.date); return `<li>${btn('events', e.id, '', `<b${n < 2 ? ' class="soon"' : ''}>${n < 2 ? away(n) : `${n}<small>${n <= 10 ? 'أيام' : 'يوم'}</small>`}</b><span><strong>${esc(e.title)}</strong><small>${DAYS[D(e.date).getDay()]} ${dshort(e.date)}</small><small>${esc(join([span(e.time, e.end), e.place]))}</small></span>`)}</li>`; }).join('')}</ol>`;
-const quickBar = () => `<form class="inline" data-form="quick"><label for="quick">أضف بجملة</label><input id="quick" type="text" autocomplete="off" enterkeyhint="go" placeholder="اكتب الموعد ويومه ووقته"><button class="go">أضف</button></form>`;
+const quickBar = () => !isOn('say') ? '' : `<form class="inline" data-form="quick"><label for="quick">أضف بجملة</label><input id="quick" type="text" autocomplete="off" enterkeyhint="go" placeholder="اكتب الموعد ويومه ووقته"><button class="go">أضف</button></form>`;
 
 const dayList = s => [...eventsOn(s).filter(e => !e.until || s === e.date || s === e.until).map(e => [e.time || '', eventRow(e)]), ...classesOn(D(s).getDay()).map(c => [c.start || '', classRow(c)])].sort((a, b) => a[0].localeCompare(b[0])).map(x => x[1]).join('');
 const canInstall = () => !matchMedia('(display-mode:standalone)').matches && !navigator.standalone;
 const isApple = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
 const swiped = () => { try { return !!localStorage.getItem('my-day-swiped'); } catch { return true; } };
-const PG = pages({ memo, order, data, esc, icon, btn, join, empty, stepsOf, active, waiting, awaiting, eventsOn, classesOn, projectsOn, projOf, catOf, emailOf, namesOf, norm, ripe, isWith, nextOf, over, tone, kindOf, mailDay, rich, swiped, hoursText: n => hours(n), dawn: () => NIGHT.dawn() });
-const NIGHT = night({ data, esc, icon, stick, join, eventBtn, btn, eventsOn, classesOn, stepsOf, todos: PG.todos, told: () => !!alerts().on, clashes: v => clash(solid(v), taken4(v.date)) });
-const NEWS = news({ esc, icon, draw: () => draw(), demo: DEMO });
-const DESK = desk({ data, got, wayTo, TABS, FIRST, GROUPS, PG, esc, icon, btn, join, eventBtn, catTag, range, eventsOn, classesOn, projectsOn, repliesOn, coming, waiting, active, nextExams, kindOf, pending: () => pending, newNews: () => NEWS.fresh(), isDark: () => isDark() });
+const PG = pages({ memo, order, data, esc, icon, btn, join, empty, stepsOf, active, waiting, awaiting, eventsOn, classesOn, projectsOn, projOf, catOf, emailOf, namesOf, norm, ripe, isWith, nextOf, over, tone, kindOf, mailDay, rich, swiped: () => !isOn('swipe') || swiped(), hoursText: n => hours(n), dawn: () => NIGHT.dawn(), isOn, live });
+const PICS = pictures({ esc, icon, read: id => db ? db.read('pics/' + id) : soon().then(ok => ok ? db.read('pics/' + id) : null) });
+const NIGHT = night({ data, esc, icon, stick, join, eventBtn, btn, eventsOn, classesOn, stepsOf, todos: PG.todos, told: () => !!alerts().on, clashes: v => isOn('clash') ? clash(solid(v), taken4(v.date)) : [], isOn, live, canAdd });
+const NEWS = news({ esc, icon, draw: () => draw(), demo: DEMO, isOn });
+const NEWER = freshPage({ esc, icon, stick, is: isOn, demo: DEMO, match: (q, l) => {
+  const t = wordsOf(q).filter(x => !['كيف', 'اسوي', 'وشلون', 'ابي'].includes(x)).slice(0, 8), all = l.map(([x, s]) => [t.reduce((n, w) => n + score([w], s), 0), x]).filter(x => x[0]).sort((a, b) => b[0] - a[0]);
+  return all.filter(x => x[0] > all[0][0] / 2).map(x => x[1]);
+} });
+let how = ''; // اللي تكتبه في "كيف أسوي"
+const unfolded = new Set(); // أقسام مفتوحة في مزاياي
+const DESK = desk({ data, got, wayTo, tabs: tabsOn, DRAWERS, isOn, live, PG, esc, icon, btn, join, eventBtn, catTag, range, eventsOn, classesOn, projectsOn, repliesOn, coming, waiting, active, nextExams, kindOf, pending: () => pending, newNews: () => NEWS.fresh(), newFresh: () => NEWER.news(), isDark: () => isDark() });
 // اللي انحذف ورجع من جهاز ثاني ما يطلع في السلة
 const binNow = () => bin.filter(x => !(x.col in data) || !data[x.col].some(o => o.id === x.of));
 // الدخول اللي بدون "خلني داخل" ينتهي مع إغلاق المتصفح، فما نعرضه بعد يوم
@@ -396,6 +422,7 @@ const seg = (name, l, now) => `<div class="seg" role="group" aria-label="${name}
 let calBy = 'month', sumBy = 'week', mback = 0; // التقويم بالشهر أو بالساعات، والمراجعة بالأسبوع أو بالشهر
 try { calBy = !DEMO && localStorage.getItem('my-day-cal') || 'month'; } catch {}
 const wide = () => innerWidth > 860;
+const calNow = () => views().some(x => x[0] === calBy) ? calBy : views()[0]?.[0];
 
 /* حجم الخط والألوان والحركة: لهذا الجهاز بس، وتنقرأ في index.html قبل ما ترسم الصفحة */
 const LOOK = 'my-day-look', SIZES = ['صغير', 'عادي', 'كبير', 'كبير جدًا'];
@@ -411,41 +438,41 @@ const lookBox = () => { const x = look(); return `<section class="box"><h3>ال�
 const V = {
   tasks: () => PG.tasks(),
   trash: () => PG.trash(binNow()),
-  night: id => id === 'empty' ? NIGHT.empty(slept) : NIGHT.morning(),
+  night: id => id === 'empty' && isOn('brain') ? NIGHT.empty(slept) : NIGHT.morning(),
   today() {
-    const t = today(), next = dayList(plus(t, 1)), due = repliesOn(t), pinned = data.notes.filter(n => n.pinned);
+    const t = today(), next = dayList(plus(t, 1)), due = repliesOn(t), pinned = live('notes').filter(n => n.pinned);
     const training = data.events.some(e => e.until && /تدريب/.test(e.title) && t >= e.date && t <= e.until), logged = data.logs.some(l => l.date === t);
     const box = (title, body) => `<section class="box"><h2>${title}</h2>${body}</section>`;
     const projects = active().slice(0, 4), wd = new Date().getDay();
     // أقرب شي ويومك أول، وبعده الاختبارات، وبعدها الباقي
     const best = new Set([...PG.best().map(x => x.key), NIGHT.dawn()?.key]), todos = PG.todayTodos().filter(x => !best.has(x.key));
-    const more = coming().find(x => x.e.kind === 'exam'), far = more && !examMode() && more !== coming()[0] ? `<p class="calm"><a href="#exams">${/^اختبار/.test(more.e.title) ? '' : 'اختبار '}${esc(more.e.title)} ${away(diff(t, more.s))}</a></p>` : '';
+    const more = isOn('exams') && coming().find(x => x.e.kind === 'exam'), far = more && !examMode() && more !== coming()[0] ? `<p class="calm"><a href="#exams">${/^اختبار/.test(more.e.title) ? '' : 'اختبار '}${esc(more.e.title)} ${away(diff(t, more.s))}</a></p>` : '';
     const read = NEWS.brief();
-    return DESK.week() + NIGHT.strip() + `<div class="desk">${DESK.card()}${pendBox()}${PG.top3()}${DESK.slips()}</div>` + far + quickBar() + `<div class="cols"><div>${todos.length ? box(PG.best().length ? 'باقي مهام اليوم' : 'مهام اليوم', `<ul class="todo">${todos.map(x => PG.todoRow(x)).join('')}</ul>`) : ''}</div><div>${due.length ? box('ردود ومتابعات', `<ul class="list">${due.map(r => ripe(r) ? ripeRow(r) : replyRow(r)).join('')}</ul>`) : ''}</div></div>` + examBox()
+    return (isOn('week7') ? DESK.week() : '') + NIGHT.strip() + `<div class="desk">${isOn('near') ? DESK.card() : ''}${pendBox()}${PG.top3()}${isOn('slips') ? DESK.slips() : ''}</div>` + far + quickBar() + `<div class="cols"><div>${todos.length ? box(PG.best().length ? 'باقي مهام اليوم' : 'مهام اليوم', `<ul class="todo">${todos.map(x => PG.todoRow(x)).join('')}</ul>`) : ''}</div><div>${due.length ? box('ردود ومتابعات', `<ul class="list">${due.map(r => ripe(r) && isOn('nudge') ? ripeRow(r) : replyRow(r)).join('')}</ul>`) : ''}</div></div>` + examBox()
       + `<div class="cols"><div>${read ? box(...read) : ''}${next ? box('بكرة', `<ul class="list">${next}</ul>`) : ''}${pinned.length ? box('ملاحظات مثبتة', `<div class="cards">${pinned.map(noteCard).join('')}</div>`) : ''}`
       + (projects.length ? box('مشاريعي', `<ul class="list">${projects.map(projectRow).join('')}</ul>`) : '')
       + '</div><div>'
-      + (wd >= 4 ? box('مراجعة الأسبوع', '<p class="calm">شوف وش خلصت ووش جايك.</p><a class="sq" href="#review">افتح المراجعة</a>') : '')
-      + box('عاداتي', data.habits.length ? `<ul class="habits">${data.habits.map(habitRow).join('')}</ul>` : '<p class="calm">اختر عادة تتابعها كل يوم.</p><button type="button" class="sq" data-new="habit">أضف عادة</button>')
-      + (training || logged || data.logs.length ? box('سجل التدريب', logged ? '<p class="calm">سجلت يومك.</p>' : `<p class="calm">ما سجلت يومك للحين.</p><button type="button" class="sq" data-new="log" data-on="${t}">سجّل اليوم</button>`) : '')
+      + (wd >= 4 && isOn('review') ? box('مراجعة الأسبوع', '<p class="calm">شوف وش خلصت ووش جايك.</p><a class="sq" href="#review">افتح المراجعة</a>') : '')
+      + (!isOn('habits') ? '' : box('عاداتي', data.habits.length ? `<ul class="habits">${data.habits.map(habitRow).join('')}</ul>` : '<p class="calm">اختر عادة تتابعها كل يوم.</p><button type="button" class="sq" data-new="habit">أضف عادة</button>'))
+      + (isOn('logs') && (training || logged || data.logs.length) ? box('سجل التدريب', logged ? '<p class="calm">سجلت يومك.</p>' : `<p class="calm">ما سجلت يومك للحين.</p><button type="button" class="sq" data-new="log" data-on="${t}">سجّل اليوم</button>`) : '')
       + '</div></div>';
   },
   projects(id) {
     const p = id && data.projects.find(x => x.id === id);
     if (p) return project(p);
     if (id && got.projects) return head('المشاريع') + '<div class="empty"><p>هذا المشروع محذوف.</p><a href="#projects">ارجع لمشاريعك</a></div>';
-    const now = active(), rest = data.projects.filter(x => !now.includes(x)), loose = data.files.filter(f => !projOf(f)), firms = data.companies.filter(c => !projOf(c));
+    const now = active(), rest = data.projects.filter(x => !now.includes(x)), loose = live('files').filter(f => !projOf(f)), firms = live('companies').filter(c => !projOf(c));
     return head('المشاريع') + (now.length ? `<div class="cards">${now.map(projectCard).join('')}</div>` : empty('اجمع كل شي يخص المشروع في مكان واحد: خطواته وملفاته ومواعيده.', 'project'))
       + (rest.length ? `<details><summary>خلصت أو موقفة (${rest.length})</summary><div class="cards">${rest.map(projectCard).join('')}</div></details>` : '')
-      + `<div class="head sec"><h2>ملفات بدون مشروع</h2><button type="button" class="sq" data-new="file">أضف ملف</button></div>` + (loose.length ? files(loose) : '<p class="calm">أي ملف ما ربطته بمشروع يطلع هنا.</p>') + (firms.length ? `<div class="head sec"><h2>شركات بدون مشروع</h2></div><div class="cards firms">${firms.map(companyCard).join('')}</div>` : '');
+      + (!isOn('files') ? '' : `<div class="head sec"><h2>ملفات بدون مشروع</h2><button type="button" class="sq" data-new="file">أضف ملف</button></div>` + (loose.length ? files(loose) : '<p class="calm">أي ملف ما ربطته بمشروع يطلع هنا.</p>')) + (firms.length ? `<div class="head sec"><h2>شركات بدون مشروع</h2></div><div class="cards firms">${firms.map(companyCard).join('')}</div>` : '');
   },
   ideas() {
     const l = [...data.ideas].sort((a, b) => (a.verdict === 'no') - (b.verdict === 'no') || String(b.created || b.received || '').localeCompare(String(a.created || a.received || '')));
     return head('صندوق الأفكار') + `<form class="inline" data-form="idea"><label for="newidea">فكرة جديدة</label><input id="newidea" type="text" autocomplete="off" enterkeyhint="done" placeholder="اكتبها مثل ما جت في بالك"><button class="go">احفظ</button></form>` + (l.length ? `<div class="cards">${l.map(ideaCard).join('')}</div>` : '<p class="calm">اكتب الفكرة بسرعة، وبعدين حوّلها لمشروع أو موعد أو ملاحظة.</p>');
   },
   review() {
-    const by = seg('وش تراجع', [['week', 'الأسبوع'], ['month', 'الشهر']], sumBy);
-    if (sumBy === 'month') return by + PG.month(mback);
+    const parts = [['week', 'الأسبوع'], ['month', 'الشهر']].filter(x => x[0] === 'week' || isOn('sumup')), now = parts.some(x => x[0] === sumBy) ? sumBy : 'week', by = parts.length > 1 ? seg('وش تراجع', parts, now) : '';
+    if (now === 'month') return by + PG.month(mback);
     const t = today(), a = plus(weekStart(t), 7 * back), z = plus(a, 6), end = z < t ? z : t, inside = d => !!d && d >= a && d <= z;
     const li = (left, title, sub) => `<li><div class="row"><small>${left}</small><span><strong>${esc(title)}</strong>${sub ? `<small>${esc(sub)}</small>` : ''}</span></div></li>`;
     const ul = l => `<ul class="list">${l.map(x => x[1]).join('')}</ul>`;
@@ -455,10 +482,10 @@ const V = {
     const wd = s => DAYS[D(s).getDay()];
     const did = [];
     for (let s = a; s <= end; s = plus(s, 1)) eventsOn(s).filter(e => !e.fixed && !e.until && over(e, s)).forEach(e => did.push([s, li(wd(s), e.title, KIND[kindOf(e)])]));
-    data.replies.filter(x => x.done && inside(x.doneAt)).forEach(x => did.push([x.doneAt, li(wd(x.doneAt), x.title, x.wait ? 'وصلك ردهم' : 'رديت' + (x.from ? ' على ' + x.from : ''))]));
-    data.projects.forEach(p => stepsOf(p).filter(x => x.done && inside(x.doneAt)).forEach(x => did.push([x.doneAt, li(wd(x.doneAt), x.t, 'من ' + p.title)])));
-    data.tasks.forEach(x => { const l = [...(x.history || []), x.done && x.doneAt].filter(inside); l.forEach(d => did.push([d, li(wd(d), x.title, 'مهمة')])); });
-    data.files.forEach(f => { const d = f.updated && iso(new Date(f.updated)); if (inside(d)) did.push([d, li(wd(d), f.name, 'ملف تحدّث')]); });
+    live('replies').filter(x => x.done && inside(x.doneAt)).forEach(x => did.push([x.doneAt, li(wd(x.doneAt), x.title, x.wait ? 'وصلك ردهم' : 'رديت' + (x.from ? ' على ' + x.from : ''))]));
+    live('projects').forEach(p => stepsOf(p).filter(x => x.done && inside(x.doneAt)).forEach(x => did.push([x.doneAt, li(wd(x.doneAt), x.t, 'من ' + p.title)])));
+    live('tasks').forEach(x => { const l = [...(x.history || []), x.done && x.doneAt].filter(inside); l.forEach(d => did.push([d, li(wd(d), x.title, 'مهمة')])); });
+    live('files').forEach(f => { const d = f.updated && iso(new Date(f.updated)); if (inside(d)) did.push([d, li(wd(d), f.name, 'ملف تحدّث')]); });
     const late = [];
     if (!back) {
       waiting().filter(x => x.due && x.due < t).forEach(x => late.push([x.due, li(dshort(x.due), x.title, x.from ? 'رد على ' + x.from : 'رد')]));
@@ -467,7 +494,7 @@ const V = {
       PG.todos().filter(x => x.due && x.due < t).forEach(x => late.push([x.due, li(dshort(x.due), x.title, x.step ? x.sub : 'مهمة')]));
     }
     // أيام التدريب من الأحد إلى الخميس اللي ما انكتب لها سجل
-    for (let s = a; s <= end; s = plus(s, 1)) if (s < t && D(s).getDay() < 5 && data.events.some(e => e.until && /تدريب/.test(e.title) && s >= e.date && s <= e.until) && !data.logs.some(l => l.date === s)) late.push([s, li(dshort(s), 'سجل التدريب ناقص', wd(s))]);
+    if (isOn('logs')) for (let s = a; s <= end; s = plus(s, 1)) if (s < t && D(s).getDay() < 5 && data.events.some(e => e.until && /تدريب/.test(e.title) && s >= e.date && s <= e.until) && !data.logs.some(l => l.date === s)) late.push([s, li(dshort(s), 'سجل التدريب ناقص', wd(s))]);
     const next = [];
     if (!back) for (let i = 1; i <= 7; i++) {
       const s = plus(t, i);
@@ -476,9 +503,9 @@ const V = {
       projectsOn(s).forEach(p => next.push([s, li(i === 1 ? 'بكرة' : dshort(s), p.title, 'تسليم مشروع')]));
       [...waiting(), ...awaiting()].filter(x => x.due === s).forEach(x => next.push([s, li(i === 1 ? 'بكرة' : dshort(s), x.title, x.wait ? 'متابعة' : 'رد')]));
     }
-    const logs = data.logs.filter(l => inside(l.date)), h = logs.reduce((n, l) => n + (+l.hours || 0), 0);
-    const habits = data.habits.map(x => { const n = inWeek(x, a), g = +x.goal || 7; return `<li><div class="row"><small>${n} من ${g}</small><span><strong>${esc(x.title)}</strong><div class="prog" role="img" aria-label="${n} من ${g}"><i style="width:${Math.min(1, n / g) * 100}%"></i></div></span></div></li>`; }).join('');
-    return by + `<div class="head"><h2>${back === 0 ? 'هالأسبوع' : back === -1 ? 'الأسبوع الماضي' : 'أسبوع ' + dshort(a)}</h2><button type="button" class="sq" data-back="-1">اللي قبله</button>${back ? '<button type="button" class="sq" data-back="1">اللي بعده</button>' : ''}</div><p class="hint">من ${dlong(a)} إلى ${dlong(z)}</p><div class="stats wide">${stat(did.length, 'خلصت', 'did')}${late.length || !back ? stat(late.length, late.length ? 'تأخر' : 'ما تأخر شي', 'late', late.length ? 'bad' : '') : ''}${back ? '' : stat(next.length, 'جايك', 'next')}</div><div class="cols"><div>${box('وش خلصت', did, 'ما انسجل شي خلص هالأسبوع.', 'did')}${back ? '' : box('وش جايك خلال 7 أيام', next, 'ما عندك شي الأسبوع الجاي.', 'next')}</div><div>${late.length || !back ? box('وش تأخر', late, 'ما عندك شي متأخر.', 'late') : ''}${habits ? `<section class="box"><h2>عاداتك</h2><ul class="list">${habits}</ul></section>` : ''}${logs.length ? `<section class="box"><h2>التدريب</h2><p class="calm">سجلت ${days(new Set(logs.map(l => l.date)).size)}${h ? '، مجموعها ' + hours(h) : ''}.</p></section>` : ''}</div></div>${trends()}`;
+    const logs = live('logs').filter(l => inside(l.date)), h = logs.reduce((n, l) => n + (+l.hours || 0), 0);
+    const habits = live('habits').map(x => { const n = inWeek(x, a), g = +x.goal || 7; return `<li><div class="row"><small>${n} من ${g}</small><span><strong>${esc(x.title)}</strong><div class="prog" role="img" aria-label="${n} من ${g}"><i style="width:${Math.min(1, n / g) * 100}%"></i></div></span></div></li>`; }).join('');
+    return by + `<div class="head"><h2>${back === 0 ? 'هالأسبوع' : back === -1 ? 'الأسبوع الماضي' : 'أسبوع ' + dshort(a)}</h2><button type="button" class="sq" data-back="-1">اللي قبله</button>${back ? '<button type="button" class="sq" data-back="1">اللي بعده</button>' : ''}</div><p class="hint">من ${dlong(a)} إلى ${dlong(z)}</p><div class="stats wide">${stat(did.length, 'خلصت', 'did')}${late.length || !back ? stat(late.length, late.length ? 'تأخر' : 'ما تأخر شي', 'late', late.length ? 'bad' : '') : ''}${back ? '' : stat(next.length, 'جايك', 'next')}</div><div class="cols"><div>${box('وش خلصت', did, 'ما انسجل شي خلص هالأسبوع.', 'did')}${back ? '' : box('وش جايك خلال 7 أيام', next, 'ما عندك شي الأسبوع الجاي.', 'next')}</div><div>${late.length || !back ? box('وش تأخر', late, 'ما عندك شي متأخر.', 'late') : ''}${habits ? `<section class="box"><h2>عاداتك</h2><ul class="list">${habits}</ul></section>` : ''}${logs.length ? `<section class="box"><h2>التدريب</h2><p class="calm">سجلت ${days(new Set(logs.map(l => l.date)).size)}${h ? '، مجموعها ' + hours(h) : ''}.</p></section>` : ''}</div></div>${isOn('trends') ? trends() : ''}`;
   },
   habits() {
     return head('عاداتي') + (data.habits.length ? `<p class="hint">كل عادة تضيفها تظهر لك كل يوم لين تحذفها من "تعديل".</p><div class="cards wide">${data.habits.map(habitCard).join('')}</div>` : empty('أضف العادة مرة وحدة، وتظهر لك كل يوم لين تحذفها.', 'habit'));
@@ -491,31 +518,32 @@ const V = {
     const [big, sub] = !per ? [] : on < 1 ? [1 - on, (1 - on > 10 ? 'يوم' : 'أيام') + ' ويبدأ'] : [len - on + 1, (len - on + 1 > 10 ? 'يوم' : 'أيام') + ' وينتهي'];
     return `<div class="head"><h2>سجل التدريب</h2>${data.logs.some(l => l.date === t) ? '' : `<button type="button" class="go" data-new="log" data-on="${t}">سجّل اليوم</button>`}</div>
 <div class="stats"><div><b>${n}</b><small>${n > 10 ? 'يوم مسجل' : 'أيام مسجلة'}</small></div><div><b>${Math.round(total * 10) / 10}</b><small>ساعة</small></div>${per ? `<div><b>${big}</b><small>${sub}</small></div>` : ''}</div>${per && on > 0 ? `<div class="prog" role="img" aria-label="مضى ${on} من ${len} يوم"><i style="width:${on / len * 100}%"></i></div>` : ''}
-<details class="kit"><summary>التقرير والعرض</summary><div class="acts"><button type="button" class="sq" id="report">تقرير للطباعة</button><button type="button" class="sq" id="copylog">انسخ النص</button></div><div class="tools"><section><h3>الصياغة الرسمية</h3><p class="calm">تنحفظ جنب كلامك، وكلامك يبقى مثل ما كتبته.</p><div class="acts"><button type="button" class="sq" id="copyformal">1. انسخ لكلاود</button><button type="button" class="sq" id="pasteformal">2. الصق الصياغة</button></div></section><section><h3>العرض الختامي</h3><p class="calm">كلاود يسوي منه عرض PowerPoint لحاله، بدون ما يغير سجلك.</p><div class="acts"><button type="button" class="sq" id="copydeck">انسخ لكلاود</button></div></section><section><h3>السيرة ولينكدإن</h3><p class="calm">كلاود يطلع من سجلك نقاط للسيرة أو منشور عن تدريبك، بالعربي والإنجليزي.</p><div class="acts"><button type="button" class="sq" id="copycv">انسخ لنقاط السيرة</button><button type="button" class="sq" id="copystory">انسخ للمنشور</button></div></section></div></details>
-${list.some(l => l.formal) ? `<div class="kinds switch" role="group" aria-label="وش تعرض"><button type="button" data-words="mine" aria-pressed="${!showFormal}">كلامي</button><button type="button" data-words="formal" aria-pressed="${showFormal}">الصياغة الرسمية</button></div>` : ''}` + Object.entries(weeks).map(([w, l]) => `<h3 class="group">أسبوع ${dshort(w)}</h3><div class="cards wide">${l.map(logCard).join('')}</div>`).join('');
+${['report', 'formal', 'deck', 'cv'].some(isOn) ? `<details class="kit"><summary>التقرير والعرض</summary>${isOn('report') ? '<div class="acts"><button type="button" class="sq" id="report">تقرير للطباعة</button><button type="button" class="sq" id="copylog">انسخ النص</button></div>' : ''}<div class="tools">${isOn('formal') ? '<section><h3>الصياغة الرسمية</h3><p class="calm">تنحفظ جنب كلامك، وكلامك يبقى مثل ما كتبته.</p><div class="acts"><button type="button" class="sq" id="copyformal">1. انسخ لكلاود</button><button type="button" class="sq" id="pasteformal">2. الصق الصياغة</button></div></section>' : ''}${isOn('deck') ? '<section><h3>العرض الختامي</h3><p class="calm">كلاود يسوي منه عرض PowerPoint لحاله، بدون ما يغير سجلك.</p><div class="acts"><button type="button" class="sq" id="copydeck">انسخ لكلاود</button></div></section>' : ''}${isOn('cv') ? '<section><h3>السيرة ولينكدإن</h3><p class="calm">كلاود يطلع من سجلك نقاط للسيرة أو منشور عن تدريبك، بالعربي والإنجليزي.</p><div class="acts"><button type="button" class="sq" id="copycv">انسخ لنقاط السيرة</button><button type="button" class="sq" id="copystory">انسخ للمنشور</button></div></section>' : ''}</div></details>` : ''}
+${isOn('formal') && list.some(l => l.formal) ? `<div class="kinds switch" role="group" aria-label="وش تعرض"><button type="button" data-words="mine" aria-pressed="${!showFormal}">كلامي</button><button type="button" data-words="formal" aria-pressed="${showFormal}">الصياغة الرسمية</button></div>` : ''}` + Object.entries(weeks).map(([w, l]) => `<h3 class="group">أسبوع ${dshort(w)}</h3><div class="cards wide">${l.map(logCard).join('')}</div>`).join('');
   },
-  prefs() {
-    return head('الإعدادات') + updateBox() + alertsBox() + roadBox() + carBox() + lookBox() + `<section class="box"><h3>لون الموقع</h3><div class="swatches">${Object.entries(SHADES).map(([c, t]) => `<button type="button" class="swatch" data-shade="${c}" aria-pressed="${c === shade()}"><i class="dot a-${c}"></i>${t}</button>`).join('')}</div></section>
-<section class="box"><h3>تصنيفاتي</h3><p class="calm">تختارها لأي موعد أو ملاحظة، ولونها يطلع في التقويم.</p>${data.cats.length ? `<div class="swatches">${data.cats.map(c => btn('cats', c.id, 'swatch', `<i class="dot ${tint(c.color)}"></i>${esc(c.name)}`)).join('')}</div>` : ''}<button type="button" class="sq" data-new="cat">أضف تصنيف</button></section>`
-      + `<section class="box"><h3>وش يطلع في تقويمك</h3><p class="calm">تطلع في التقويم وفي يومك، وتذكيراتها مثل باقي مواعيدك.${feed.checked ? ' آخر تحديث لجدول المباريات ' + dshort(feed.checked) + '.' : ''}</p>${[['islam', 'المناسبات الإسلامية'], ['match', 'مباريات النصر']].map(([k, t]) => `<label class="chk"><input type="checkbox" data-show="${k}"${shows(k) ? ' checked' : ''}><span>${t}</span></label>`).join('')}</section>`
+  fresh: id => NEWER.page(id, how),
+  prefs(id) {
+    if (id === 'mine') return features({ esc, icon, stick, is: isOn }, data.prefs, unfolded);
+    return head('الإعدادات') + `<section class="box"><a class="mine" href="#prefs/mine">${stick('prefs')}<span><strong>مزاياي</strong><small>${running(isOn)} من ${TOTAL} شغالة. أخفِ اللي ما تحتاجه الحين، وترجعه متى ما تبي.</small></span>${icon('go')}</a></section>` + updateBox() + alertsBox() + roadBox() + carBox() + lookBox() + `<section class="box"><h3>لون الموقع</h3><div class="swatches">${Object.entries(SHADES).map(([c, t]) => `<button type="button" class="swatch" data-shade="${c}" aria-pressed="${c === shade()}"><i class="dot a-${c}"></i>${t}</button>`).join('')}</div></section>
+${!isOn('cats') ? '' : `<section class="box"><h3>تصنيفاتي</h3><p class="calm">تختارها لأي موعد أو ملاحظة، ولونها يطلع في التقويم.</p>${data.cats.length ? `<div class="swatches">${data.cats.map(c => btn('cats', c.id, 'swatch', `<i class="dot ${tint(c.color)}"></i>${esc(c.name)}`)).join('')}</div>` : ''}<button type="button" class="sq" data-new="cat">أضف تصنيف</button></section>`}`
       + (DEMO ? '' : PG.devices(devicesNow(), me)) + `<section class="box"><h3>سلة المحذوفات</h3><p class="calm">أي شي تحذفه يبقى فيها ${PG.KEEP} يوم وترجعه بضغطة.</p><a class="sq" href="#trash">افتح السلة${binNow().length ? ` (${binNow().length})` : ''}</a></section>`
       + backupBox()
       + (canInstall() ? `<section class="box"><h3>ثبّته كتطبيق</h3>${installer ? '<p class="calm">يطلع لك مع تطبيقاتك ويفتح بدون شريط المتصفح.</p><button type="button" class="go" id="install">ثبّت</button>' : `<p class="calm">${isApple() ? 'افتح الموقع في Safari، اضغط زر المشاركة، ثم "إضافة إلى الشاشة الرئيسية".' : 'من جوالك: في iPhone افتحه في Safari، اضغط زر المشاركة ثم "إضافة إلى الشاشة الرئيسية". في أندرويد افتحه في Chrome، ومن القائمة اختر "تثبيت التطبيق".'} أول مرة تفتحه من الأيقونة ادخل برمزك وعلّم على "خلني داخل".</p>`}</section>` : '');
   },
   news(id) {
-    const l = data.links.filter(isNews).sort((a, b) => String(b.received || b.created || '').localeCompare(String(a.received || a.created || '')));
-    return NEWS.page(id) + (alerts().news || DEMO || !remind ? '' : '<p class="calm"><a class="lnk" href="#prefs">فعّل إشعار لما تجهز الأخبار</a></p>') + NEWS.archive(id) + `<div class="head sec"><h2>أخبار حفظتها</h2></div><form class="inline" data-form="news"><label for="newsq">ابحث عن خبر</label><input id="newsq" type="text" autocomplete="off" enterkeyhint="search" placeholder="اكتب الموضوع اللي تبي أخباره"><button class="go">ابحث</button></form><p class="calm">البحث عن موضوع معين يفتح لك محادثة مع كلاود.${mychat ? ` وإذا تبي تحفظ الخبر هنا بضغطة، ابحث من <a href="${esc(config.chat.url)}" target="_blank" rel="noopener">محادثة يومي</a>.` : ''}</p>` + (l.length ? `<div class="cards">${l.map(linkCard).join('')}</div>` : '<div class="empty">' + icon('news') + '<p>ما حفظت أخبار للحين.</p></div>');
+    const l = live('links').filter(isNews).sort((a, b) => String(b.received || b.created || '').localeCompare(String(a.received || a.created || '')));
+    return NEWS.page(id) + (alerts().news || DEMO || !remind || !isOn('newsping') ? '' : '<p class="calm"><a class="lnk" href="#prefs">فعّل إشعار لما تجهز الأخبار</a></p>') + (isOn('archive') ? NEWS.archive(id) : '') + (!isOn('saved') ? '' : `<div class="head sec"><h2>أخبار حفظتها</h2></div><form class="inline" data-form="news"><label for="newsq">ابحث عن خبر</label><input id="newsq" type="text" autocomplete="off" enterkeyhint="search" placeholder="اكتب الموضوع اللي تبي أخباره"><button class="go">ابحث</button></form><p class="calm">البحث عن موضوع معين يفتح لك محادثة مع كلاود.${mychat ? ` وإذا تبي تحفظ الخبر هنا بضغطة، ابحث من <a href="${esc(config.chat.url)}" target="_blank" rel="noopener">محادثة يومي</a>.` : ''}</p>` + (l.length ? `<div class="cards">${l.map(linkCard).join('')}</div>` : '<div class="empty">' + icon('news') + '<p>ما حفظت أخبار للحين.</p></div>'));
   },
   calendar() {
-    const by = seg('شكل التقويم', [['month', 'شهر'], ['hours', 'بالساعات']], calBy);
-    if (calBy === 'hours') return `<div class="head"><h2>${MON[+sel.slice(5, 7) - 1]}</h2>${by}<span class="trio"><button type="button" class="sq" data-mv="-1">السابق</button><button type="button" class="sq" data-mv="0">اليوم</button><button type="button" class="sq" data-mv="1">التالي</button></span></div>` + PG.hours(sel, wide());
+    const by = views().length > 1 ? seg('شكل التقويم', views(), calNow()) : '';
+    if (calNow() === 'hours') return `<div class="head"><h2>${MON[+sel.slice(5, 7) - 1]}</h2>${by}<span class="trio"><button type="button" class="sq" data-mv="-1">السابق</button><button type="button" class="sq" data-mv="0">اليوم</button><button type="button" class="sq" data-mv="1">التالي</button></span></div>` + PG.hours(sel, wide());
     const [y, m] = ym.split('-').map(Number), first = new Date(y, m - 1, 1), start = plus(iso(first), -first.getDay()), t = today();
     const cells = Math.ceil((first.getDay() + new Date(y, m, 0).getDate()) / 7) * 7;
     let grid = DAYS.map(d => `<div class="dow">${d.replace('ال', '')}</div>`).join('');
     for (let i = 0; i < cells; i++) grid += dayCell(plus(start, i));
     const list = [...eventsOn(sel).map(e => [e.time || '', eventRow(e)]), ...classesOn(D(sel).getDay()).map(c => [c.start || '', classRow(c)]), ...projectsOn(sel).map(p => ['', projectRow(p)]), ...PG.todos().filter(x => x.due === sel).map(x => ['', todoLine(x)]), ...repliesOn(sel).map(r => ['~', replyRow(r)])].sort((a, b) => a[0].localeCompare(b[0])).map(x => x[1]).join('');
     const month = fixed().filter(e => e.date.slice(0, 7) === ym).sort((a, b) => a.date.localeCompare(b.date) || byTime(a, b));
-    return `<div class="cal"><section><div class="head"><h2>${MON[m - 1]} ${y}</h2>${by}<span class="trio"><button type="button" class="sq" data-mv="-1">السابق</button><button type="button" class="sq" data-mv="0">اليوم</button><button type="button" class="sq" data-mv="1">التالي</button></span></div><div class="grid" id="grid">${grid}</div>${month.length ? `<h3 class="group">مناسبات ومباريات الشهر</h3><ul class="list">${month.map(e => eventRow(e, DAYS[D(e.date).getDay()] + ' ' + D(e.date).getDate())).join('')}</ul>` : ''}</section><section><h3>${dlong(sel)}</h3><small>${away(diff(t, sel))}</small>${list ? `<ul class="list">${list}</ul>` : '<p style="padding-block:14px">ما عندك شي في هذا اليوم.</p>'}<button type="button" class="sq" style="margin-top:12px" data-new="appt" data-on="${sel}">إضافة في هذا اليوم</button></section></div>`;
+    return `<div class="cal"><section><div class="head"><h2>${MON[m - 1]} ${y}</h2>${by}<span class="trio"><button type="button" class="sq" data-mv="-1">السابق</button><button type="button" class="sq" data-mv="0">اليوم</button><button type="button" class="sq" data-mv="1">التالي</button></span></div><div class="grid" id="grid">${grid}</div>${month.length ? `<h3 class="group">مناسبات الشهر</h3><ul class="list">${month.map(e => eventRow(e, DAYS[D(e.date).getDay()] + ' ' + D(e.date).getDate())).join('')}</ul>` : ''}</section><section><h3>${dlong(sel)}</h3><small>${away(diff(t, sel))}</small>${list ? `<ul class="list">${list}</ul>` : '<p style="padding-block:14px">ما عندك شي في هذا اليوم.</p>'}<button type="button" class="sq" style="margin-top:12px" data-new="appt" data-on="${sel}">إضافة في هذا اليوم</button></section></div>`;
   },
   meet(id) {
     const e = data.events.find(x => x.id === id);
@@ -532,8 +560,8 @@ ${list.some(l => l.formal) ? `<div class="kinds switch" role="group" aria-label=
     return h + (day ? '</ul>' : '') + past('اللي فات', old, e => eventRow(e, dlong(e.date)));
   },
   replies() {
-    const w = waiting(), a = awaiting(), done = data.replies.filter(r => r.done).sort((a, b) => String(b.received || b.due).localeCompare(String(a.received || a.due)));
-    return head('تنتظر ردك') + (w.length ? `<div class="cards">${w.map(replyCard).join('')}</div>` : empty('ما فيه أحد ينتظر ردك.', 'reply')) + '<div style="height:32px"></div>' + head('أنتظر ردهم') + (a.length ? `<div class="cards">${a.map(replyCard).join('')}</div>` : empty('ما تنتظر رد من أحد.', 'wait')) + past('خلصت', done, r => replyRow(r, r.received ? dlong(iso(new Date(r.received))) : ''));
+    const w = waiting(), a = awaiting(), done = data.replies.filter(r => r.done && (!r.wait || isOn('await'))).sort((a, b) => String(b.received || b.due).localeCompare(String(a.received || a.due)));
+    return head('تنتظر ردك') + (w.length ? `<div class="cards">${w.map(replyCard).join('')}</div>` : empty('ما فيه أحد ينتظر ردك.', 'reply')) + (!isOn('await') ? '' : '<div style="height:32px"></div>' + head('أنتظر ردهم') + (a.length ? `<div class="cards">${a.map(replyCard).join('')}</div>` : empty('ما تنتظر رد من أحد.', 'wait'))) + past('خلصت', done, r => replyRow(r, r.received ? dlong(iso(new Date(r.received))) : ''));
   },
   people(id) {
     const p = id && data.people.find(x => x.id === id);
@@ -563,15 +591,15 @@ ${list.some(l => l.formal) ? `<div class="kinds switch" role="group" aria-label=
     return head('ملاحظاتي') + (n.length ? `<div class="cards">${n.map(noteCard).join('')}</div>` : empty('ما كتبت ملاحظات للحين.', 'note'));
   },
   music(id) {
-    const mix = id && data.mixes.find(x => x.id === id);
+    const mix = id && isOn('mixes') && data.mixes.find(x => x.id === id);
     if (mix) return mixPage(mix);
-    const all = songs(), mixes = [...data.mixes].sort((a, b) => AR.compare(String(a.title), String(b.title))), own = all.filter(plays), apps = all.filter(t => !plays(t));
-    return head('الأغاني') + `<div class="feed"><button type="button" class="go" id="upload">${icon('upload')}ارفع من جهازك</button><form class="inline" data-form="song"><label for="newsong">رابط أغنية</label><input id="newsong" type="text" inputmode="url" dir="ltr" autocomplete="off" enterkeyhint="go" placeholder="https://"><button class="sq">أضف الرابط</button></form></div>
-<p class="calm">الملفات تنحفظ في هذا الجهاز فقط، والروابط تطلع لك في كل أجهزتك.</p>`
-      + (all.length || mixes.length ? `<div class="head sec"><h2>البلاي ليست</h2><button type="button" class="sq" data-new="mix">بلاي ليست جديدة</button></div>` + (mixes.length ? `<ul class="songs">${mixes.map(mixRow).join('')}</ul>` : '<p class="calm">اختر أغاني وحطها مع بعض، وتشتغل وتتكرر لين توقفها.</p>') : '')
+    const all = songs(), mixes = [...data.mixes].sort((a, b) => AR.compare(String(a.title), String(b.title))), own = all.filter(plays), apps = isOn('songlinks') ? all.filter(t => !plays(t)) : [];
+    return head('الأغاني') + `<div class="feed"><button type="button" class="go" id="upload">${icon('upload')}ارفع من جهازك</button>${!isOn('songlinks') ? '' : `<form class="inline" data-form="song"><label for="newsong">رابط أغنية</label><input id="newsong" type="text" inputmode="url" dir="ltr" autocomplete="off" enterkeyhint="go" placeholder="https://"><button class="sq">أضف الرابط</button></form>`}</div>
+<p class="calm">الملفات تنحفظ في هذا الجهاز فقط${isOn('songlinks') ? '، والروابط تطلع لك في كل أجهزتك' : ''}.</p>`
+      + (isOn('mixes') && (all.length || mixes.length) ? `<div class="head sec"><h2>البلاي ليست</h2><button type="button" class="sq" data-new="mix">بلاي ليست جديدة</button></div>` + (mixes.length ? `<ul class="songs">${mixes.map(mixRow).join('')}</ul>` : '<p class="calm">اختر أغاني وحطها مع بعض، وتشتغل وتتكرر لين توقفها.</p>') : '')
       + (own.length ? `<div class="head sec"><h2>أغانيك</h2><button type="button" class="go" id="playall">شغّل الكل</button></div>${M.safe === false && isApple() && canInstall() ? `<p class="calm">الآيفون ممكن يمسح ملفاتك لو ما فتحت يومي 7 أيام. <a class="lnk" href="#prefs">ثبّته كتطبيق</a> وارفعها منه، وتبقى عندك.</p>` : ''}<ul class="songs">${own.map(t => songRow(t)).join('')}</ul>` : '')
       + (apps.length ? `<div class="head sec"><h2>من التطبيقات</h2></div><ul class="songs">${apps.map(t => songRow(t)).join('')}</ul>` : '')
-      + (all.length ? '' : `<div class="empty">${icon('music')}<p>ما أضفت أغاني للحين. ارفع ملف من جهازك، أو الصق رابط من YouTube أو Spotify أو Apple Music أو SoundCloud.</p></div>`);
+      + (all.length ? '' : `<div class="empty">${icon('music')}<p>ما أضفت أغاني للحين. ارفع ملف من جهازك${isOn('songlinks') ? '، أو الصق رابط من YouTube أو Spotify أو Apple Music أو SoundCloud' : ''}.</p></div>`);
   },
   links() {
     const own = data.links.filter(l => !isNews(l));
@@ -598,10 +626,10 @@ function mixPage(m) {
 const columns = (label, l, tone, top) => { const max = Math.max(top || 0, ...l.map(x => x[1]), 1); return `<div class="chart ${tone}" role="img" aria-label="${esc(label + ': ' + l.map(x => x[2]).join('، '))}">${top ? `<i class="goal" style="bottom:calc(22px + (100% - 44px)*${top / max})"></i>` : ''}${l.map(([t, n, full]) => `<div title="${esc(full)}"><b>${n || ''}</b><i style="height:calc((100% - 44px)*${n / max})"></i><small>${t}</small></div>`).join('')}</div>`; };
 function trends() {
   const sum = {}, now = weekStart(today());
-  data.logs.forEach(l => { if (l.date && +l.hours) { const w = weekStart(l.date); sum[w] = (sum[w] || 0) + +l.hours; } });
-  const first = data.logs.map(l => l.date).filter(Boolean).sort()[0], train = [];
+  live('logs').forEach(l => { if (l.date && +l.hours) { const w = weekStart(l.date); sum[w] = (sum[w] || 0) + +l.hours; } });
+  const first = live('logs').map(l => l.date).filter(Boolean).sort()[0], train = [];
   if (first && Object.keys(sum).length) for (let w = weekStart(first), i = 1, end = Object.keys(sum).sort().at(-1); w <= end; w = plus(w, 7), i++) train.push([i, Math.round((sum[w] || 0) * 10) / 10, `الأسبوع ${i} (${dshort(w)}) ${hours(sum[w] || 0)}`]);
-  const habits = data.habits.map(h => {
+  const habits = live('habits').map(h => {
     const start = [...(h.done || [])].sort()[0], l = [], goal = +h.goal || 7;
     if (!start) return '';
     for (let i = 7; i >= 0; i--) { const w = plus(now, -7 * i); if (w >= weekStart(start)) { const n = inWeek(h, w); l.push([D(w).getDate() + '/' + (D(w).getMonth() + 1), n, `أسبوع ${dshort(w)} ${n} من ${goal}`]); } }
@@ -622,28 +650,28 @@ function paceOf(p) {
 const planBar = p => {
   const { all, done, late, at, dated } = paceOf(p), open = all.some(x => !x.done);
   if (!all.length) return bar(p);
-  const say = !dated || p.state === 'done' || !open ? '' : late ? `<section class="pace">${icon('warn')}<span><strong>متأخر ${stepsText(late)} عن خطتك</strong><small>المفروض تكون خلصت ${done + late}، وخلصت ${done}</small></span></section>` : `<section class="pace ok">${icon('habits')}<span><strong>ماشي على خطتك</strong></span></section>`;
+  const say = !isOn('pace') || !dated || p.state === 'done' || !open ? '' : late ? `<section class="pace">${icon('warn')}<span><strong>متأخر ${stepsText(late)} عن خطتك</strong><small>المفروض تكون خلصت ${done + late}، وخلصت ${done}</small></span></section>` : `<section class="pace ok">${icon('habits')}<span><strong>ماشي على خطتك</strong></span></section>`;
   return say + `<div class="prog plan${dated && at != null && open ? ' dated' : ''}" role="img" aria-label="خلص ${done} من ${all.length}"><i style="width:${done / all.length * 100}%"></i>${dated && at != null && open ? `<b style="inset-inline-start:${Math.round(at)}%"><small>اليوم</small></b>` : ''}</div><small>${done} من ${all.length} خطوات</small>`;
 };
 const stepRow = (x, i, id) => { const late = !x.done && x.due && x.due < today(); return `<li${late ? ' class="late"' : ''}><button type="button" class="tick c-green" data-step="${i}" data-pid="${id}" aria-pressed="${!!x.done}" aria-label="${esc(x.t)}">${x.done ? icon('habits') : ''}</button><button type="button" class="body" data-stepedit="${i}" data-pid="${id}"><strong${x.done ? ' class="did"' : ''}>${esc(x.t)}</strong>${x.due ? `<small>${dshort(x.due)}${late ? '، فات ' + away(diff(today(), x.due)) : ''}</small>` : ''}</button><button type="button" class="x" data-unstep="${i}" data-pid="${id}" aria-label="احذف خطوة ${esc(x.t)}">${icon('close')}</button></li>`; };
 function project(p) {
   const all = stepsOf(p), ev = coming().filter(x => x.e.project === p.id), old = inProject('events', p.id).filter(e => !nextOf(e)), notes = inProject('notes', p.id), links = inProject('links', p.id), docs = inProject('files', p.id), firms = inProject('companies', p.id), id = esc(p.id), nx = all.findIndex(x => !x.done);
   const sec = (title, type, body) => `<section class="box"><div class="head"><h2>${title}</h2><button type="button" class="sq" data-new="${type}" data-project="${id}">أضف ${TYPES[type]}</button></div>${body}</section>`;
-  return `<a class="lnk up" href="#projects">كل المشاريع</a><div class="head"><h2>${esc(p.title)}</h2>${btn('projects', p.id, 'sq', 'تعديل')}<button type="button" class="sq" data-claude="${id}">انسخ لكلاود</button></div>
-<p class="hint">${[catTag(p), p.state && p.state !== 'active' ? STATE[p.state] : '', p.due ? dlong(p.due) + '، ' + dueNote(p) : '', p.people ? 'مع ' + esc(p.people) : ''].filter(Boolean).join('، ')}</p>${p.about ? `<p class="about">${rich(p.about)}</p>` : ''}${finished(p) ? `<section class="up-next"><div><small>خلصت المشروع</small><strong>اكتب عنه في لينكدإن</strong></div><button type="button" class="go" data-post="${id}">${p.post?.text ? 'افتح المنشور' : 'اكتب المنشور'}</button></section>` : nx < 0 || p.state === 'done' ? '' : `<section class="up-next"><div><small>الخطوة الجاية</small><strong>${esc(all[nx].t)}</strong></div><button type="button" class="go" data-step="${nx}" data-pid="${id}">خلصتها</button></section>`}
-<div class="cols"><div><section class="box"><h2>الخطوات</h2>${planBar(p)}${all.length ? '' : `<div class="plans"><span>ابدأ بقالب</span>${Object.entries(PLANS).map(([k, x]) => `<button type="button" data-fill="${k}" data-pid="${id}">${x[0]}</button>`).join('')}</div>`}<ul class="steps">${all.map((x, i) => stepRow(x, i, id)).join('')}</ul>${nx >= 0 && p.state !== 'done' ? p.due > today() ? `<p class="spread"><button type="button" class="sq" data-spread="${id}">${all.some(x => !x.done && x.due) ? 'وزّع الباقي على الأيام اللي بقت' : 'وزّع الخطوات على الأيام'}</button></p>` : p.due ? '' : '<p class="calm">حط للمشروع موعد تسليم من "تعديل"، وتقدر توزع خطواته على الأيام بضغطة.</p>' : ''}<form class="inline" data-form="step" data-pid="${id}"><label for="newstep">خطوة جديدة</label><input id="newstep" type="text" autocomplete="off" enterkeyhint="done" placeholder="اكتب الخطوة هنا"><button class="sq">أضف</button></form></section>
-${firms.length || p.plan0 === 'value' ? sec('الشركات', 'company', firms.length ? `<div class="cards firms">${firms.map(companyCard).join('')}</div>` : '<p class="calm">اكتب أرقام قوائم الشركة، والموقع يحسب نسبها ويوضح معناها.</p>') : ''}
-${sec('الملفات', 'file', (web(p.folder) ? `<p class="calm"><a href="${esc(p.folder)}" target="_blank" rel="noopener">افتح مجلد المشروع في Drive</a></p>` : '') + (docs.length ? files(docs) : '<p class="calm">ملفات المشروع تطلع هنا، ومنها اللي نشتغل عليه في كلاود.</p>'))}</div>
-<div>${sec('المواعيد', 'appt', ev.length ? `<ul class="list">${ev.map(({ e, s }) => eventRow(e, dshort(s))).join('')}</ul>` : '<p class="calm">ما فيه مواعيد جاية لهذا المشروع.</p>')}${past('مواعيد فاتت', old, e => eventRow(e, dshort(e.date)))}${sec('الملاحظات', 'note', notes.length ? `<div class="cards">${notes.map(noteCard).join('')}</div>` : '')}${sec('الروابط', 'link', links.length ? `<div class="cards">${links.map(linkCard).join('')}</div>` : '')}${firms.length || p.plan0 === 'value' ? '' : `<button type="button" class="sq" data-new="company" data-project="${id}">أضف بطاقة شركة</button>`}${finished(p) ? '' : `<section class="box"><h2>منشور لينكدإن</h2><p class="calm">ينكتب من بيانات المشروع وخطواته اللي خلصتها، وتعدله قبل ما تنسخه.</p><button type="button" class="sq" data-post="${id}">${p.post?.text ? 'افتح المنشور' : 'اكتب المنشور'}</button></section>`}</div></div>`;
+  return `<a class="lnk up" href="#projects">كل المشاريع</a><div class="head"><h2>${esc(p.title)}</h2>${btn('projects', p.id, 'sq', 'تعديل')}${isOn('pcopy') ? `<button type="button" class="sq" data-claude="${id}">انسخ لكلاود</button>` : ''}</div>
+<p class="hint">${[catTag(p), p.state && p.state !== 'active' ? STATE[p.state] : '', p.due ? dlong(p.due) + '، ' + dueNote(p) : '', p.people ? 'مع ' + esc(p.people) : ''].filter(Boolean).join('، ')}</p>${p.about ? `<p class="about">${rich(p.about)}</p>` : ''}${finished(p) ? !isOn('post') ? '' : `<section class="up-next"><div><small>خلصت المشروع</small><strong>اكتب عنه في لينكدإن</strong></div><button type="button" class="go" data-post="${id}">${p.post?.text ? 'افتح المنشور' : 'اكتب المنشور'}</button></section>` : nx < 0 || p.state === 'done' ? '' : `<section class="up-next"><div><small>الخطوة الجاية</small><strong>${esc(all[nx].t)}</strong></div><button type="button" class="go" data-step="${nx}" data-pid="${id}">خلصتها</button></section>`}
+<div class="cols"><div><section class="box"><h2>الخطوات</h2>${planBar(p)}${all.length || !isOn('plans') ? '' : `<div class="plans"><span>ابدأ بقالب</span>${Object.entries(PLANS).map(([k, x]) => `<button type="button" data-fill="${k}" data-pid="${id}">${x[0]}</button>`).join('')}</div>`}<ul class="steps">${all.map((x, i) => stepRow(x, i, id)).join('')}</ul>${nx >= 0 && p.state !== 'done' && isOn('spread') ? p.due > today() ? `<p class="spread"><button type="button" class="sq" data-spread="${id}">${all.some(x => !x.done && x.due) ? 'وزّع الباقي على الأيام اللي بقت' : 'وزّع الخطوات على الأيام'}</button></p>` : p.due ? '' : '<p class="calm">حط للمشروع موعد تسليم من "تعديل"، وتقدر توزع خطواته على الأيام بضغطة.</p>' : ''}<form class="inline" data-form="step" data-pid="${id}"><label for="newstep">خطوة جديدة</label><input id="newstep" type="text" autocomplete="off" enterkeyhint="done" placeholder="اكتب الخطوة هنا"><button class="sq">أضف</button></form></section>
+${isOn('firms') && (firms.length || p.plan0 === 'value') ? sec('الشركات', 'company', firms.length ? `<div class="cards firms">${firms.map(companyCard).join('')}</div>` : '<p class="calm">اكتب أرقام قوائم الشركة، والموقع يحسب نسبها ويوضح معناها.</p>') : ''}
+${!isOn('files') ? '' : sec('الملفات', 'file', (web(p.folder) ? `<p class="calm"><a href="${esc(p.folder)}" target="_blank" rel="noopener">افتح مجلد المشروع في Drive</a></p>` : '') + (docs.length ? files(docs) : '<p class="calm">ملفات المشروع تطلع هنا، ومنها اللي نشتغل عليه في كلاود.</p>'))}</div>
+<div>${sec('المواعيد', 'appt', ev.length ? `<ul class="list">${ev.map(({ e, s }) => eventRow(e, dshort(s))).join('')}</ul>` : '<p class="calm">ما فيه مواعيد جاية لهذا المشروع.</p>')}${past('مواعيد فاتت', old, e => eventRow(e, dshort(e.date)))}${!isOn('notes') ? '' : sec('الملاحظات', 'note', notes.length ? `<div class="cards">${notes.map(noteCard).join('')}</div>` : '')}${!isOn('links') ? '' : sec('الروابط', 'link', links.length ? `<div class="cards">${links.map(linkCard).join('')}</div>` : '')}${!isOn('firms') || firms.length || p.plan0 === 'value' ? '' : `<button type="button" class="sq" data-new="company" data-project="${id}">أضف بطاقة شركة</button>`}${finished(p) || !isOn('post') ? '' : `<section class="box"><h2>منشور لينكدإن</h2><p class="calm">ينكتب من بيانات المشروع وخطواته اللي خلصتها، وتعدله قبل ما تنسخه.</p><button type="button" class="sq" data-post="${id}">${p.post?.text ? 'افتح المنشور' : 'اكتب المنشور'}</button></section>`}</div></div>`;
 }
 
 /* ورقة الاجتماع: كل شي عندك عن الموعد في صفحة وحدة */
 const pointsOf = e => Array.isArray(e.points) ? e.points : [];
-const whoOf = e => namesOf(e).map(name => data.people.find(p => isWith(p, name)) || { name });
+const whoOf = e => namesOf(e).map(name => live('people').find(p => isWith(p, name)) || { name });
 // ملاحظات وأفكار فيها اسم الشخص، أو تتبع نفس المشروع
 function around(e, who) {
   const p = projOf(e), keys = [...who.map(x => x.name), p?.title].map(norm).filter(x => x.length > 2), says = x => { const t = norm(x); return keys.some(k => t.includes(k)); };
-  return { notes: data.notes.filter(n => e.project && n.project === e.project || says(`${n.title || ''} ${n.body}`)).slice(0, 4), ideas: data.ideas.filter(i => i.verdict !== 'no' && says(i.body)).slice(0, 4) };
+  return { notes: live('notes').filter(n => e.project && n.project === e.project || says(`${n.title || ''} ${n.body}`)).slice(0, 4), ideas: live('ideas').filter(i => i.verdict !== 'no' && says(i.body)).slice(0, 4) };
 }
 const openWith = who => who.flatMap(p => between(p).replies);
 function prepOf(e) {
@@ -667,39 +695,39 @@ function meet(e) {
   const who = whoOf(e), p = projOf(e), s = nextOf(e) || e.date, all = pointsOf(e), hints = hintsFor(e, who), { notes, ideas } = around(e, who), id = esc(e.id);
   const box = (t, body) => `<section class="box"><h2>${t}</h2>${body}</section>`;
   return `<a class="lnk up" href="#agenda">كل المواعيد</a><div class="head"><h2>${esc(e.title)}</h2>${btn('events', e.id, 'sq', 'تعديل')}</div>
-<p class="hint">${[catTag(e), away(diff(today(), s)), dlong(s), esc(span(e.time, e.end)), esc(e.place || ''), esc(repText(e))].filter(Boolean).join('، ')}</p>${way(e) ? `<div class="acts road">${wayTo(e, 'go')}${told(e) ? `<small>${told(e)}</small>` : ''}</div>` : ''}${repeats(e) && nextOf(e) ? `<p class="spread"><button type="button" class="sq" data-skip="${s}" data-id="${id}">الغِ موعد ${esc(dlong(s))} بس</button></p>` : ''}${e.note ? `<p class="about">${rich(e.note)}</p>` : ''}
+<p class="hint">${[catTag(e), away(diff(today(), s)), dlong(s), esc(span(e.time, e.end)), esc(e.place || ''), esc(repText(e))].filter(Boolean).join('، ')}</p>${way(e) ? `<div class="acts road">${wayTo(e, 'go')}${told(e) ? `<small>${told(e)}</small>` : ''}</div>` : ''}${repeats(e) && nextOf(e) && isOn('skip') ? `<p class="spread"><button type="button" class="sq" data-skip="${s}" data-id="${id}">الغِ موعد ${esc(dlong(s))} بس</button></p>` : ''}${e.note ? `<p class="about">${rich(e.note)}</p>` : ''}
 <div class="cols"><div>${box('وش بنتكلم عنه', `<ul class="steps">${all.map((x, i) => `<li><button type="button" class="tick c-green" data-point="${i}" aria-pressed="${!!x.done}" aria-label="${esc(x.t)}">${x.done ? icon('habits') : ''}</button><span${x.done ? ' class="did"' : ''}>${esc(x.t)}</span><button type="button" class="x" data-unpoint="${i}" aria-label="احذف نقطة ${esc(x.t)}">${icon('close')}</button></li>`).join('')}</ul><form class="inline" data-form="point"><label for="newpoint">نقطة جديدة</label><input id="newpoint" type="text" autocomplete="off" enterkeyhint="done" placeholder="اكتب النقطة هنا"><button class="sq">أضف</button></form>${hints.length ? `<div class="hints"><small>من بياناتك، اضغط وتنضاف</small>${hints.map(t => `<button type="button" data-hint="${esc(t)}">${esc(t)}</button>`).join('')}</div>` : ''}`)}
 ${box('خل كلاود يجهزك', `<p class="calm">ينسخ كل اللي في هذي الصفحة. الصقه في محادثة كلاود، ويعطيك ملخص ونقاط وأسئلة متوقعة. وإذا نسخت نقاطه ولصقتها في الخانة فوق، كل سطر يصير نقطة.</p><button type="button" class="sq" data-meet="${id}">انسخ لكلاود</button>`)}</div>
-<div>${who.length ? box(who.length > 1 ? 'الأشخاص' : 'مين بتقابل', `<div class="cards">${who.map(x => x.id ? personCard(x, e.id) : `<article class="card"><h3>${esc(x.name)}</h3>${between(x).replies.length ? `<div class="between">${between(x).replies.map(openReply).join('')}</div>` : ''}<button type="button" class="edit" data-new="person" data-name="${esc(x.name)}">أضف بياناته</button></article>`).join('')}</div>`) : box('مين بتقابل', `<p class="calm">ما كتبت اسم الشخص في الموعد. إذا كتبته، يطلع لك هنا رقمه واللي بينكم.</p>${btn('events', e.id, 'sq', 'أضف الشخص')}`)}
+<div>${who.length ? box(who.length > 1 ? 'الأشخاص' : 'مين بتقابل', `<div class="cards">${who.map(x => x.id ? personCard(x, e.id) : `<article class="card"><h3>${esc(x.name)}</h3>${between(x).replies.length ? `<div class="between">${between(x).replies.map(openReply).join('')}</div>` : ''}${canAdd('person') ? `<button type="button" class="edit" data-new="person" data-name="${esc(x.name)}">أضف بياناته</button>` : ''}</article>`).join('')}</div>`) : box('مين بتقابل', `<p class="calm">ما كتبت اسم الشخص في الموعد. إذا كتبته، يطلع لك هنا رقمه واللي بينكم.</p>${btn('events', e.id, 'sq', 'أضف الشخص')}`)}
 ${p ? box('المشروع', `<div class="cards">${projectCard(p)}</div>`) : ''}${notes.length || ideas.length ? box('ملاحظات وأفكار لها علاقة', `<div class="cards">${notes.map(noteCard).join('')}${ideas.map(i => `<article class="card"><small>فكرة</small><p>${rich(i.body)}</p></article>`).join('')}</div>`) : ''}</div></div>`;
 }
 
-const HIDE = new Set(['id', 'ids', 'url', 'received', 'cat', 'done', 'doneAt', 'color', 'src', 'project', 'folder', 'versions', 'steps', 'state', 'updated', 'created', 'think', 'verdict', 'formal', 'plan0', 'post', 'nudged', 'points', 'art', 'local', 'added', 'days', 'skip', 'stop', 'repeat', 'history', 'move', 'mail', 'gone', 'kind', 'wait', 'pinned', 'goal', 'map', 'spot', 'leave']);
+const HIDE = new Set(['id', 'ids', 'url', 'received', 'cat', 'done', 'doneAt', 'color', 'src', 'project', 'folder', 'versions', 'steps', 'state', 'updated', 'created', 'think', 'verdict', 'formal', 'plan0', 'post', 'nudged', 'points', 'art', 'local', 'added', 'pics', 'days', 'skip', 'stop', 'repeat', 'history', 'move', 'mail', 'gone', 'kind', 'wait', 'pinned', 'goal', 'map', 'spot', 'leave']);
 const textOf = o => Object.entries(o).filter(([k]) => !HIDE.has(k) || (k === 'url' && !o.mail)).map(x => x[1]).join(' ') + ' ' + (catOf(o)?.name || '') + ' ' + [...stepsOf(o), ...pointsOf(o)].map(x => x.t).join(' ') + ' ' + Object.values(o.think || {}).join(' ');
 // أوامر تطلع فوق النتايج: "أضف موعد مع خالد" أو "افتح المهام"
 const DO = /^\s*(?:أضف|اضف|ضيف|ضف|سجل|سجّل|حط|ذكرني)\s+(.+)$/u;
 function commands(q, tokens) {
   const out = [], put = (ic, html, act) => out.push(`<li>${act.startsWith('href') ? `<a ${act}>` : `<button type="button" ${act}>`}${icon(ic)}<span>${html}</span>${act.startsWith('href') ? '</a>' : '</button>'}</li>`);
   const text = q.match(DO)?.[1];
-  if (text) { const { type, v } = read(text), k = type || (v.date || v.time || v.with ? 'appt' : 'task'); put('add', `أضف ${TYPES[k]}: <b>${esc(v.title && v.with ? `${v.title} مع ${v.with}` : v.title || text)}</b>`, `data-say="${esc(text)}" data-as="${k}"`); }
+  if (text) { const { type, v } = read(text), k = canAdd(type) && type || (v.date || v.time || v.with || !canAdd('task') ? 'appt' : 'task'); put('add', `أضف ${TYPES[k]}: <b>${esc(v.title && v.with ? `${v.title} مع ${v.with}` : v.title || text)}</b>`, `data-say="${esc(text)}" data-as="${k}"`); }
   const names = tokens.filter(x => !['اضف', 'ضيف', 'ضف', 'موعد', 'مع', 'افتح', 'صفحه', 'اتصل'].includes(x));
-  if (names.length) for (const p of data.people.map(p => [score(names, p.name), p]).filter(x => x[0]).sort((a, b) => b[0] - a[0]).slice(0, 2)) {
+  if (names.length) for (const p of live('people').map(p => [score(names, p.name), p]).filter(x => x[0]).sort((a, b) => b[0] - a[0]).slice(0, 2)) {
     if (!text) put('add', `أضف موعد مع <b>${esc(p[1].name)}</b>`, `data-new="appt" data-with="${esc(p[1].name)}"`);
     put('person', `افتح صفحة <b>${esc(p[1].name)}</b>`, `href="#people/${esc(encodeURIComponent(p[1].id))}"`);
   }
-  if (names.length) for (const [id, name] of TABS) if (score(names, name) >= 2) put(id, `افتح <b>${name}</b>`, `href="#${id}"`);
+  if (names.length) for (const [id, name] of [...tabsOn(), ['prefs/mine', 'مزاياي إخفاء الميزات']]) if (score(names, name) >= 2) put(ICON[id] ? id : 'prefs', `افتح <b>${id === 'prefs/mine' ? 'مزاياي' : name}</b>`, `href="#${id}"`);
   return out.length ? `<h3 class="group flat">سوّها على طول</h3><ul class="cmds">${out.slice(0, 5).join('')}</ul>` : '';
 }
 let closest = false; // ما لقينا كلمتك بالضبط، والنتايج هي الأقرب لها
 function find(q) {
-  const tokens = wordsOf(q).slice(0, 8), all = Object.fromEntries(Object.entries({ ...data, songs: songs() }).filter(([c]) => c !== 'cats' && c !== 'prefs').map(([c, l]) => [c, l.map(o => [score(tokens, textOf(o)), o]).filter(x => x[0])]));
+  const tokens = wordsOf(q).slice(0, 8), all = Object.fromEntries(Object.keys(data).filter(c => c !== 'cats' && c !== 'prefs').map(c => [c, (c === 'songs' ? isOn('music') ? songs() : [] : live(c)).map(o => [score(tokens, textOf(o)), o]).filter(x => x[0])]));
   all.fixed = fixed().filter(nextOf).map(e => [score(tokens, textOf(e)), e]).filter(x => x[0]);
   const exact = Object.values(all).some(l => l.some(x => x[0] >= 2)), r = {};
   for (const c in all) r[c] = all[c].filter(x => !exact || x[0] >= 2).sort((a, b) => b[0] - a[0]).map(x => x[1]);
   closest = !exact;
   const part = (t, l, card) => l.length ? `<h3 class="group">${t}</h3><div class="cards">${l.map(card).join('')}</div>` : '';
   const rows = [...r.events, ...r.fixed].map(e => eventRow(e, e.date ? dlong(nextOf(e) || e.date) : '')).join('') + r.classes.map(classRow).join('') + r.replies.map(x => replyRow(x)).join('') + r.tasks.map(x => `<li>${btn('tasks', x.id, 'row', `<small>${x.done ? 'خلصت' : PG.dueOf(x) ? away(diff(today(), PG.dueOf(x))) : 'مهمة'}</small><span><strong>${esc(x.title)}</strong><span class="tag auto">مهمة</span> ${projTag(x)}<small>${esc(x.note || '')}</small></span>`)}</li>`).join('');
-  const some = rows || Object.values(r).some(l => l.length), cmds = commands(q, tokens);
+  const some = rows || Object.values(r).some(l => l.length), cmds = isOn('cmds') ? commands(q, tokens) : '';
   return cmds + (some ? head('نتائج البحث') + (exact ? '' : `<p class="calm">ما لقينا "${esc(q)}" بالضبط، وهذي أقرب نتايج.</p>`) : '') + (rows ? `<ul class="list">${rows}</ul>` : '') + part('مشاريع', r.projects, projectCard) + part('ملفات', r.files, fileCard) + part('شركات', r.companies, companyCard) + part('أفكار', r.ideas, ideaCard) + part('أشخاص', r.people, p => personCard(p)) + part('ملاحظات', r.notes, noteCard) + part('سجل التدريب', r.logs, logCard) + (r.mixes.length ? `<h3 class="group">بلاي ليست</h3><ul class="songs">${r.mixes.map(mixRow).join('')}</ul>` : '') + part('عادات', r.habits, habitCard) + part('روابط', r.links, linkCard) + (r.songs.length ? `<h3 class="group">أغاني</h3><ul class="songs">${r.songs.map(songRow).join('')}</ul>` : '') + (some || cmds ? '' : '<div class="empty">ما لقيت شي بهذي الكلمة.</div>');
 }
 
@@ -714,7 +742,7 @@ function broken(at, e) {
   console.error(e);
   const where = String(e?.stack || '').split('\n').map(x => x.match(/([\w-]+\.js)[^:]*:(\d+):(\d+)/)).filter(Boolean).slice(0, 6).map(m => m.slice(1).join(':'));
   fault = [`عطل في موقع يومي، نسخة ${VERSION}`, 'الصفحة: ' + at, 'العطل: ' + (/^(Type|Reference|Range)Error$/.test(e?.name) ? `${e.name}: ${e.message}` : e?.name || 'غير معروف'), ...where, navigator.userAgent].join('\n');
-  return `<section class="broken" role="alert">${icon('warn')}<h2>هذي الصفحة فيها عطل</h2><p>باقي الموقع شغال، وبياناتك ما انمست.</p><div class="acts"><button type="button" class="go" id="retry">جرّب مرة ثانية</button><button type="button" class="sq" id="copyfault">انسخ التفاصيل لكلاود</button></div></section><h3 class="group flat">كمّل شغلك من هنا</h3><div class="tiles open">${TABS.filter(([id]) => ['today', 'calendar', 'agenda', 'tasks'].includes(id) && id !== at).slice(0, 3).map(([id, name]) => `<a class="item" href="#${id}">${icon(id)}<span>${name}</span></a>`).join('')}</div>`;
+  return `<section class="broken" role="alert">${icon('warn')}<h2>هذي الصفحة فيها عطل</h2><p>باقي الموقع شغال، وبياناتك ما انمست.</p><div class="acts"><button type="button" class="go" id="retry">جرّب مرة ثانية</button><button type="button" class="sq" id="copyfault">انسخ التفاصيل لكلاود</button></div></section><h3 class="group flat">كمّل شغلك من هنا</h3><div class="tiles open">${tabsOn().filter(([id]) => ['today', 'calendar', 'agenda', 'tasks'].includes(id) && id !== at).slice(0, 3).map(([id, name]) => `<a class="item" href="#${id}">${icon(id)}<span>${name}</span></a>`).join('')}</div>`;
 }
 // آخر شي مرسوم: لو ما تغير شي ما نعيد رسم الصفحة
 let shown = '', shownAt = '', queued = false, redraw = false, drawnAt = -1e3;
@@ -736,29 +764,34 @@ const here = () => $('q').value.trim() ? '' : { meet: 'agenda', trash: 'prefs' }
 const drawMenu = () => { put('more', DESK.menu()); DESK.mark($('more'), here()); };
 // عنوان الصفحة فوق في الشريط. وإذا الصفحة كاتبته في أولها ما نكرره
 function entitle() {
-  const q = $('q').value.trim(), t = { meet: 'agenda', trash: 'prefs' }[tab()] || tab(), name = q ? 'البحث' : t === 'today' ? DESK.dateText() : TABS.find(x => x[0] === t)[1];
+  const q = $('q').value.trim(), t = { meet: 'agenda', trash: 'prefs' }[tab()] || tab(), name = q ? 'البحث' : t === 'today' ? DESK.dateText() : location.hash === '#prefs/mine' ? 'مزاياي' : TABS.find(x => x[0] === t)[1];
   const h = $('view').querySelector(':scope>.head:first-child>h2:first-child'), only = h && !h.nextElementSibling && (h.textContent === name || $('view').querySelectorAll('.head').length === 1);
   if (only) h.parentElement.hidden = true; else if (h?.textContent === name) h.hidden = true;
   $('title').textContent = only && !q ? h.textContent : name;
 }
 
+// قسم أخفيته ووصلت له من رابط قديم
+const away4 = at => `<div class="empty">${icon(ICON[at] ? at : 'prefs')}<p>${at === 'today' ? 'كل اللي يطلع في هذي الصفحة مخفي' : at === 'meet' ? 'هذي الصفحة مخفية' : 'هذا القسم مخفي'} عندك الحين، وبياناتك محفوظة مثل ما هي.</p><a class="go" href="#prefs/mine">رجّعه من مزاياي</a></div>`;
+
 function render() {
   // ما نبدل الصفحة وأنت تسحب، ولا وأنت تختار وقت القومة
   if (lift?.on || swipe?.on || document.activeElement?.id === 'wake' && location.hash === shownAt) return void (redraw = true);
   redraw = false; drawnAt = performance.now();
-  const a = document.activeElement, keep = a?.dataset?.day ? `[data-day="${a.dataset.day}"]` : a?.dataset?.mv ? `[data-mv="${a.dataset.mv}"]` : a?.dataset?.tick ? `[data-tick="${CSS.escape(a.dataset.tick)}"][data-day-of="${a.dataset.dayOf}"]` : a?.dataset?.shade ? `[data-shade="${a.dataset.shade}"]` : '', at = tab(), q = $('q').value.trim();
+  const a = document.activeElement, keep = a?.dataset?.day ? `[data-day="${a.dataset.day}"]` : a?.dataset?.mv ? `[data-mv="${a.dataset.mv}"]` : a?.dataset?.tick ? `[data-tick="${CSS.escape(a.dataset.tick)}"][data-day-of="${a.dataset.dayOf}"]` : a?.dataset?.shade ? `[data-shade="${a.dataset.shade}"]` : ['flip49', 'open49', 'mode49'].filter(x => a?.dataset?.[x]).map(x => `[data-${x}="${a.dataset[x]}"]`)[0] || '', at = tab(), q = $('q').value.trim();
   // اللي تكتبه في خانات الصفحة يبقى لو تحدثت البيانات وأنت تكتب
   const typed = [...$('view').querySelectorAll('.inline input,#brain')].map(x => [x.id, x.value, x === a && [x.selectionStart, x.selectionEnd]]);
   if (got.prefs && ROOT.dataset.shade !== shade()) { ROOT.dataset.shade = shade(); paintTheme(); }
   if (got.prefs && !DEMO) try { localStorage.setItem('shade', shade()); } catch {}
   $('bnum').textContent = new Date().getDate();
   if (at === 'news' && !q) NEWS.see(sub());
+  if (at === 'fresh' && !q) NEWER.see(sub()); else how = '';
   put('nav', DESK.side()); put('top', DESK.top()); put('tabs', DESK.tabs());
   for (const id of ['nav', 'top', 'tabs']) DESK.mark($(id), here());
   if ($('more').open) drawMenu();
+  $('ask').hidden = !isOn('ask');
   put('names', data.people.map(p => `<option value="${esc(p.name)}">`).join(''));
   let html;
-  try { html = q ? find(q) : V[at](sub()); } catch (e) { html = broken(at, e); }
+  try { html = q ? find(q) : pageOn(at) ? V[at](sub()) : away4(at); if (at === 'today' && !q && !html.replace(/<[^>]*>/g, '').trim()) html = away4(at); } catch (e) { html = broken(at, e); }
   const stuck = held(), sign = html + stuck.join();
   net();
   if (sign === shown) return entitle();
@@ -771,10 +804,11 @@ function render() {
   for (const key of stuck) tagHeld(key);
   // وأنت تسحب موعد في التقويم الصفحة تثبت. المستمع على التقويم بس، عشان نزول باقي الصفحات ما ينتظر الكود
   $('plot')?.addEventListener('touchmove', e => { if (lift?.on) e.preventDefault(); }, { passive: false });
-  if (at === 'calendar' && calBy === 'hours' && !same) toHour();
+  if (at === 'calendar' && calNow() === 'hours' && !same) toHour();
   for (const [id, v, at] of typed) { const x = $(id); if (!x) continue; if (v) x.value = v; if (at) { x.focus({ preventScroll: true }); x.setSelectionRange(...at); } }
   if (keep) $('view').querySelector(keep)?.focus({ preventScroll: true });
   paintHead();
+  PICS.fill($('view'));
   entitle();
 }
 const calmly = () => 'still' in ROOT.dataset || matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -787,7 +821,7 @@ function move(fn, slide) {
 }
 function go(n) {
   move(() => {
-    if (!n) { sel = today(); ym = sel.slice(0, 7); } else if (calBy === 'hours') { sel = plus(sel, n * (wide() ? 7 : 3)); ym = sel.slice(0, 7); } else {
+    if (!n) { sel = today(); ym = sel.slice(0, 7); } else if (calNow() === 'hours') { sel = plus(sel, n * (wide() ? 7 : 3)); ym = sel.slice(0, 7); } else {
       const [y, m] = ym.split('-').map(Number);
       ym = iso(new Date(y, m - 1 + n, 1)).slice(0, 7);
       sel = ym === today().slice(0, 7) ? today() : ym + '-01';
@@ -867,8 +901,10 @@ function field([name, label, type, must], v) {
   const attr = `id="f-${name}" name="${name}"`, half = ['time', 'date', 'number', 'money'].includes(type) ? ' class="half"' : '';
   if (type === 'chk') return `<label class="chk"><input type="checkbox" ${attr}${v ? ' checked' : ''}><span>${label}</span></label>`;
   if (type === 'color') return `<fieldset class="swatches"><legend>${label}</legend>${Object.entries(COLORS).map(([k, x]) => `<label class="swatch"><input type="radio" name="${name}" value="${k}"${k === (v || 'orange') ? ' checked' : ''}><i class="dot c-${k}"></i>${x}</label>`).join('')}</fieldset>`;
-  if (type === 'rep') return repField(v);
+  if (type === 'rep') return isOn(cur.type === 'task' ? 'taskrep' : 'repeat') ? repField(v) : '';
+  if (type === 'pics') return isOn('pics') ? `<fieldset id="pics"><legend>${label}</legend><div id="shots"></div><div class="acts">${matchMedia('(pointer:coarse)').matches ? `<label class="sq">${icon('camera')}صوّر<input type="file" accept="image/*" capture="environment"></label>` : ''}<label class="sq">${icon('image')}من صورك<input type="file" accept="image/*" multiple></label></div></fieldset>` : '';
   if (type === 'songs') { const l = songs(), on = new Set(cur.ids); return `<fieldset id="picks"><legend>${label}</legend>${l.length ? `<p class="calm">تشتغل بترتيب اختيارك لها.</p>${l.map(t => `<label class="chk"><input type="checkbox" value="${esc(t.id)}"${on.has(t.id) ? ' checked' : ''}><span><bdi>${esc(t.title)}</bdi><small>${esc(join([t.artist, t.local ? 'ملف' : M.source(t.url).name]))}</small></span></label>`).join('')}` : '<p class="calm">ما عندك أغاني للحين. أضفها من صفحة الأغاني أول.</p>'}</fieldset>`; }
+  if (type === 'cat' && !isOn('cats') || type === 'proj' && !isOn('projects')) return '';
   if (type === 'cat') type = { '': 'بدون', ...Object.fromEntries(data.cats.map(c => [c.id, esc(c.name)])) };
   if (type === 'proj') {
     const l = data.projects.filter(p => p.state !== 'done' || p.id === v);
@@ -881,7 +917,7 @@ function field([name, label, type, must], v) {
     : `<input type="${ltr || type === 'person' ? 'text' : type}" ${attr} value="${esc(v)}"${ltr ? ` dir="ltr" inputmode="${ltr}"` : ''}${type === 'person' ? ' list="names" autocomplete="off"' : ''}>`;
   return `<label${half}><span>${label}${must || pick ? '' : ' (اختياري)'}</span>${input}</label>`;
 }
-const values = () => ({ ...Object.fromEntries([...$('form').elements].filter(e => e.name && (e.type !== 'radio' || e.checked)).map(e => [e.name, e.type === 'checkbox' ? e.checked : e.value.trim()])), ...($('rep') && { days: repDays(), skip: cur.skip }), ...($('picks') && { ids: [...cur.ids] }) });
+const values = () => ({ ...Object.fromEntries([...$('form').elements].filter(e => e.name && (e.type !== 'radio' || e.checked)).map(e => [e.name, e.type === 'checkbox' ? e.checked : e.value.trim()])), ...($('rep') ? { days: repDays(), skip: cur.skip } : FORM[cur.type]?.some(f => f[2] === 'rep') && { repeat: cur.repeat, days: cur.days, stop: cur.stop, skip: cur.skip }), ...($('picks') && { ids: [...cur.ids] }) });
 
 /* التكرار: أيام الأسبوع، وآخر يوم، والمرات الملغية */
 const repDays = () => [...$('rep').querySelectorAll('[data-wd][aria-pressed=true]')].map(b => +b.dataset.wd);
@@ -894,7 +930,7 @@ function paintRep(first) {
   $('rep').querySelector('.week7').hidden = !on || !inWeeks(v.repeat);
   $('rep').querySelector('.stop').hidden = !on;
   const next = on && cur.type !== 'task' ? times(solid({ ...v, date }), date > today() ? date : today(), 4, true) : [];
-  $('reps').innerHTML = next.length ? `<span>المرات الجاية</span><ul>${next.map(s => { const off = cur.skip.includes(s); return `<li${off ? ' class="cut"' : ''}><b>${dlong(s)}</b><button type="button" class="edit" data-off="${s}">${off ? 'ملغية، رجّعها' : 'الغِ هذي المرة'}</button></li>`; }).join('')}</ul>` : '';
+  $('reps').innerHTML = next.length ? `<span>المرات الجاية</span><ul>${next.map(s => { const off = cur.skip.includes(s); return `<li${off ? ' class="cut"' : ''}><b>${dlong(s)}</b>${isOn('skip') ? `<button type="button" class="edit" data-off="${s}">${off ? 'ملغية، رجّعها' : 'الغِ هذي المرة'}</button>` : ''}</li>`; }).join('')}</ul>` : '';
 }
 // يرتب التكرار قبل الحفظ: أول يوم لازم يكون من الأيام اللي اخترتها، واللي ما له داعي ينشال
 function solid(v) {
@@ -914,12 +950,12 @@ function clashOf(v, id) {
   return null;
 }
 function paintClash() {
-  if (!$('clash') || !cur) return;
+  if (!$('clash') || !cur || !isOn('clash')) return;
   const c = clashOf(values(), cur.id);
   cur.clash = !!c;
   $('save').textContent = c ? 'احفظه مثل ما هو' : 'حفظ';
   if (!c) { if ($('clash').innerHTML) $('clash').innerHTML = ''; return; }
-  const [a, z] = slot(c.x), from = c.s === today() ? mins(nowTime()) : 0, l = repeats(c.x) ? [] : free(taken4(c.s, cur.id), z - a, a, from);
+  const [a, z] = slot(c.x), from = c.s === today() ? mins(nowTime()) : 0, l = repeats(c.x) || !isOn('free') ? [] : free(taken4(c.s, cur.id), z - a, a, from);
   const html = `<section class="clash">${icon('warn')}<div><strong>عندك شي في نفس الوقت${repeats(c.x) ? '، ' + dlong(c.s) : ''}</strong>${c.l.slice(0, 3).map(e => `<small>${esc(e.title)}، ${span(e.time || e.start, e.end)}</small>`).join('')}</div></section>${l.length ? `<div class="freeat"><small>أوقات فاضية في نفس اليوم</small>${l.map(t => `<button type="button" data-free="${t}">${t12(t)}</button>`).join('')}</div>` : ''}`;
   if ($('clash').innerHTML !== html) $('clash').innerHTML = html;
 }
@@ -948,16 +984,16 @@ function fields(type, v) {
 }
 // more: idea = الفكرة اللي تتحول، box = بند ينتظر موافقتك
 function open(type, id, v, more = {}) {
-  cur = { ...more, type, id, days: v.days || [], stop: v.stop || '', skip: v.skip || [], ids: [...mixIds(v)] };
+  cur = { ...more, type, id, repeat: v.repeat || 'none', days: v.days || [], stop: v.stop || '', skip: v.skip || [], ids: [...mixIds(v)], pics: more.pics || [...picsOf(v)] };
   if (type === 'task' && id) v = { ...v, date: PG.dueOf(v) };
   const report = type === 'report', formal = type === 'formal', tune = type === 'tune', step = type === 'step', edit = id && !cur.box;
   $('dt').textContent = report ? 'بيانات التقرير' : formal ? 'الصياغة الرسمية' : (edit ? 'تعديل ' : 'إضافة ') + (tune ? 'أغنية' : step ? 'خطوة' : TYPES[type]);
-  $('sayl').hidden = !!id || formal || ['company', 'song', 'mix'].includes(type);
+  $('sayl').hidden = !!id || formal || !isOn('say') || ['company', 'song', 'mix'].includes(type);
   if (!$('dlg').open) $('say').value = '';
-  const kinds = report || formal || tune || step ? [] : Object.keys(TYPES).filter(k => !id || COL[k] === COL[type]);
+  const kinds = report || formal || tune || step ? [] : Object.keys(TYPES).filter(k => (!id || COL[k] === COL[type]) && (k === type || canAdd(k)));
   $('kinds').innerHTML = kinds.length > 4 ? `<label><span>وش تضيف؟</span><select id="kind">${kinds.map(k => `<option value="${k}"${k === type ? ' selected' : ''}>${TYPES[k]}</option>`).join('')}</select></label>` : kinds.length > 1 ? kinds.map(k => `<button type="button" data-k="${k}" aria-pressed="${k === type}">${TYPES[k]}</button>`).join('') : '';
-  $('form').innerHTML = (type === 'project' && !id ? planPick(v) : '') + fields(type, v) + (type === 'project' && !id ? field(['plan', 'الخطوات، كل خطوة في سطر', 'area'], v.plan ?? '') : '') + `${COL[type] === 'events' ? '<div id="clash" aria-live="polite"></div>' : ''}<p class="err" id="ferr" role="alert" hidden></p><div class="acts"><button class="go" id="save">${report ? 'احفظ واطبع' : 'حفظ'}</button><button type="button" class="sq" id="close">إلغاء</button>${edit && !report && !formal ? '<button type="button" class="del" id="del">حذف</button>' : ''}</div>`;
-  paintRep(true); paintClash();
+  $('form').innerHTML = (type === 'project' && !id && isOn('plans') ? planPick(v) : '') + fields(type, v) + (type === 'project' && !id ? field(['plan', 'الخطوات، كل خطوة في سطر', 'area'], v.plan ?? '') : '') + `${COL[type] === 'events' ? '<div id="clash" aria-live="polite"></div>' : ''}<p class="err" id="ferr" role="alert" hidden></p><div class="acts"><button class="go" id="save">${report ? 'احفظ واطبع' : 'حفظ'}</button><button type="button" class="sq" id="close">إلغاء</button>${edit && !report && !formal ? '<button type="button" class="del" id="del">حذف</button>' : ''}</div>`;
+  paintRep(true); paintClash(); paintPics();
   if (!$('dlg').open) $('dlg').showModal();
   if (!$('say').value) was = draft();
   if (!id && !['kind', 'say'].includes(document.activeElement?.id)) [...$('form').elements].find(e => e.type !== 'date' && e.name)?.focus();
@@ -967,11 +1003,11 @@ const blank = (on, type) => ({ date: on || (type === 'task' ? '' : tab() === 'ca
 const add = (type, v = {}, more = {}) => open(type, null, { ...blank(v.date, type), ...v }, { base: v, from: type, ...more });
 // الجملة تعبي الخانات، وأنت تراجعها وتحفظ
 function fromText(text) {
-  const { type, v } = read(text), k = type || (v.date || v.time ? 'appt' : cur.from);
+  const { type, v } = read(text), k = canAdd(type) && type || (v.date || v.time ? 'appt' : cur.from);
   if (k === 'person' || k === 'file') v.name = v.title;
   else if (k === 'idea' || k === 'note') v.body ??= v.title;
   const plan = $('f-plan') && { plan: $('f-plan').value, plan0: cur.plan0 };
-  add(k, { ...cur.base, ...v, ...plan }, { base: cur.base, from: cur.from, idea: cur.idea, plan0: cur.plan0 });
+  add(k, { ...cur.base, ...v, ...plan }, { base: cur.base, from: cur.from, idea: cur.idea, plan0: cur.plan0, pics: cur.pics });
 }
 function switchKind(k) {
   const v = values();
@@ -980,12 +1016,56 @@ function switchKind(k) {
   $('kind')?.focus();
 }
 
+/* صور الملاحظة: تنصغر على جهازك أول ما تختارها، وتنرفع مع الحفظ */
+function paintPics() {
+  if (!$('shots')) return;
+  $('shots').innerHTML = cur.pics.map((p, i) => `<span class="shot">${PICS.tag(p)}<button type="button" class="x" data-unpic="${i}" aria-label="شيل الصورة ${i + 1}">${icon('close')}</button></span>`).join('') + (cur.taking ? '<span class="shot wait" role="status">لحظة…</span>' : '');
+  PICS.fill($('shots'));
+}
+async function takePics(files) {
+  const mine = cur, l = [...files].filter(f => /^image\//.test(f.type) || /\.(heic|heif|jpe?g|png|webp)$/i.test(f.name)), most = mine.type === 'note' ? LIMIT : 1;
+  if (!l.length) return;
+  if (most === 1) mine.pics = [];
+  const room = most - mine.pics.length;
+  ferr(l.length > room ? `الملاحظة تاخذ ${LIMIT} صورة بالكثير.` : '');
+  mine.taking = (mine.taking || 0) + 1; paintPics();
+  let bad = 0;
+  for (const f of l.slice(0, Math.max(0, room))) {
+    try { const x = await shrink(f), id = 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8); PICS.put(id, x.img); mine.pics.push({ id, w: x.w, h: x.h, img: x.img }); } catch { bad++; }
+    if (cur === mine) paintPics();
+  }
+  mine.taking--;
+  if (cur !== mine) return;
+  paintPics();
+  if (bad) ferr(bad === 1 ? 'صورة ما قدرنا نقراها. جرّب صورة ثانية.' : 'فيه صور ما قدرنا نقراها. جرّب غيرها.');
+}
+// الصور الجديدة تنحفظ قبل البند، عشان ما يطلع بند صورته ما وصلت
+async function keepPics(v, ref, col) {
+  await Promise.all(cur.pics.filter(p => p.img).map(p => db.doc('pics/' + p.id).set({ img: p.img, of: ref.id, in: col })));
+  v.pics = cur.pics.map(({ id, w, h }) => ({ id, w, h }));
+}
+// صورة انشالت: تروح للسلة، ومعها وين كانت
+const dropPic = (p, col, of, title) => BIN('pics', p.id).set({ col: 'pics', id: p.id, v: { title: 'صورة' + (title ? ` من ${title}` : ''), item: p, of, in: col }, at: new Date().toISOString() });
+const picsLeft = () => new Set(['notes'].flatMap(c => data[c].flatMap(o => picsOf(o).map(p => p.id))));
+// اللي خلص وقته في السلة، أو فضيتها: صوره تنحذف معه، إلا إذا بند موجود يستعملها
+async function purge(list) {
+  const left = picsLeft(), ids = new Set(list.flatMap(x => x.col === 'pics' ? [x.v.item?.id] : picsOf(x.v).map(p => p.id)).filter(id => id && !left.has(id)));
+  await Promise.all([...ids].map(id => db.doc('pics/' + id).delete()));
+  await Promise.all(list.map(x => db.doc('trash/' + x.id).delete()));
+}
+function sweep() {
+  if (!db || offline() || !['notes'].every(c => fresh[c])) return;
+  const old = bin.filter(x => Date.now() - Date.parse(x.at) > PG.KEEP * 864e5);
+  if (old.length) purge(old).catch(() => {});
+}
+
 async function save() {
   if (busy) return;
+  if (cur.taking) return ferr('لحظة، الصورة تتجهز.');
   if (cur.type === 'formal') return saveFormal();
   if (cur.type === 'tune') return saveTune();
   if (cur.type === 'step') return saveStep();
-  const { type, id } = cur, col = COL[type], v = values(), miss = FORM[type].find(f => f[3] && !v[f[0]]);
+  const { type, id } = cur, col = COL[type], v = values(), shots = !!$('pics'), miss = FORM[type].find(f => f[3] && !v[f[0]] && !(type === 'note' && cur.pics.length));
   if (miss) { ferr('عبّ خانة: ' + miss[1]); return $('f-' + miss[0]).focus(); }
   if (v.end && !(v.time || v.start)) return ferr('حدد وقت البداية أول.');
   if (type === 'cls' && v.end && v.end <= v.start) return ferr('وقت النهاية لازم يكون بعد البداية.');
@@ -1047,7 +1127,10 @@ async function save() {
   if (['idea', 'mix'].includes(type) && !id) v.created = new Date().toISOString();
   const { idea, box } = cur, held = box && pending.find(x => x.box === box);
   try {
-    await (id ? db.doc(col + '/' + id) : db.collection(col).doc()).set({ ...(held ? held.next : id ? bare(col, id) : {}), ...v });
+    const ref = id ? db.doc(col + '/' + id) : db.collection(col).doc(), was = id && !box ? bare(col, id) : {};
+    if (shots) await keepPics(v, ref, col);
+    await ref.set({ ...(held ? held.next : was), ...v });
+    if (shots) for (const p of picsOf(was)) if (!v.pics.some(x => x.id === p.id)) dropPic(p, col, ref.id, nameOf(was).split('\n')[0].slice(0, 60)).catch(() => {});
     if (idea) erase('ideas', idea); // الفكرة تحولت، مو محذوفة
     if (box) db.doc('inbox/' + box).delete();
     $('dlg').close();
@@ -1062,7 +1145,7 @@ async function save() {
 const roads = () => data.prefs.find(p => p.id === 'roads') || {};
 // موقع البيت بس. places من النسخ القديمة، وكان فيها أكثر من مكان
 const home = () => { const l = (roads().places || []).filter(p => p.spot); return roads().home || (l.find(p => /بيت|منزل/.test(p.n)) || l[0])?.spot; };
-const told = e => roads().on && alerts().on && e.spot && e.time && home() && nextOf(e) ? 'ينبهك كم ياخذ الطريق من بيتك ومتى تمشي.' : '';
+const told = e => isOn('rides') && roads().on && alerts().on && e.spot && e.time && home() && nextOf(e) ? 'ينبهك كم ياخذ الطريق من بيتك ومتى تمشي.' : '';
 // يرجع true إذا الرابط جديد، و false إذا مو رابط مكان
 function setMap(v, old) {
   // الرابط ملصوق في خانة المكان؟ ننقله لخانته
@@ -1105,12 +1188,13 @@ async function settle() {
 }
 // المشاوير اللي يحسبها السكربت
 function trips() {
-  if (!roads().on || !home()) return [];
+  if (!roads().on || !home() || !isOn('rides')) return [];
   const l = [];
   for (let i = 0, s = today(); i <= SPAN; i++, s = plus(s, 1)) for (const e of eventsOn(s)) if (e.spot && e.time && (!e.until || s === e.date)) l.push({ title: e.title, date: s, time: e.time, when: 'الساعة ' + t12(e.time), map: e.map, spot: e.spot, home: home() });
   return rides(l, alerts().hide);
 }
 const roadBox = () => {
+  if (!isOn('rides')) return '';
   const h = home(), on = !!roads().on;
   const form = `<form class="inline place" data-form="home"><label for="homemap">رابط بيتك</label><input id="homemap" type="text" inputmode="url" autocomplete="off" placeholder="من قوقل مابز أو هدهد"><div class="acts"><button class="sq">احفظ</button><button type="button" class="edit" data-here>أنا في البيت الحين</button></div></form>`;
   return `<section class="box" id="roads"><h3>الطريق لمواعيدك</h3><p class="calm">حط رابط المكان في الموعد، من قوقل مابز أو من هدهد، ويفتح لك بهدهد بضغطة.</p>
@@ -1161,6 +1245,10 @@ async function bringBack(key) {
       const col = x.col === 'steps' ? 'projects' : 'events', o = data[col].find(p => p.id === x.v.of);
       if (!o) return toast(col === 'projects' ? 'مشروعها محذوف. رجّع المشروع أول.' : 'موعدها محذوف. رجّع الموعد أول.');
       await Promise.all([db.doc(col + '/' + o.id).set({ ...bare(col, o.id), [x.col]: [...(o[x.col] || []), x.v.item] }), db.doc('trash/' + key).delete()]);
+    } else if (x.col === 'pics') {
+      const o = data[x.v.in]?.find(p => p.id === x.v.of);
+      if (!o) return toast('ملاحظتها محذوفة. رجّع الملاحظة أول.');
+      await Promise.all([db.doc(x.v.in + '/' + o.id).set({ ...bare(x.v.in, o.id), pics: [...picsOf(o).filter(p => p.id !== x.v.item.id), x.v.item] }), db.doc('trash/' + key).delete()]);
     } else await undrop(x.col, x.of, x.v);
     toast('رجع مثل ما كان');
   } catch (e) { toast(why(e)); }
@@ -1168,7 +1256,7 @@ async function bringBack(key) {
 async function emptyBin(b) {
   if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'أكيد؟ ما لها رجعة'; return; }
   if (!db) return toast(NOTYET);
-  try { await Promise.all(bin.map(x => db.doc('trash/' + x.id).delete())); toast('فضيت السلة'); } catch (e) { toast(why(e)); }
+  try { await purge(bin); toast('فضيت السلة'); } catch (e) { toast(why(e)); }
 }
 async function saveStep() {
   const v = values(), p = data.projects.find(x => x.id === cur.id), i = cur.i;
@@ -1216,18 +1304,29 @@ async function del() {
   } catch { ferr('ما انحذف. جرّب مرة ثانية.'); } finally { busy = false; }
 }
 /* النسخة الاحتياطية */
-let opened = null; // نسخة انفتحت وتنتظر تأكيدك
+let opened = null, packed = null; // نسخة انفتحت وتنتظر تأكيدك، ونسخة جهزت بصورها وتنتظر تحفظها
 const things = n => n === 1 ? 'شي واحد' : n === 2 ? 'شيئين' : n + (n > 10 ? ' شي' : ' أشياء');
 const lineOf = v => String(nameOf(v) || v.did || '').split('\n')[0].trim().slice(0, 60);
 const backupBox = () => {
   const names = opened ? opened.missing.map(x => lineOf(x.v)).filter(Boolean) : [];
   return `<section class="box"><h3>النسخة الاحتياطية</h3>` + (opened
     ? `<p class="calm">في هذي النسخة${isNaN(Date.parse(opened.at)) ? '' : ' (' + dlong(iso(new Date(opened.at))) + ')'} ${things(opened.missing.length)} مو موجود عندك الحين. اللي عندك ما يتغير.</p>${names.length ? `<ul class="names">${names.slice(0, 5).map(x => `<li><bdi>${esc(x)}</bdi></li>`).join('')}${names.length > 5 ? `<li>وغيرها</li>` : ''}</ul>` : ''}<div class="acts"><button type="button" class="go" id="bring">رجّع الناقص</button><button type="button" class="sq" id="nobring">إلغاء</button></div>`
-    : `<p class="calm">ملف واحد فيه كل اللي في حسابك، ترجع له لو انحذف شي. احفظه في مكان خاص فيك، لأن اللي يفتحه يقدر يقرأ بياناتك.</p><div class="acts"><button type="button" class="go" id="backup">نزّل نسخة</button><button type="button" class="sq" id="restore">رجّع من نسخة</button></div>`) + '</section>';
+    : `<p class="calm">ملف واحد فيه كل اللي في حسابك، ترجع له لو انحذف شي. احفظه في مكان خاص فيك، لأن اللي يفتحه يقدر يقرأ بياناتك.</p><div class="acts"><button type="button" class="go" id="backup">${packed ? 'الملف جاهز، احفظه' : 'نزّل نسخة'}</button><button type="button" class="sq" id="restore">رجّع من نسخة</button></div>`) + '</section>';
 };
 async function backup() {
   if (!Object.keys(data).every(c => got[c])) return toast('بياناتك ما اكتمل تحميلها. انتظر ثواني وجرّب.');
-  const file = new File([pack(data, new Date().toISOString())], `my-day-${today()}.json`, { type: 'application/json' });
+  // الصور مو مع البيانات، فنجيبها أول. والآيفون ما يفتح المشاركة إلا مع ضغطة توها، فنطلب منك تضغط مرة ثانية
+  const ids = [...picsLeft()], share = isApple() && navigator.canShare;
+  let file = packed, lost = 0;
+  if (!file) {
+    const pics = [], now = turn;
+    if (ids.length) toast('لحظة، نجمع الصور…');
+    for (const c of ['notes']) for (const o of data[c]) for (const p of picsOf(o)) { await PICS.load(p.id); const img = PICS.raw(p.id); if (img) pics.push({ id: p.id, img, of: o.id, in: c }); else lost++; }
+    if (now !== turn) return;
+    file = new File([pack({ ...data, pics }, new Date().toISOString())], `my-day-${today()}.json`, { type: 'application/json' });
+    if (ids.length && share) { packed = file; render(); return toast(lost ? `جهز الملف بدون ${lost === 1 ? 'صورة ما وصلت' : 'الصور اللي ما وصلت'}. اضغط "احفظه".` : 'جهز الملف. اضغط "احفظه".'); }
+  }
+  packed = null; render();
   // التطبيق المثبت على الآيفون ما ينزّل ملفات، فنفتح له المشاركة ومنها "حفظ في الملفات"
   if (isApple() && navigator.canShare?.({ files: [file] })) {
     try { return await navigator.share({ files: [file] }); } catch (e) { if (e.name === 'AbortError') return; }
@@ -1235,22 +1334,26 @@ async function backup() {
   const a = document.createElement('a'), url = URL.createObjectURL(file);
   a.href = url; a.download = file.name; a.click();
   setTimeout(() => URL.revokeObjectURL(url), 60000);
-  toast('نزلت النسخة، تلقاها في التنزيلات');
+  toast(lost ? 'نزلت النسخة، بس فيه صور ما وصلت. جرّب مرة ثانية والنت قوي.' : 'نزلت النسخة، تلقاها في التنزيلات');
 }
 async function openBackup(file) {
   if (!Object.keys(data).every(c => got[c])) return toast('بياناتك ما اكتمل تحميلها. انتظر ثواني وجرّب.');
-  const now = turn, x = unpack(await file.text().catch(() => ''), data);
+  const now = turn, x = unpack(await file.text().catch(() => ''), { ...data, pics: [] });
   if (now !== turn) return;
   if (!x) return toast('هذا الملف مو نسخة من موقعك. اختر ملف اسمه يبدأ بـ my-day.');
+  // الصورة ترجع مع بندها بس
+  const need = new Set(x.missing.flatMap(o => picsOf(o.v).map(p => p.id)));
+  x.pics = x.missing.filter(o => o.col === 'pics' && need.has(o.id));
+  x.missing = x.missing.filter(o => o.col !== 'pics');
   if (!x.missing.length) return toast(x.total ? 'كل اللي في النسخة موجود عندك' : 'النسخة هذي فاضية');
   opened = x; render(); $('bring')?.scrollIntoView({ block: 'center' });
 }
 async function bring() {
   if (busy || !db || !opened) return;
-  const { missing } = opened;
+  const { missing, pics } = opened;
   busy = true; $('bring').disabled = true;
   try {
-    const r = await Promise.allSettled(missing.map(x => db.doc(x.col + '/' + x.id).set(x.v))), bad = r.filter(x => x.status === 'rejected').length;
+    const r = await Promise.allSettled([...pics, ...missing].map(x => db.doc(x.col + '/' + x.id).set(x.v))), bad = r.filter(x => x.status === 'rejected').length;
     opened = null; render();
     toast(bad ? `ما تأكد رجوع ${things(bad)}. افتح النسخة مرة ثانية ورجّع الباقي.` : 'رجع لك ' + things(missing.length));
   } finally { busy = false; if ($('bring')) $('bring').disabled = false; }
@@ -1336,11 +1439,11 @@ function paintHead() {
   const x = $('brain');
   if (!x) return;
   if (x.value !== brain) x.value = brain;
-  const html = NIGHT.sorted(sort(brain, picked));
+  const html = NIGHT.sorted(sort(brain, picked, canAdd));
   if (x.last !== html) $('sorted').innerHTML = x.last = html;
 }
 async function keepHead(b) {
-  const l = sort(brain, picked), text = brain, mine = [...picked];
+  const l = sort(brain, picked, canAdd), text = brain, mine = [...picked];
   if (!db) return toast(NOTYET);
   b.disabled = $('brain').readOnly = true;
   const made = l.map(x => [db.collection(x.col).doc(), x.v]), undo = () => made.forEach(([r]) => r.delete().catch(() => {}));
@@ -1365,11 +1468,12 @@ const fullName = e => (e.kind === 'match' ? 'مباراة ' : e.kind === 'exam' 
 function reminders() {
   const days = [];
   for (let i = 0, s = today(); i <= SPAN; i++, s = plus(s, 1)) {
+    if (!isOn('before')) break;
     for (const e of eventsOn(s)) if (!e.until || s === e.date) days.push({ title: fullName(e), date: s, time: e.time, when: 'الساعة ' + t12(e.time), place: e.place });
     for (const p of projectsOn(s)) days.push({ title: 'تسليم ' + p.title, date: s });
   }
   for (const r of awaiting()) if (r.due >= today()) days.push({ ask: true, title: r.from ? 'تابع مع ' + r.from : 'وقت المتابعة', date: r.due, text: 'ما جاك رد على: ' + r.title });
-  const l = plan([...days, ...NIGHT.wakes(), ...(alerts().news ? pings() : [])], alerts().hide);
+  const l = plan([...days, ...(isOn('wake') && isOn('night') ? NIGHT.wakes() : []), ...(alerts().news && isOn('newsping') && isOn('news') ? pings() : [])], alerts().hide);
   // دخل جهاز جديد؟ ينضاف له إشعار بعد دقيقتين من الدخول
   for (const d of gadgets) { const at = Math.floor(Date.parse(d.since) / 60000); if (!d.off && Date.now() / 60000 - at < 12) l.unshift([at + 2, at + 720, 'دخول جديد على حسابك', `${d.name}. إذا مو أنت، افتح الإعدادات وطلّعه وغيّر رمزك.`]); }
   return l.slice(0, 150);
@@ -1384,7 +1488,7 @@ const alertsBox = () => {
   else if (!works()) h = `<p class="calm">${isApple() ? canInstall() ? 'على الآيفون لازم يكون الموقع على شاشتك الرئيسية: افتحه في Safari، اضغط زر المشاركة، ثم "إضافة إلى الشاشة الرئيسية"، وافتحه من أيقونته وارجع هنا.' : 'حدّث نظام جهازك إلى iOS 16.4 أو أحدث، وبعدها يطلع لك زر التفعيل هنا.' : 'هذا المتصفح ما يدعم الإشعارات. جرّب Chrome، أو فعّلها من جوالك.'}</p>`;
   else if (Notification.permission === 'denied') h = '<p class="calm">الإشعارات مقفلة لهذا الموقع. افتح إعدادات جهازك، ثم الإشعارات، ثم "يومي"، واسمح بها وارجع هنا.</p>';
   else h = `${alerts().on ? '<p class="calm">شغالة على جهاز ثاني، وهذا الجهاز ما يوصله شي.</p>' : ''}<button type="button" class="go" id="alerton">فعّل التنبيهات</button>`;
-  return `<section class="box" id="alerts"><h3>التذكيرات</h3>${sure}${h}${alerts().on && !DEMO ? `<label class="chk"><input type="checkbox" id="alerthide"${alerts().hide ? ' checked' : ''}><span>أخفِ عنوان الموعد في الإشعار</span></label><label class="chk"><input type="checkbox" id="alertnews"${alerts().news ? ' checked' : ''}><span>الأخبار لما تجهز: الساعة 8 الصباح كل يوم، و5:30 العصر في أيام التداول</span></label>` : ''}</section>`;
+  return `<section class="box" id="alerts"><h3>التذكيرات</h3>${sure}${h}${alerts().on && !DEMO ? `<label class="chk"><input type="checkbox" id="alerthide"${alerts().hide ? ' checked' : ''}><span>أخفِ عنوان الموعد في الإشعار</span></label>${!isOn('news') || !isOn('newsping') ? '' : `<label class="chk"><input type="checkbox" id="alertnews"${alerts().news ? ' checked' : ''}><span>الأخبار لما تجهز: الساعة 8 الصباح كل يوم، و5:30 العصر في أيام التداول</span></label>`}` : ''}</section>`;
 };
 async function plugIn() {
   // الطلب أول شي، لأن الآيفون ما يقبله إلا مباشرة بعد الضغطة
@@ -1421,11 +1525,12 @@ const car = () => data.prefs.find(p => p.id === 'car') || {};
 const carIs = () => !!(car().on ?? car().key); // key من النسخ القديمة اللي كانت برابط
 function carDays() {
   const l = [];
+  if (!isOn('car')) return l;
   // مواعيدك واختباراتك بس. المناسبات والمباريات موجودة في يومي
   for (let i = 0, s = today(); i <= SPAN; i++, s = plus(s, 1)) for (const e of data.events) if (occurs(e, s) && (!e.until || !i || s === e.date)) l.push({ id: e.id + (repeats(e) ? '.' + s : ''), title: fullName(e), date: e.until ? e.date : s, until: e.until, time: e.time, end: e.end, place: e.place, map: e.map, spot: e.spot });
   return agenda(l, car().hide);
 }
-const carBox = () => car().other ? '' : `<section class="box" id="car"><h3>السيارة</h3><p class="calm">مواعيدك تنزل في تقويم اسمه "يومي" في حسابك بقوقل، ومنه تطلع في تقويم الآيفون وعلى شاشة السيارة في CarPlay.</p>${DEMO ? '<p class="calm">يتفعل من حسابك، مو من نسخة التجربة.</p>' : carIs() ? `<p><b>على الآيفون مرة وحدة:</b></p>
+const carBox = () => car().other || !isOn('car') ? '' : `<section class="box" id="car"><h3>السيارة</h3><p class="calm">مواعيدك تنزل في تقويم اسمه "يومي" في حسابك بقوقل، ومنه تطلع في تقويم الآيفون وعلى شاشة السيارة في CarPlay.</p>${DEMO ? '<p class="calm">يتفعل من حسابك، مو من نسخة التجربة.</p>' : carIs() ? `<p><b>على الآيفون مرة وحدة:</b></p>
 <ol class="guide"><li>افتح إعدادات الآيفون، ثم التطبيقات (Apps)، ثم التقويم (Calendar)، ثم حسابات التقويم (Calendar Accounts).</li><li>إذا حسابك في قوقل موجود، افتحه وشغّل التقويمات (Calendars). وإذا مو موجود، اضغط إضافة حساب (Add Account) واختر Google.</li><li>افتح تطبيق التقويم، وبتلقى "يومي" مع تقاويمك. وفي السيارة افتح التقويم من شاشتها.</li></ol>
 <label class="chk"><input type="checkbox" id="carhide"${car().hide ? ' checked' : ''}><span>أخفِ أسماء المواعيد، ويطلع بدالها "موعد"</span></label>
 <p class="calm">يتحدث لحاله إذا فتحت يومي وتغيرت مواعيدك. والتعديل يكون من يومي، مو من التقويم.</p><button type="button" class="edit" id="caroff"${carBusy ? ' disabled' : ''}>أوقفه واحذف التقويم</button>` : `<button type="button" class="go" id="caron"${carBusy ? ' disabled' : ''}>${carBusy ? 'لحظة…' : 'شغّل تقويم السيارة'}</button><p class="calm">تقدر توقفه متى ما بغيت، وينحذف التقويم من حسابك.</p>`}</section>`;
@@ -1524,6 +1629,23 @@ function nudge(r) {
   paper('nudge', r.id, `<h3 id="pt" tabindex="-1" autofocus>رسالة المتابعة</h3><p class="calm">الموقع ما يرسل شي. عدّلها، وانسخها، وأرسلها بنفسك.</p>${mail ? `<p class="calm">إيميله: <span dir="ltr">${esc(mail)}</span></p>` : ''}<label for="ptext">الرسالة</label><textarea id="ptext" dir="auto" rows="9">${esc(nudgeText(r, sent, r.nudged?.length))}</textarea>
 <div class="acts"><button type="button" class="go" data-paper="copy">انسخ الرسالة</button>${/^https:\/\/mail\.google\.com\//.test(r.url || '') ? `<a class="sq" href="${esc(r.url)}" target="_blank" rel="noopener">افتح الإيميل</a>` : ''}<button type="button" class="sq" data-paper="nudged">تابعتهم، ذكرني بعد ${days(WAIT)}</button><button type="button" class="edit last" data-paper="close">إغلاق</button></div>`);
 }
+/* الصورة كبيرة، وجنبها أخواتها في نفس البند */
+function look4(col, of, i) {
+  const o = data[col]?.find(x => x.id === of), l = picsOf(o), p = l[i];
+  if (!p) return;
+  const name = nameOf(o).split('\n')[0].slice(0, 60);
+  paper('pic', p.id, `<h3 id="pt" tabindex="-1" autofocus><bdi>${esc(name || 'صورة')}</bdi></h3><div class="big-pic">${PICS.tag(p, name || 'صورة')}</div>${l.length > 1 ? `<div class="turns"><button type="button" class="sq" data-paper="pic" data-at="${i - 1}"${i ? '' : ' disabled'} aria-label="اللي قبلها">${icon('back')}</button><small>${i + 1} من ${l.length}</small><button type="button" class="sq" data-paper="pic" data-at="${i + 1}"${i < l.length - 1 ? '' : ' disabled'} aria-label="اللي بعدها">${icon('go')}</button></div>` : ''}<div class="acts"><button type="button" class="go" data-paper="send">${navigator.canShare ? 'شاركها' : 'نزّلها'}</button><button type="button" class="edit last" data-paper="close">إغلاق</button></div>`);
+  Object.assign(sheet, { col, of, name });
+  PICS.fill($('paper'));
+}
+async function sendPic(id, name) {
+  const img = PICS.raw(id);
+  if (!img) return toast('الصورة ما وصلت للحين. جرّب بعد ثواني.');
+  const file = fileOf(img, name);
+  if (navigator.canShare?.({ files: [file] })) { try { return await navigator.share({ files: [file] }); } catch (e) { if (e.name === 'AbortError') return; } }
+  const a = document.createElement('a');
+  a.href = await PICS.load(id); a.download = file.name; a.click();
+}
 function post(p) {
   const x = p.post || {};
   paper('post', p.id, `<h3 id="pt" tabindex="-1" autofocus>منشور لينكدإن</h3><p class="calm">${esc(p.title)}</p><label for="presult">وش النتيجة اللي وصلت لها؟ (اختياري)</label><input id="presult" type="text" autocomplete="off" value="${esc(x.result)}"><label for="plearned">وش أهم شي تعلمته؟ (اختياري)</label><input id="plearned" type="text" autocomplete="off" value="${esc(x.learned)}">
@@ -1544,11 +1666,11 @@ function summary() {
   const part = (t, l) => l.length ? t + ':\n' + l.map(x => '- ' + x).join('\n') : '', t = today();
   return [`ملخص موقع يومي، ${dlong(t)}`,
     part('المواعيد والاختبارات خلال 60 يوم', coming().filter(x => diff(t, x.s) <= 60).slice(0, 60).map(({ e, s }) => join([dlong(s), span(e.time, e.end), KIND[kindOf(e)], e.title, e.until && range(e), e.place, e.with && 'مع ' + e.with]))),
-    part('الجدول الأسبوعي', [...data.classes].sort((a, b) => a.day - b.day || byTime(a, b)).map(c => join([DAYS[+c.day], span(c.start, c.end), c.title]))),
+    part('الجدول الأسبوعي', [...live('classes')].sort((a, b) => a.day - b.day || byTime(a, b)).map(c => join([DAYS[+c.day], span(c.start, c.end), c.title]))),
     part('لازم أرد على', waiting().map(r => join([r.title, r.from, r.due]))), part('أنتظر ردهم', awaiting().map(r => join([r.title, r.from, r.due]))),
     part('المشاريع', active().map(p => join([p.title, p.due && 'التسليم ' + p.due]) + (stepsOf(p).some(x => !x.done) ? '. الباقي: ' + stepsOf(p).filter(x => !x.done).slice(0, 10).map(x => x.t).join('؛ ') : ''))),
-    part('العادات', data.habits.map(h => `${h.title}: ${inWeek(h, weekStart(t))} من ${h.goal || 7} هالأسبوع`)),
-    part('الأفكار', data.ideas.slice(0, 20).map(i => String(i.body).slice(0, 200)))].filter(Boolean).join('\n\n');
+    part('العادات', live('habits').map(h => `${h.title}: ${inWeek(h, weekStart(t))} من ${h.goal || 7} هالأسبوع`)),
+    part('الأفكار', live('ideas').slice(0, 20).map(i => String(i.body).slice(0, 200)))].filter(Boolean).join('\n\n');
 }
 // رابط من محادثة يومي يفتح نافذة الإضافة معبّاة. ما ينحفظ شي إلا إذا ضغطت حفظ
 const TAKE = ['appt', 'task', 'exam', 'other', 'note', 'idea', 'habit', 'project', 'link'];
@@ -1603,6 +1725,8 @@ $('paper').addEventListener('click', e => {
   const p = data.projects.find(x => x.id === sheet.id);
   if (k === 'close') $('paper').close();
   else if (k === 'out') { $('paper').close(); exit(true); }
+  else if (k === 'pic') look4(sheet.col, sheet.of, +b.dataset.at);
+  else if (k === 'send') sendPic(sheet.id, sheet.name);
   else if (k === 'summary') copyHere(b, summary(), 'انتسخ');
   else if (k === 'copy') { copyHere(b, $('ptext').value, 'انتسخ'); keepPost(); }
   else if (k === 'nudged') {
@@ -1666,7 +1790,7 @@ function unmix(id) {
 }
 const key = (act, name, ic, more = '') => `<button type="button" data-pl="${act}" aria-label="${name}"${more}>${icon(ic)}</button>`;
 function openPlayer() {
-  if (!M.state().now) return;
+  if (!M.state().now || !isOn('bigplayer')) return;
   closeGuest(); listed = false;
   $('player').innerHTML = `<div class="wash" id="plwash" aria-hidden="true"></div>
 <header>${key('close', 'صغّر المشغل', 'down')}<span>${mixOn ? `<bdi>${esc(mixOn.title)}</bdi>` : 'يشتغل الحين'}</span>${key('list', 'قائمة التشغيل', 'list', ' aria-pressed="false"')}</header>
@@ -1883,7 +2007,11 @@ $('dlg').addEventListener('click', e => {
   if (s.wd) { e.target.setAttribute('aria-pressed', e.target.getAttribute('aria-pressed') !== 'true'); paintRep(); paintClash(); }
   else if (s.off) { cur.skip = cur.skip.includes(s.off) ? cur.skip.filter(x => x !== s.off) : [...cur.skip, s.off].sort(); paintRep(); paintClash(); }
   else if (s.free) moveTo(s.free);
+  else if (s.unpic) { cur.pics.splice(+s.unpic, 1); paintPics(); $('pics').querySelector('input').focus(); }
 });
+// نفس الصورة تقدر تختارها مرة ثانية، فنفضي الخانة
+$('form').addEventListener('change', e => { if (e.target.type === 'file') { const l = [...e.target.files]; e.target.value = ''; takePics(l); } });
+$('form').addEventListener('paste', e => { const l = [...e.clipboardData?.files || []]; if (l.length && $('pics')) { e.preventDefault(); takePics(l); } });
 for (const x of ['input', 'change']) $('form').addEventListener(x, e => { if (['date', 'time', 'end', 'repeat', 'stop', 'until'].includes(e.target.name)) { if (x === 'change' || e.target.name === 'repeat') paintRep(); paintClash(); } });
 $('form').addEventListener('change', e => { if (e.target.closest('#picks')) { const id = e.target.value; cur.ids = e.target.checked ? [...cur.ids, id] : cur.ids.filter(x => x !== id); } });
 $('kinds').addEventListener('change', e => switchKind(e.target.value));
@@ -1934,9 +2062,9 @@ document.addEventListener('click', e => {
 });
 $('more').addEventListener('click', e => { if (e.target === $('more')) $('more').close(); });
 matchMedia('(prefers-color-scheme:dark)').addEventListener('change', paintTheme);
-$('view').addEventListener('change', e => { if (e.target.id === 'alerthide') quiet('prefs', 'alerts', { hide: e.target.checked }); else if (e.target.id === 'alertnews') quiet('prefs', 'alerts', { news: e.target.checked }); else if (e.target.id === 'roadon') quiet('prefs', 'roads', { on: e.target.checked }); else if (e.target.id === 'carhide') quiet('prefs', 'car', { hide: e.target.checked }); else if (e.target.dataset.look) setLook({ [e.target.dataset.look]: e.target.checked }); else if (e.target.dataset.show) quiet('prefs', 'site', { [e.target.dataset.show]: e.target.checked }); });
+$('view').addEventListener('change', e => { if (e.target.id === 'alerthide') quiet('prefs', 'alerts', { hide: e.target.checked }); else if (e.target.id === 'alertnews') quiet('prefs', 'alerts', { news: e.target.checked }); else if (e.target.id === 'roadon') quiet('prefs', 'roads', { on: e.target.checked }); else if (e.target.id === 'carhide') quiet('prefs', 'car', { hide: e.target.checked }); else if (e.target.dataset.look) setLook({ [e.target.dataset.look]: e.target.checked }); });
 // أزرار تغير بياناتك: لو ضغطتها والموقع توه يفتح، تنتظر لين توصل البيانات وبعدها تشتغل لحالها
-const WRITES = ['tick', 'finish', 'tmr', 'undone', 'top', 'done', 'later', 'step', 'unstep', 'point', 'unpoint', 'pack', 'unpack', 'first', 'wake', 'flip', 'skip', 'spread', 'fill', 'ok', 'no', 'hint', 'back2', 'unhome', 'here'];
+const WRITES = ['tick', 'finish', 'tmr', 'undone', 'top', 'done', 'later', 'step', 'unstep', 'point', 'unpoint', 'pack', 'unpack', 'first', 'wake', 'flip', 'skip', 'spread', 'fill', 'ok', 'no', 'hint', 'back2', 'unhome', 'here', 'flip49', 'mode49'];
 $('view').addEventListener('click', async e => {
   const b = e.target.closest('button');
   if (!b) return;
@@ -1958,6 +2086,11 @@ function press(b) {
     if (!did.delete(s.dayOf)) did.add(s.dayOf);
     quiet('habits', s.tick, { done: [...did].sort() });
   } else if (s.shade) quiet('prefs', 'site', { shade: s.shade });
+  else if (s.flip49) { const was = isOn(s.flip49), name = featureName(s.flip49); quiet('prefs', 'hide', flipped(data.prefs, s.flip49)); if (db) toast(was ? `انخفت "${name}"، وترجعها من هنا` : `رجعت "${name}" مثل ما كانت`); }
+  else if (s.mode49) quiet('prefs', 'hide', { mode: s.mode49 });
+  else if (s.open49) { if (!unfolded.delete(s.open49)) unfolded.add(s.open49); render(); }
+  else if (s.stuck) ask(NEWER.stuck(s.stuck));
+  else if (s.shot) look4(s.in, s.of, +s.shot);
   else if (s.wake) setNight({ wake: s.wake === NIGHT.plan(nextDay()).wake ? '' : s.wake });
   else if (s.first) { const x = PG.todos().find(o => o.key === s.first); if (x) setNight({ first: { key: x.key, t: x.title } }); }
   else if ('nofirst' in s) setNight({ first: null });
@@ -2040,7 +2173,7 @@ function press(b) {
   else if (s.say) { add(s.as); $('say').value = s.say; fromText(s.say); }
   else if (s.seg) {
     if (s.seg === 'week') sumBy = 'week'; else if (s.seg === 'month' && tab() === 'review') { sumBy = 'month'; mback = 0; } else { calBy = s.seg; if (!DEMO) try { localStorage.setItem('my-day-cal', calBy); } catch {} }
-    render(); if (calBy === 'hours' && tab() === 'calendar') toHour();
+    render(); if (calNow() === 'hours' && tab() === 'calendar') toHour();
     $('view').querySelector(`[data-seg="${s.seg}"]`)?.focus({ preventScroll: true });
   }
   else if (s.pickday) { sel = s.pickday; ym = sel.slice(0, 7); calBy = 'month'; render(); }
@@ -2061,10 +2194,10 @@ function press(b) {
   else if (s.edit === 'tunes') { const o = M.tunes.find(x => x.id === s.id); if (o) open('tune', o.id, o); }
   else if (s.edit) { const o = data[s.edit].find(x => x.id === s.id); if (o) open(s.edit === 'events' ? kindOf(o) : s.edit === 'replies' ? (o.wait ? 'wait' : 'reply') : TYPE_OF[s.edit], o.id, o); }
 }
-$('view').addEventListener('input', e => { if (e.target.id === 'brain') { setBrain(e.target.value); paintHead(); } });
+$('view').addEventListener('input', e => { if (e.target.id === 'howq') { how = e.target.value.trim(); $('hows').innerHTML = NEWER.rows(how); } if (e.target.id === 'brain') { setBrain(e.target.value); paintHead(); } });
 $('view').addEventListener('change', e => {
   const x = e.target;
-  if (x.dataset.as) { const l = sort(brain, picked)[+x.dataset.as]; if (l) picked.set(l.line, x.value); paintHead(); $('view').querySelector(`[data-as="${x.dataset.as}"]`)?.focus({ preventScroll: true }); }
+  if (x.dataset.as) { const l = sort(brain, picked, canAdd)[+x.dataset.as]; if (l) picked.set(l.line, x.value); paintHead(); $('view').querySelector(`[data-as="${x.dataset.as}"]`)?.focus({ preventScroll: true }); }
   if (x.id !== 'wake' || !x.value) return;
   // نحفظ الوقت والقائمة مفتوحة، والصفحة نفسها تتحدث بعد ما تخلص
   setNight({ wake: x.value });
@@ -2075,6 +2208,7 @@ $('view').addEventListener('submit', async e => {
   const f = e.target.closest('[data-form]');
   if (!f) return;
   e.preventDefault();
+  if (f.dataset.form === 'how') return $('howq').blur();
   if (f.dataset.form === 'home') return db || await soon() ? setHome() : toast(NOTYET);
   const x = f.querySelector('input'), text = x.value.trim();
   if (!text) return x.focus();
@@ -2103,7 +2237,7 @@ const FAR = 84;
 $('view').addEventListener('touchstart', e => {
   const li = e.target.closest('.swipe'), t = e.touches[0];
   // حافة الشاشة لرجوع الجوال نفسه
-  swipe = li && e.touches.length === 1 && t.clientX > 24 && t.clientX < innerWidth - 24 ? { li, top: li.querySelector('.top'), x: t.clientX, y: t.clientY, dx: 0, on: false } : null;
+  swipe = li && isOn('swipe') && e.touches.length === 1 && t.clientX > 24 && t.clientX < innerWidth - 24 ? { li, top: li.querySelector('.top'), x: t.clientX, y: t.clientY, dx: 0, on: false } : null;
 }, { passive: true });
 $('view').addEventListener('touchmove', e => {
   if (!swipe) return;
@@ -2237,6 +2371,8 @@ async function receive(docs) {
   for (const doc of docs) {
     if (working.has(doc.box)) continue;
     const x = parse(doc), known = x && Object.hasOwn(PART, x.type);
+    // وقفت هذا النوع من مزاياي؟ يبقى في الصندوق لين ترجعه
+    if (known && !isOn(x.data?.src === 'chat' ? 'chat' : 'mail')) continue;
     const old = known && (data[x.type].find(o => o.id === x.id) || gone[x.type]?.[x.id]);
     let next = null;
     if (known) {
@@ -2384,7 +2520,7 @@ function stop(keep) {
   unsent.clear(); clearTimeout(holdTimer); clearTimeout(copyTimer);
   for (const c in data) { if (!keep) data[c] = []; delete got[c]; delete fresh[c]; delete gone[c]; }
   brain = ''; slept = null; picked.clear();
-  opened = null; mychat = false; M.closeTunes(); closeGuest();
+  opened = packed = null; PICS.forget(); unfolded.clear(); how = ''; mychat = false; M.closeTunes(); closeGuest();
   if (!keep) { $('q').value = asking = ''; $('q').classList.remove('out'); }
   for (const id of ['dlg', 'more', 'think', 'paper', 'player']) if ($(id).open) $(id).close();
   $('toast').hidden = true;
@@ -2416,7 +2552,7 @@ onUser(user => {
   resetEmail(oob).then(e => { $('ge').value = e; say(''); $('gp').focus(); }, x => { done(); gate('forgot'); say(AUTH[x?.code] || 'ما ضبط الاتصال. افتح الرابط مرة ثانية.', 1); }).finally(() => $('gb').disabled = false);
 });
 function start(user) {
-  const now = turn, live = dbFor(user.uid), all = Object.keys(data), seen = {}, began = Date.now();
+  const now = turn, store = dbFor(user.uid), all = Object.keys(data), seen = {}, began = Date.now();
   clearInterval(ticking);
   if (!DEMO) try { const x = JSON.parse(localStorage.getItem(BRAIN)); if (x?.uid === user.uid) brain = x.t; } catch {}
   show('app'); render(); loadFeed(); loadNews(draw); whose(user);
@@ -2436,22 +2572,23 @@ function start(user) {
     const whole = all.every(c => fresh[c]);
     if (!db && (whole || stays() && all.every(c => seen[c]) && (offline() || Date.now() - began > 6000))) {
       for (const c of all) got[c] = 1;
-      db = live; clearTimeout(slow); trouble = '';
+      db = store; clearTimeout(slow); trouble = '';
       letIn(true);
       setTimeout(take);
-      arrive(user, live, now);
+      arrive(user, store, now);
     }
     if (!whole) return;
     heardAt = Date.now();
     tellLater();
     settle();
+    sweep();
     // الدمج يبدأ بعد ما توصل كل البيانات
-    if (!inbox) { inbox = live.collection('inbox').onSnapshot(i => receive(i.docs.map(x => ({ ...x.data(), box: x.id }))), () => {}); subs.push(inbox); } else if (boxed.length) receive(boxed);
+    if (!inbox) { inbox = store.collection('inbox').onSnapshot(i => receive(i.docs.map(x => ({ ...x.data(), box: x.id }))), () => {}); subs.push(inbox); } else if (boxed.length) receive(boxed);
   }
   const retry = setTimeout(() => { if (now === turn) { ready(); draw(); } }, 6100), wake = () => { if (now === turn) ready(); };
   addEventListener('offline', wake);
   subs.push(() => { clearTimeout(slow); clearTimeout(retry); removeEventListener('offline', wake); });
-  for (const c of all) subs.push(live.collection(c).onSnapshot(s => {
+  for (const c of all) subs.push(store.collection(c).onSnapshot(s => {
     const list = s.docs.map(x => ({ ...x.data(), id: x.id }));
     // أول ما يفتح ونسخة الجهاز ما وصلت للحين، نخلي اللي معروض
     if (s.metadata.fromCache && !list.length && !seen[c] && data[c].length && !offline()) { seen[c] = 1; return ready(); }
@@ -2468,11 +2605,11 @@ function start(user) {
     if (moved || first) keepSoon(user);
     if (moved || first || marks) draw();
   }, lost));
-  subs.push(live.collection('trash').onSnapshot(s => {
+  subs.push(store.collection('trash').onSnapshot(s => {
     bin = s.docs.map(x => { const v = x.data(); return { id: x.id, col: v.col, of: v.id, v: v.v || {}, at: v.at || '' }; });
     hold('trash', s.docs);
     // بعد 30 يوم تنحذف نهائيًا
-    if (!s.metadata.fromCache) for (const x of bin) if (Date.now() - Date.parse(x.at) > PG.KEEP * 864e5) live.doc('trash/' + x.id).delete().catch(() => {});
+    if (!s.metadata.fromCache) sweep();
     draw();
   }, () => {}));
 }
@@ -2483,22 +2620,22 @@ const deviceName = () => {
   const os = /iPad/.test(u) || navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1 ? 'آيباد' : /iPhone/.test(u) ? 'آيفون' : /Android/.test(u) ? 'أندرويد' : /Windows/.test(u) ? 'ويندوز' : /Mac/.test(u) ? 'ماك' : /CrOS|Linux/.test(u) ? 'كمبيوتر لينكس' : 'جهاز';
   return `${os}، ${app ? 'تطبيق يومي' : /Edg/.test(u) ? 'Edge' : /OPR/.test(u) ? 'Opera' : /SamsungBrowser/.test(u) ? 'Samsung' : /Firefox|FxiOS/.test(u) ? 'Firefox' : /Chrome|CriOS/.test(u) ? 'Chrome' : /Safari/.test(u) ? 'Safari' : 'متصفح'}`;
 };
-async function arrive(user, live, now) {
+async function arrive(user, store, now) {
   if (DEMO) return;
   const id = String(await login(user) || '');
   if (now !== turn || !id) return;
   me = id;
   let wrote = false;
-  subs.push(live.collection('devices').onSnapshot(s => {
+  subs.push(store.collection('devices').onSnapshot(s => {
     gadgets = s.docs.map(x => ({ ...x.data(), id: x.id }));
     hold('devices', s.docs);
     const mine = gadgets.find(d => d.id === me);
     if (mine?.off && !reborn && !s.metadata.hasPendingWrites) { forget(); cast = true; return void leave(); }
     if (!wrote && !s.metadata.fromCache) {
       wrote = true;
-      if (!mine || mine.off || mine.name !== deviceName() || Date.now() - Date.parse(mine.seen) > 36e5) live.doc('devices/' + me).set({ name: deviceName(), since: new Date(+id * 1000).toISOString(), seen: new Date().toISOString(), stay: stays() }).then(() => { reborn = false; }, () => {});
+      if (!mine || mine.off || mine.name !== deviceName() || Date.now() - Date.parse(mine.seen) > 36e5) store.doc('devices/' + me).set({ name: deviceName(), since: new Date(+id * 1000).toISOString(), seen: new Date().toISOString(), stay: stays() }).then(() => { reborn = false; }, () => {});
       // بطاقات قديمة ما عاد لها فايدة
-      for (const d of gadgets) if (d.id !== me && Date.now() - Date.parse(d.seen) > (d.off || !d.stay ? 7 : 365) * 864e5) live.doc('devices/' + d.id).delete().catch(() => {});
+      for (const d of gadgets) if (d.id !== me && Date.now() - Date.parse(d.seen) > (d.off || !d.stay ? 7 : 365) * 864e5) store.doc('devices/' + d.id).delete().catch(() => {});
       tellLater();
     }
     draw();
@@ -2606,7 +2743,7 @@ if (!oob && !DEMO) {
     try { render(); } catch (e) { console.error(e); }
   }
 }
-if (CHECK) import('./check.js?v=49');
+if (CHECK) import('./check.js?v=50');
 else {
   document.addEventListener('visibilitychange', () => refresh());
   addEventListener('pageshow', () => refresh());

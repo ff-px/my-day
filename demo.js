@@ -50,7 +50,7 @@ const cell = {
     k2: { name: 'نورة', role: 'زميلة في المشروع', phone: '0500000000' }
   },
   notes: {
-    n1: { title: 'ملاحظات المشرف', body: 'نقصر الاستبيان إلى 10 أسئلة، ونضيف سؤال عن سهولة الدفع.', project: 'p1', updated: at(-1), pinned: true },
+    n1: { title: 'ملاحظات المشرف', body: 'نقصر الاستبيان إلى 10 أسئلة، ونضيف سؤال عن سهولة الدفع.', project: 'p1', updated: at(-1), pinned: true, pics: [{ id: 'x1', w: 960, h: 640 }] },
     n2: { title: 'كتب أبي أقراها', body: 'العادات الذرية\nفن اللامبالاة', updated: at(-3) }
   },
   links: {
@@ -108,7 +108,19 @@ export const passed = async () => true;
 export const saving = () => false;
 export const stays = () => false;
 export const lastCopy = () => null;
-export const dbFor = () => ({ doc, collection });
+const read = async path => { const [c, id] = path.split('/'); return c === 'pics' && id === 'x1' ? { img: board() } : structuredClone(cell[c]?.[id] ?? null); };
+// صورة الملاحظة مرسومة هنا: لوحة عليها خطة المشروع
+function board() {
+  const c = document.createElement('canvas'), g = c.getContext('2d');
+  c.width = 960; c.height = 640;
+  g.fillStyle = '#f4f2ee'; g.fillRect(0, 0, 960, 640);
+  g.fillStyle = '#c9c2b8'; g.fillRect(0, 604, 960, 36);
+  g.font = '600 46px Cairo, sans-serif'; g.textAlign = 'center'; g.direction = 'rtl'; g.lineWidth = 5;
+  [['الفكرة', 800, '#7a3352'], ['الاستبيان', 480, '#2f6f83'], ['العرض', 160, '#5f7a48']].forEach(([t, x, ink], i) => { g.strokeStyle = g.fillStyle = ink; g.strokeRect(x - 120, 210, 240, 130); g.fillText(t, x, 290); if (i < 2) { g.beginPath(); g.moveTo(x - 132, 275); g.lineTo(x - 188, 275); g.lineTo(x - 172, 260); g.moveTo(x - 188, 275); g.lineTo(x - 172, 290); g.stroke(); } });
+  g.fillStyle = '#3a2430'; g.fillText('وش نسوي أول؟', 480, 120); g.font = '500 36px Cairo, sans-serif'; g.fillText('10 أسئلة بالكثير', 480, 430);
+  return c.toDataURL('image/jpeg', .82);
+}
+export const dbFor = () => ({ doc, collection, read });
 export const leave = async () => { location.href = location.pathname; };
 export const forget = () => {};
 export const remind = null;
