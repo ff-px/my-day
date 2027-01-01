@@ -1,6 +1,6 @@
 // أقسام الموقع الجديدة: المهام، وأهم 3 اليوم، والتقويم بالساعات، وصفحة الشخص، وأرقام الشهر، وسلة المحذوفات، والأجهزة.
 // كل دالة ترجع نص الصفحة بس. الضغط والحفظ في app.js، والأدوات المشتركة تجي في k.
-import { D, DAYS, MON, plus, diff, today, nowTime, t12, span, dlong, dshort, days, away, iso, weekStart, repeats, repText, times, mins, slot, lanes } from './days.js?v=51';
+import { D, DAYS, MON, plus, diff, today, nowTime, t12, span, dlong, dshort, days, away, iso, weekStart, repeats, repText, times, mins, slot, lanes } from './days.js?v=52';
 
 export default function pages(k) {
   const { data, esc, icon, btn, join, empty, stepsOf, active, waiting, awaiting, eventsOn, classesOn, projOf, catOf, emailOf, isOn, live } = k;
@@ -120,15 +120,16 @@ ${p.note ? `<p class="about">${k.rich(p.note)}</p>` : ''}<div class="stats wide 
 
   /* ---------- أرقام الشهر ---------- */
   const inMonth = ym => d => !!d && String(d).slice(0, 7) === ym;
-  function count(ym) {
-    const inside = inMonth(ym), done = [], late = new Set(), t = today();
+  // upto: لين أي يوم منه، عشان نقارن نفس الأيام
+  function count(ym, upto = 31) {
+    const inMine = inMonth(ym), inside = d => inMine(d) && +String(d).slice(8, 10) <= upto, done = [], late = new Set(), t = today();
     const see = (key, due, at) => { if (at && inside(at)) done.push(at); if (due && inside(due) && (at ? at > due : due < t)) late.add(key); };
     live('tasks').forEach(x => { (x.history || []).forEach(d => inside(d) && done.push(d)); see('t' + x.id, x.done ? x.date : dueOf(x), x.done && x.doneAt); });
     live('replies').filter(r => !r.wait).forEach(r => see('r' + r.id, r.due, r.done && r.doneAt));
     live('projects').forEach(p => stepsOf(p).forEach((x, i) => see(p.id + i, x.due, x.done && x.doneAt)));
     const [y, m] = ym.split('-').map(Number), last = new Date(y, m, 0).getDate(), time = {};
     let meets = 0;
-    for (let i = 1; i <= last; i++) {
+    for (let i = 1; i <= Math.min(last, upto); i++) {
       const s = ym + '-' + String(i).padStart(2, '0');
       for (const e of eventsOn(s)) {
         if (e.fixed || e.until || !k.over(e, s)) continue;
@@ -154,6 +155,48 @@ ${p.note ? `<p class="about">${k.rich(p.note)}</p>` : ''}<div class="stats wide 
 <p class="calm">"خلصت" تحسب المهام وخطوات المشاريع والردود.</p>
 ${x.time.length ? `<section class="box"><h2>وين راح وقتك</h2><p class="calm">من مواعيدك اللي كتبت لها بداية ونهاية، ومن سجل التدريب.</p><ul class="bars">${x.time.slice(0, 7).map(([t, n]) => `<li><span>${esc(t)}<b>${k.hoursText(r(n))}</b></span><i style="width:${n / top * 100}%"></i></li>`).join('')}</ul></section>` : ''}
 ${sum >= 8 && best[0][1] > (best[1]?.[1] || 0) ? `<section class="tip"><strong>أكثر يوم تنجز فيه: ${DAYS[best[0][0]]}</strong><small>${best[0][1]} من ${sum} شي خلصتها في ${old} و${name}</small></section>` : ''}`;
+  }
+
+  /* ---------- شهر بشهر ---------- */
+  const monthAt = n => { const d = new Date(); return iso(new Date(d.getFullYear(), d.getMonth() + n, 1)).slice(0, 7); }, monthName = ym => MON[+ym.slice(5) - 1], lastDay = ym => new Date(+ym.slice(0, 4), +ym.slice(5), 0).getDate();
+  // التزامك بالعادات: كم يوم سويتها من اللي تبيه، من أول يوم بدأت فيه
+  function kept(ym, upto) {
+    let want = 0, got = 0;
+    const a = ym + '-01', z = ym + '-' + String(Math.min(upto, lastDay(ym))).padStart(2, '0');
+    for (const h of live('habits')) {
+      const did = [...new Set(h.done || [])].sort(), from = did[0] > a ? did[0] : a;
+      if (!did[0] || did[0] > z) continue;
+      const w = Math.max(1, Math.round((+h.goal || 7) * (diff(from, z) + 1) / 7));
+      want += w; got += Math.min(w, did.filter(d => d >= from && d <= z).length);
+    }
+    return want ? Math.round(got / want * 100) : null;
+  }
+  const facts = (ym, upto) => { const c = count(ym, upto); return { ...c, all: c.done.length, habits: kept(ym, upto) }; };
+  const WEEK = ['الأول', 'الثاني', 'الثالث', 'الرابع'], weekOf = d => Math.min(3, Math.floor((+d.slice(8, 10) - 1) / 7));
+  const weeks = done => done.reduce((l, d) => { l[weekOf(d)]++; return l; }, [0, 0, 0, 0]);
+  // [الهدف، نصه، وش وصلت له، تحقق؟]
+  const AIM = {
+    late: [n => n ? `اللي يتأخر ${n} أو أقل` : 'ما يتأخر شي', x => x.late, (v, n) => v <= n],
+    all: [n => `أخلص ${n} أو أكثر`, x => x.all, (v, n) => v >= n],
+    habits: [n => `ألتزم بعاداتي ${n}% أو أكثر`, x => x.habits ?? 0, (v, n) => v >= n]
+  };
+  const aimsOf = ym => (data.prefs.find(p => p.id === 'aims')?.[ym] || []).filter(a => AIM[a.k]);
+  function versus(back) {
+    const ym = monthAt(back), was = monthAt(back - 1), day = back ? 31 : +today().slice(8, 10), x = facts(ym, day), w = facts(was, day), name = monthName(ym), old = monthName(was), next = monthAt(back + 1), r = n => Math.round(n * 10) / 10;
+    const nav = `<div class="head"><h2>${name} مقابل ${old}</h2><span class="trio"><button type="button" class="sq" data-mback="-1">اللي قبله</button>${back ? '<button type="button" class="sq" data-mback="1">اللي بعده</button>' : ''}</span></div>`;
+    const key = `<p class="lgd vsk"><span><i></i>${name}</span><span><i></i>${old}${back ? '' : '، نفس الأيام'}</span></p>`, rows = [['خلصت', x.all, w.all, '', 1], ['التزامك بعاداتك', x.habits, w.habits, '%', 1], ['مواعيد رحت لها', x.meets, w.meets, '', 0], ['تأخر عن يومه', x.late, w.late, '', -1], ['ساعات التدريب', r(x.logs), r(w.logs), '', 1]].filter(v => v[1] !== null && v[2] !== null && (v[1] || v[2]));
+    if (!rows.length) return nav + `<div class="empty">${icon('review')}<p>ما فيه أرقام في هالشهرين للحين. أول ما تخلص مهام وتروح لمواعيد تطلع المقارنة.</p></div>`;
+    const cmp = ([t, a, b, u, good]) => { const m = Math.max(a, b), d = r(a - b), way = d > 0 ? 'up' : 'down'; return `<section class="card cmp"><div><strong>${t}</strong>${d ? `<span class="${good && (d > 0) === (good > 0) ? 'good' : good ? 'late' : 'soft'}" aria-label="${d > 0 ? 'زاد' : 'نقص'} ${Math.abs(d)}${u}">${icon(way)}<bdi>${Math.abs(d)}${u}</bdi></span>` : '<small>نفسه</small>'}</div>${[a, b].map(v => `<p>${v ? `<i style="width:${Math.max(1, v / m * 78)}%"></i>` : ''}<b><bdi>${v}${u}</bdi></b></p>`).join('')}</section>`; };
+    const A = weeks(x.done), B = weeks(w.done), top = Math.max(...A, ...B), full = back ? 4 : weekOf(today()) + 1, done = A.slice(0, full), hi = Math.max(...done), best = done.indexOf(hi), only = hi > 0 && done.filter(n => n === hi).length === 1 && full > 1;
+    const chart = top ? `<section class="card"><h3>اللي خلصته كل أسبوع</h3><div class="wk" role="img" aria-label="${WEEK.map((t, i) => `الأسبوع ${t}: ${A[i]} مقابل ${B[i]}`).join('، ')}">${WEEK.map((t, i) => `<div><p><i style="height:${A[i] / top * 100}%"><b>${i < full ? A[i] : ''}</b></i><i style="height:${B[i] / top * 100}%"></i></p><small>الأسبوع ${i + 1}</small></div>`).join('')}</div>${key}</section>` : '';
+    // أضعف أسبوع ينذكر إذا كان فيه سبب واضح: اختبارات
+    const low = back && done.indexOf(Math.min(...done)), exams = low === false ? 0 : Array.from({ length: lastDay(ym) }, (_, i) => `${ym}-${String(i + 1).padStart(2, '0')}`).filter(s => weekOf(s) === low).reduce((n, s) => n + eventsOn(s).filter(e => e.kind === 'exam').length, 0);
+    const tips = (only ? `<p class="nb g">${icon('up')}<span><b>أحسن أسبوع كان ${WEEK[best]}:</b> خلصت فيه ${hi}.</span></p>` : '') + (exams && low !== best ? `<p class="nb o">${icon('down')}<span><b>الأسبوع ${WEEK[low]} كان أقل:</b> وقتها عندك ${exams === 1 ? 'اختبار' : exams === 2 ? 'اختبارين' : exams + ' اختبارات'}.</span></p>` : '');
+    const set = aimsOf(ym), goals = set.length ? `<section class="card aims"><h3>أهدافك في ${name}</h3><ul>${set.map(a => { const v = AIM[a.k][1](x), ok = AIM[a.k][2](v, a.n); return `<li><span>${AIM[a.k][0](a.n)}</span><b class="${ok ? 'good' : back || a.k === 'late' ? 'late' : 'soft'}">${back ? ok ? 'تحقق' : 'ما تحقق' : a.k === 'late' ? ok ? 'ماشي تمام' : 'تجاوزته' : ok ? 'وصلت' : `وصلت ${v}${a.k === 'habits' ? '%' : ''}`}</b></li>`; }).join('')}</ul></section>` : '';
+    // أهداف الشهر الجاي، من أرقام هالشهر. تنعرض للشهر الحالي واللي قبله بس
+    const on = aimsOf(next), ideas = [x.late ? { k: 'late', n: Math.floor(x.late / 2) } : null, x.all ? { k: 'all', n: Math.max(x.all, w.all) } : null, x.habits !== null ? { k: 'habits', n: Math.min(100, Math.max(50, Math.ceil(x.habits / 10) * 10)) } : null].filter(Boolean).map(a => on.find(o => o.k === a.k) || a);
+    const ask = (back === -1 || !back && day > 14) && ideas.length ? `<section class="card aims"><h3>أهداف ${monthName(next)}</h3><p class="calm">علّم على اللي تبيه، ونوريك هنا وين وصلت.</p>${ideas.map(a => `<label class="chk"><input type="checkbox" data-aim="${a.k}" data-n="${a.n}" data-ym="${next}"${on.some(o => o.k === a.k) ? ' checked' : ''}><span>${AIM[a.k][0](a.n)}</span></label>`).join('')}</section>` : '';
+    return nav + goals + key + `<div class="cmps">${rows.map(cmp).join('')}</div>` + chart + tips + ask;
   }
 
   /* ---------- خريطة العادة ---------- */
@@ -182,7 +225,7 @@ ${sum >= 8 && best[0][1] > (best[1]?.[1] || 0) ? `<section class="tip"><strong>�
   }
 
   /* ---------- سلة المحذوفات والأجهزة ---------- */
-  const NAMES = { events: 'موعد', classes: 'حصة بالجدول', notes: 'ملاحظة', links: 'رابط', people: 'شخص', replies: 'رد', habits: 'عادة', logs: 'يوم تدريب', projects: 'مشروع', files: 'ملف', ideas: 'فكرة', companies: 'بطاقة شركة', cats: 'تصنيف', songs: 'أغنية', mixes: 'بلاي ليست', tasks: 'مهمة', certs: 'شهادة', places: 'مكان', steps: 'خطوة', points: 'نقطة', pics: 'صورة', prefs: 'إعداد' };
+  const NAMES = { events: 'موعد', classes: 'حصة بالجدول', notes: 'ملاحظة', links: 'رابط', people: 'شخص', replies: 'رد', habits: 'عادة', logs: 'يوم تدريب', projects: 'مشروع', files: 'ملف', ideas: 'فكرة', companies: 'بطاقة شركة', cats: 'تصنيف', songs: 'أغنية', mixes: 'بلاي ليست', tasks: 'مهمة', certs: 'شهادة', places: 'مكان', words: 'كلمة', loans: 'عرض تمويل', steps: 'خطوة', points: 'نقطة', pics: 'صورة', prefs: 'إعداد' };
   const KEEP = 30;
   function trash(list) {
     const l = [...list].sort((a, b) => b.at.localeCompare(a.at));
@@ -195,5 +238,5 @@ ${sum >= 8 && best[0][1] > (best[1]?.[1] || 0) ? `<section class="tip"><strong>�
     return `<section class="box" id="devices"><h3>الأجهزة الداخلة على حسابك</h3>${l.length ? `<ul class="list bin">${l.map(d => `<li><em>${icon(/ويندوز|ماك|لينكس|كمبيوتر/.test(d.name) ? 'laptop' : 'phone')}</em><span><strong>${esc(d.name)}</strong><small>${d.id === me ? 'هذا الجهاز' : 'آخر فتح ' + ago(d.seen)}</small></span>${d.id === me ? '' : `<button type="button" class="sq" data-kick="${esc(d.id)}">طلّعه</button>`}</li>`).join('')}</ul>` : ''}<p class="calm">ما عرفت جهاز منهم؟ طلّعه وغيّر رمزك.${data.prefs.find(p => p.id === 'alerts')?.on ? ' وإذا دخل جهاز جديد يوصلك إشعار.' : ''}</p>${l.length > 2 ? '<button type="button" class="sq" data-kick="all">طلّع كل الأجهزة الثانية</button>' : ''}</section>`;
   }
 
-  return { letter, todos, todayTodos, todoRow, dueOf, tasks, top3, best, hours, person, month, habitMap, trash, devices, NAMES, KEEP };
+  return { letter, todos, todayTodos, todoRow, dueOf, tasks, top3, best, hours, person, month, versus, habitMap, trash, devices, NAMES, KEEP };
 }

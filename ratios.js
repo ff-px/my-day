@@ -34,3 +34,10 @@ export function ratios(c) {
     return { name: r.name, how: r.how, a: A, b: B, say, good };
   }).filter(Boolean);
 }
+
+// نسب آخر سنة بس، لمقارنة شركتين. low: الأقل أفضل
+const KEY = ['ca', 'net', 'roe', 'debt'];
+export const latest = c => LIST.map((r, i) => {
+  const [a, b] = r.of.map(f => num(c[f + '1'])), v = div(a, b), show = v === null ? '-' : r.show(v), n = x => x === null ? '؟' : x < 0 ? `(${Math.abs(x).toLocaleString('en-US')})` : x.toLocaleString('en-US');
+  return { key: KEY[i], name: r.name, how: r.how, v, show, low: i === 3, calc: v === null ? 'ينقصها رقم، أو المقسوم عليه مو موجب' : `${n(a)} ÷ ${n(b)} = ${show}` };
+});

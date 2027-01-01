@@ -53,6 +53,17 @@ const cell = {
     n1: { title: 'ملاحظات المشرف', body: 'نقصر الاستبيان إلى 10 أسئلة، ونضيف سؤال عن سهولة الدفع.', project: 'p1', updated: at(-1), pinned: true, pics: [{ id: 'x1', w: 960, h: 640 }] },
     n2: { title: 'كتب أبي أقراها', body: 'العادات الذرية\nفن اللامبالاة', updated: at(-3) }
   },
+  companies: {
+    f1: { name: 'مثال للأغذية', project: 'p1', y0: 2025, y1: 2026, rev0: 1100, rev1: 1216, net0: 121, net1: 152, ca0: 380, ca1: 450, cl0: 230, cl1: 250, eq0: 900, eq1: 1000, debt0: 480, debt1: 450 },
+    f2: { name: 'مثال للألبان', project: 'p1', y0: 2025, y1: 2026, rev0: 900, rev1: 947, net0: 80, net1: 89, ca0: 250, ca1: 264, cl0: 200, cl1: 220, eq0: 460, eq1: 500, debt0: 470, debt1: 550 }
+  },
+  words: {
+    't-balance': { term: 'balance', gap: 33, due: day(20), at: day(-13), created: at(-60) },
+    't-cashflow': { term: 'cashflow', gap: 7, due: day(0), at: day(-7), created: at(-20) },
+    't-variance': { term: 'variance', gap: 3, due: day(-1), at: day(-4), created: at(-10) },
+    w1: { en: 'Purchase order', ar: 'أمر شراء', note: 'ورقة رسمية تطلب فيها بضاعة من المورد قبل الفاتورة.', line: 'Please send the *purchase order* today.', created: at(-2) }
+  },
+  loans: { o1: { title: 'عرض السيارة', price: '100000', down: '20000', years: '3', rate: '4', kind: 'flat', created: at(-3) } },
   certs: {
     c1: { title: 'النمذجة المالية', org: 'معهد المثال', date: day(-240), until: '', no: '', url: '' },
     c2: { title: 'أساسيات الأسواق', org: 'أكاديمية المثال', date: day(-706), until: day(24), no: '0000-1234', url: 'https://example.com/', remind: true, pics: [{ id: 'x2', w: 960, h: 680 }] }
@@ -70,7 +81,8 @@ const cell = {
     t2: { title: 'أجدد رخصة السواقة', date: day(4), repeat: 'none', done: false, created: at(-3) },
     t3: { title: 'أرتب صور الجوال', date: '', repeat: 'none', done: false, created: at(-5) },
     t5: { title: 'أراجع نقاط العرض', date: NEXT, project: 'p1', repeat: 'none', done: false, created: at(0) },
-    t4: { title: 'أدفع فاتورة الجوال', date: day(-1), repeat: 'none', done: true, doneAt: day(-1), created: at(-6) }
+    t4: { title: 'أدفع فاتورة الجوال', date: day(-1), repeat: 'none', done: true, doneAt: day(-1), created: at(-6) },
+    t6: { title: 'أرتب مكتبي', date: day(0), repeat: 'weekly', days: [0, 1, 2, 3, 4, 5, 6], done: false, created: at(-64), history: [-62, -60, -57, -55, -50, -48, -45, -41, -38, -36, -33, -30, -28, -27, -25, -22, -21, -19, -17, -16, -14, -13, -12, -10, -9, -7, -5, -3, -2].map(day) }
   },
   logs: Object.fromEntries([
     ['راجعت طلبات العملاء ورتبتها حسب الأولوية', 'كيف أصنف الطلبات في النظام', 8],

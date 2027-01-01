@@ -1,6 +1,6 @@
 // أخبار اليوم: ملخص الصباح وملخص المساء، وكل واحد 3 أقسام. يجمعها كلاود من مصادرها في مهمة مجدولة (القواعد في news/README.md).
 // كل ملخص ملف لحاله في news/، و list.json فيه الموجود منها. ما فيها شي من بيانات الحساب، فما تنحفظ معها ولا تدخل النسخة الاحتياطية.
-import { dlong, dshort, MON, plus, diff, t12 } from './days.js?v=51';
+import { dlong, dshort, MON, plus, diff, t12 } from './days.js?v=52';
 
 // [القسم، اسمه، اسمه القصير، كم خبر نبي، وش يغطي]
 export const PARTS = [
@@ -118,7 +118,9 @@ export default function news(k) {
     const now = riyadh(), x = isOn('pm') && kept.get(now + '-pm') || kept.get(now);
     return x ? [x.pm ? 'أخبار المساء' : 'أخبار اليوم', `<ul class="list heads">${(x.saudi.length ? x.saudi : [...x.world, ...x.invest]).slice(0, 3).map(o => `<li><a href="#news">${esc(o.title)}</a></li>`).join('')}</ul><a class="sq" href="#news">${x.pm ? 'كل أخبار المساء' : 'كل أخبار اليوم'} (${total(x)})</a>`] : null;
   }
-  return { page, archive, brief, fresh, see };
+  // أخبار آخر ملخص وصل، لمصطلح اليوم
+  const stories = () => { const x = kept.get(newest()) || [...kept.values()].sort((a, b) => a.date < b.date ? 1 : -1)[0]; return x ? PARTS.flatMap(([p]) => x[p]) : []; };
+  return { page, archive, brief, fresh, see, stories, ready: () => state !== 'wait' };
 }
 // تذكير الصباح كل يوم وتذكير المساء في أيام التداول. أسبوعين قدام تكفي، لأن القائمة تتجدد كل ما ينفتح الموقع
 export const pings = () => Array.from({ length: 14 }, (_, i) => plus(riyadh(), i)).flatMap(date => [{ news: 'am', date }, ...(closed(date) ? [] : [{ news: 'pm', date }])]);

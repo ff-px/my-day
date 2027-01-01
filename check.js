@@ -1,16 +1,19 @@
 // فحص النسخة الجديدة قبل ما تنفتح لك (?demo&check): يشتغل في صفحة مخفية وببيانات وهمية، ويرسل النتيجة للصفحة الأصلية.
 // كل فحص يسوي اللي تسويه أنت: يفتح ويضيف ويعدل ويحذف. ولو فشل واحد، تبقى على نسختك الحالية.
-import * as T from './days.js?v=51';
-import { read } from './sentence.js?v=51';
-import { pack, unpack } from './backup.js?v=51';
-import { plan, rides, agenda } from './alerts.js?v=51';
-import { readMap, way, twin } from './maps.js?v=51';
-import { wordsOf, score } from './search.js?v=51';
-import { sort } from './night.js?v=51';
-import { merge } from './inbox.js?v=51';
-import { clean, pings } from './news.js?v=51';
-import { shrink } from './pics.js?v=51';
-import { offdays } from './offdays.js?v=51';
+import * as T from './days.js?v=52';
+import { read } from './sentence.js?v=52';
+import { pack, unpack } from './backup.js?v=52';
+import { plan, rides, agenda } from './alerts.js?v=52';
+import { readMap, way, twin } from './maps.js?v=52';
+import { wordsOf, score } from './search.js?v=52';
+import { sort } from './night.js?v=52';
+import { merge } from './inbox.js?v=52';
+import { clean, pings } from './news.js?v=52';
+import { shrink } from './pics.js?v=52';
+import { offdays } from './offdays.js?v=52';
+import { TERMS, pick } from './terms.js?v=52';
+import { nextGap } from './lingo.js?v=52';
+import { loan } from './loan.js?v=52';
 
 const $ = q => document.querySelector(q), wait = ms => new Promise(r => setTimeout(r, ms));
 const must = (ok, why) => { if (!ok) throw new Error(why); };
@@ -105,6 +108,20 @@ const CHECKS = {
     await open('places'); must(document.querySelectorAll('.places li').length > 2 && $('#newplace'), 'places');
     await open('places/s1'); $('[data-star="3"]').click(); await until(() => document.querySelectorAll('.stars [aria-pressed=true]').length === 3, 'star'); must($('#view a.go[href^="https://l.hudhud.sa/l/"]'), 'hudhud');
   },
+  'المصطلحات والكلمات': async () => {
+    must(new Set(TERMS.map(t => t.id)).size === TERMS.length && TERMS.every(t => t.ar && t.say && t.ex && /\*.+\*/.test(t.line)), 'terms');
+    must(pick([{ title: 'برنت ينزل', sum: '' }], {}).term === 'brent' && pick([{ title: 'برنت ينزل', sum: '' }], { brent: '2030-01-01' }).term !== 'brent', 'pick');
+    must([nextGap(0, 'yes'), nextGap(7, 'yes'), nextGap(15, 'no'), nextGap(0, 'so')].join() === '7,15,1,3', 'gap');
+    await open('words'); $('[data-reveal]').click(); await until(() => $('.rate'), 'reveal'); const was = $('.flash h3').textContent; $('.rate .yes').click(); await until(() => $('.flash h3')?.textContent !== was, 'rate');
+    await open('words/t-dbr'); $('[data-keep]').click(); await until(() => $('[data-unkeep]'), 'keep'); await open('words/terms'); must(document.querySelectorAll('.words a').length >= TERMS.length, 'list');
+  },
+  'الحاسبة والمقارنات': async () => {
+    const x = loan({ price: '100,000', down: '20000', years: '5', rate: '4', kind: 'flat' }), y = loan({ price: 120000, years: 1, rate: 0, kind: 'less' });
+    must(Math.round(x.pay) === 1600 && Math.round(x.gain) === 16000 && x.apr.toFixed(1) === '7.7' && Math.round(y.pay) === 10000 && y.apr < .01 && !loan({ price: 5, down: 9, years: 1, rate: 1 }), 'loan');
+    await open('loan'); const i = $('#la-years'); i.value = '4'; i.dispatchEvent(new Event('input', { bubbles: true })); must($('#loanout').textContent.includes('48 شهر'), 'live'); $('#two4').click(); await until(() => $('.offers'), 'two');
+    await open('versus/f1~f2'); must(document.querySelectorAll('.vsl .good').length === 4 && document.querySelectorAll('.qs li').length > 2, 'versus');
+    await open('review'); $('[data-seg=both]').click(); await until(() => $('.cmps'), 'months'); $('[data-seg=week]').click(); await until(() => !$('.cmps'), 'week');
+  },
   'أخبار اليوم': async () => {
     const o = { title: 'أ', sum: 'ب', src: 'ج', url: 'https://example.com/a', hit: 'د', tone: 'up', day: '2030-01-01' };
     const x = clean({ date: '2030-01-02', saudi: Array(12).fill(o), world: [o, { ...o, url: 'javascript:1' }, { ...o, src: '' }], invest: null });
@@ -151,9 +168,9 @@ const CHECKS = {
   'النسخة الاحتياطية': () => { const x = unpack(pack({ notes: [{ id: 'a', body: 'ب' }] }, 'x'), { notes: [] }); must(x.missing.length === 1 && x.missing[0].v.body === 'ب', 'backup'); },
   // الدخول ما ينفع نجربه بحسابك، فنتأكد إن ملفاته موجودة وتركب على بعضها
   'ملفات الدخول والحفظ': async () => {
-    const text = await (await fetch('./store.js?v=51')).text(), lib = await import(text.match(/from '(\.\/firebase\.js\?v=\d+)'/)[1]);
+    const text = await (await fetch('./store.js?v=52')).text(), lib = await import(text.match(/from '(\.\/firebase\.js\?v=\d+)'/)[1]);
     for (const [, name] of text.matchAll(/\bF\.(\w+)/g)) must(name in lib, name);
-    const need = (await (await fetch('./app.js?v=51')).text()).match(/import \{([^}]+)\} from '\.\/store\.js/)[1].split(',').map(x => x.trim());
+    const need = (await (await fetch('./app.js?v=52')).text()).match(/import \{([^}]+)\} from '\.\/store\.js/)[1].split(',').map(x => x.trim());
     for (const name of need) must(new RegExp(`export (?:const|async function|function) ${name}\\b`).test(text), name);
   }
 };
