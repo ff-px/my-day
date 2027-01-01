@@ -1,25 +1,28 @@
 import config from './config.js?v=4';
-import { onUser, enter, reset, leave, resetEmail, setPass, dbFor, saving, passed, verify, forget, remind, stays, onFail, login, revoke, lastCopy, keepCopy, wipe } from './store.js?v=50';
-import { DAYS, MON, pad, iso, D, plus, diff, today, nowTime, minute, t12, span, dlong, dshort, days, away, weekStart, REP, repeats, inWeeks, occurs, times, repText, mins, clockOf, slot, clash, free, spread } from './days.js?v=50';
-import { norm, wordsOf, score, paint } from './search.js?v=50';
-import pages from './pages.js?v=50';
-import desk, { stickers, stick } from './desk.js?v=50';
-import night, { nextDay, sort, as } from './night.js?v=50';
-import { stock, trial, pin, current, tidy } from './update.js?v=50';
-import { merge, parse, needsOk } from './inbox.js?v=50';
-import { read } from './sentence.js?v=50';
-import { ratios, num } from './ratios.js?v=50';
-import { rewriteText, deckText, cvText, storyText, readRewrite } from './training.js?v=50';
-import { pack, unpack } from './backup.js?v=50';
-import { nudgeText, postDraft, postPrompt, finished, prepText, readPoints, askLink, askFits } from './words.js?v=50';
-import { islamic, matches, newsPrompt, isNews } from './occasions.js?v=50';
-import news, { load as loadNews, pings } from './news.js?v=50';
-import * as M from './music.js?v=50';
-import { plan, rides, agenda, SPAN, works, address, unplug } from './alerts.js?v=50';
-import { readMap, spotIn, way, hudhud, twin } from './maps.js?v=50';
-import features, { shown as allowed, flip as flipped, count as running, nameOf as featureName, setDemo, TOTAL } from './features.js?v=50';
-import pictures, { shrink, fileOf, listOf as picsOf, LIMIT } from './pics.js?v=50';
-import freshPage from './fresh.js?v=50';
+import { onUser, enter, reset, leave, resetEmail, setPass, dbFor, saving, passed, verify, forget, remind, stays, onFail, login, revoke, lastCopy, keepCopy, wipe } from './store.js?v=51';
+import { DAYS, MON, pad, iso, D, plus, diff, today, nowTime, minute, t12, span, dlong, dshort, days, away, weekStart, REP, repeats, inWeeks, occurs, times, repText, mins, clockOf, slot, clash, free, spread } from './days.js?v=51';
+import { norm, wordsOf, score, paint } from './search.js?v=51';
+import pages from './pages.js?v=51';
+import desk, { stickers, stick } from './desk.js?v=51';
+import night, { nextDay, sort, as } from './night.js?v=51';
+import { stock, trial, pin, current, tidy } from './update.js?v=51';
+import { merge, parse, needsOk } from './inbox.js?v=51';
+import { read } from './sentence.js?v=51';
+import { ratios, num } from './ratios.js?v=51';
+import { rewriteText, deckText, cvText, storyText, readRewrite } from './training.js?v=51';
+import { pack, unpack } from './backup.js?v=51';
+import { nudgeText, postDraft, postPrompt, finished, prepText, readPoints, askLink, askFits } from './words.js?v=51';
+import { islamic, matches, newsPrompt, isNews } from './occasions.js?v=51';
+import news, { load as loadNews, pings } from './news.js?v=51';
+import * as M from './music.js?v=51';
+import { plan, rides, agenda, SPAN, works, address, unplug } from './alerts.js?v=51';
+import { readMap, spotIn, way, hudhud, twin } from './maps.js?v=51';
+import features, { shown as allowed, flip as flipped, count as running, nameOf as featureName, setDemo, TOTAL } from './features.js?v=51';
+import pictures, { shrink, fileOf, listOf as picsOf, LIMIT } from './pics.js?v=51';
+import freshPage from './fresh.js?v=51';
+import offPage, { offdays } from './offdays.js?v=51';
+import certPage from './certs.js?v=51';
+import placePage, { guess } from './places.js?v=51';
 
 const VERSION = Number(new URL(import.meta.url).searchParams.get('v'));
 const $ = id => document.getElementById(id);
@@ -29,15 +32,15 @@ const CHECK = DEMO && parent !== window && new URLSearchParams(location.search).
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 
 /* ---------- الثوابت ---------- */
-const TABS = [['today', 'اليوم'], ['calendar', 'التقويم'], ['agenda', 'المواعيد'], ['replies', 'الردود'], ['tasks', 'المهام'], ['projects', 'المشاريع'], ['ideas', 'الأفكار'], ['notes', 'الملاحظات'], ['links', 'الروابط'], ['exams', 'الاختبارات'], ['week', 'الجدول'], ['logs', 'سجل التدريب'], ['habits', 'العادات'], ['night', 'قبل النوم'], ['music', 'الأغاني'], ['news', 'الأخبار'], ['people', 'الأشخاص'], ['review', 'مراجعة الأسبوع'], ['fresh', 'جديد يومي'], ['prefs', 'الإعدادات']];
+const TABS = [['today', 'اليوم'], ['calendar', 'التقويم'], ['agenda', 'المواعيد'], ['replies', 'الردود'], ['tasks', 'المهام'], ['projects', 'المشاريع'], ['ideas', 'الأفكار'], ['notes', 'الملاحظات'], ['links', 'الروابط'], ['exams', 'الاختبارات'], ['week', 'الجدول'], ['logs', 'سجل التدريب'], ['certs', 'شهاداتي'], ['habits', 'العادات'], ['night', 'قبل النوم'], ['music', 'الأغاني'], ['news', 'الأخبار'], ['people', 'الأشخاص'], ['places', 'أماكني'], ['review', 'مراجعة الأسبوع'], ['fresh', 'جديد يومي'], ['prefs', 'الإعدادات']];
 // يومك فوق، والباقي في الأدراج
-const DRAWERS = [['شغلي', ['tasks', 'projects', 'ideas', 'notes', 'links']], ['الدراسة والتدريب', ['exams', 'week', 'logs']], ['متابعتي', ['habits', 'night', 'music', 'news', 'people', 'review', 'fresh', 'prefs']]];
+const DRAWERS = [['شغلي', ['tasks', 'projects', 'ideas', 'notes', 'links']], ['الدراسة والتدريب', ['exams', 'week', 'logs', 'certs']], ['متابعتي', ['habits', 'night', 'music', 'news', 'people', 'places', 'review', 'fresh', 'prefs']]];
 const KIND = { appt: 'موعد', exam: 'اختبار', other: 'شخصي' };
-const FIXED = { islam: ['مناسبة إسلامية', 'c-green'], match: ['مباراة', 'c-amber'] }; // يجيبها الموقع لحاله، وما تتعدل
-const TYPES = { appt: 'موعد', task: 'مهمة', exam: 'اختبار', other: 'مناسبة شخصية', cls: 'حصة بالجدول', note: 'ملاحظة', link: 'رابط', person: 'شخص', reply: 'تذكير بالرد', wait: 'أنتظر ردهم', habit: 'عادة', log: 'يوم تدريب', project: 'مشروع', file: 'ملف', idea: 'فكرة', company: 'بطاقة شركة', cat: 'تصنيف', song: 'أغنية', mix: 'بلاي ليست' };
-const COL = { appt: 'events', task: 'tasks', exam: 'events', other: 'events', cls: 'classes', note: 'notes', link: 'links', person: 'people', reply: 'replies', wait: 'replies', habit: 'habits', log: 'logs', project: 'projects', file: 'files', idea: 'ideas', company: 'companies', cat: 'cats', report: 'prefs', formal: 'logs', song: 'songs', mix: 'mixes' };
-const TYPE_OF = { tasks: 'task', classes: 'cls', notes: 'note', links: 'link', people: 'person', habits: 'habit', logs: 'log', projects: 'project', files: 'file', ideas: 'idea', companies: 'company', cats: 'cat', songs: 'song', mixes: 'mix' };
-const NEW_ON = { tasks: 'task', exams: 'exam', week: 'cls', notes: 'note', links: 'link', people: 'person', replies: 'reply', habits: 'habit', logs: 'log', projects: 'project', ideas: 'idea', prefs: 'cat', music: 'song', night: 'task' };
+const FIXED = { islam: ['مناسبة إسلامية', 'c-green'], match: ['مباراة', 'c-amber'], off: ['إجازة رسمية', 'c-green'] }; // يجيبها الموقع لحاله، وما تتعدل
+const TYPES = { appt: 'موعد', task: 'مهمة', exam: 'اختبار', other: 'مناسبة شخصية', cls: 'حصة بالجدول', note: 'ملاحظة', link: 'رابط', person: 'شخص', reply: 'تذكير بالرد', wait: 'أنتظر ردهم', habit: 'عادة', log: 'يوم تدريب', project: 'مشروع', file: 'ملف', idea: 'فكرة', company: 'بطاقة شركة', cat: 'تصنيف', song: 'أغنية', mix: 'بلاي ليست', cert: 'شهادة', place: 'مكان' };
+const COL = { appt: 'events', task: 'tasks', exam: 'events', other: 'events', cls: 'classes', note: 'notes', link: 'links', person: 'people', reply: 'replies', wait: 'replies', habit: 'habits', log: 'logs', project: 'projects', file: 'files', idea: 'ideas', company: 'companies', cat: 'cats', report: 'prefs', formal: 'logs', song: 'songs', mix: 'mixes', cert: 'certs', place: 'places' };
+const TYPE_OF = { tasks: 'task', classes: 'cls', notes: 'note', links: 'link', people: 'person', habits: 'habit', logs: 'log', projects: 'project', files: 'file', ideas: 'idea', companies: 'company', cats: 'cat', songs: 'song', mixes: 'mix', certs: 'cert', places: 'place' };
+const NEW_ON = { tasks: 'task', exams: 'exam', week: 'cls', notes: 'note', links: 'link', people: 'person', replies: 'reply', habits: 'habit', logs: 'log', projects: 'project', ideas: 'idea', prefs: 'cat', music: 'song', night: 'task', certs: 'cert', places: 'place' };
 const STATE = { active: 'شغال عليه', paused: 'موقف مؤقتًا', done: 'خلص' };
 // وضع القرار: كل سؤال زاوية، وكلها تتخطى
 const HATS = [
@@ -84,11 +87,15 @@ const FORM = {
     ...[['rev', 'الإيرادات'], ['net', 'صافي الربح'], ['ca', 'الأصول المتداولة'], ['cl', 'الالتزامات المتداولة'], ['eq', 'حقوق الملكية'], ['debt', 'إجمالي الدين']].flatMap(([k, t]) => [[k + '0', t + '، السابقة', 'money'], [k + '1', t + '، الأخيرة', 'money']]), ['note', 'ملاحظاتك', 'area']],
   file: [['name', 'اسم الملف', 'text', 1], ['url', 'رابطه (Drive أو غيره)', 'url', 1], ['project', 'المشروع', 'proj'], ['state', 'الحالة', FSTATE], ['note', 'وش باقي فيه', 'area']],
   idea: [['body', 'الفكرة', 'area', 1]],
+  cert: [['title', 'اسم الشهادة', 'text', 1], ['org', 'من أي جهة', 'text'], ['date', 'تاريخها', 'date'], ['until', 'تنتهي، وخلها فاضية إذا ما تنتهي', 'date'], ['pics', 'صورتها', 'pics'], ['no', 'رقمها', 'text'], ['url', 'رابط التحقق منها', 'url'], ['remind', 'نبهني قبل ما تنتهي بـ 30 يوم', 'chk']],
+  place: [['title', 'اسم المكان', 'text', 1], MAPF, ['group', 'وش نوعه', { food: 'قهوة ومطاعم', study: 'دراسة', work: 'شغل', sport: 'رياضة', fun: 'طلعات', other: 'ثاني' }], ['want', 'ناوي أجربه، ما رحت له للحين', 'chk'], ['note', 'ملاحظتك عنه', 'area']],
   cat: [['name', 'اسم التصنيف', 'text', 1], ['color', 'اللون', 'color']],
   report: [['name', 'اسمك', 'text', 1], ['org', 'جهة التدريب', 'text', 1], ['dept', 'القسم', 'text'], ['boss', 'المشرف', 'text'], ['style', 'وش يطلع في التقرير', { mine: 'كلامي مثل ما كتبته', formal: 'الصياغة الرسمية' }]],
   formal: [['text', 'الصق الصياغة هنا', 'area', 1]]
 };
 const ICON = {
+  certs: 'M4 5h16v11h-5M4 5v11h5M7.5 8.5h6M12 12.5a3 3 0 1 0 0 6 3 3 0 0 0 0-6M10.2 18l-.7 3.5 2.5-1.5 2.5 1.5-.7-3.5',
+  places: 'M12 21c-4-4-6.5-7.3-6.5-10.7a6.5 6.5 0 0 1 13 0C18.5 13.7 16 17 12 21M12 8a2.4 2.4 0 1 0 0 4.8A2.4 2.4 0 0 0 12 8',
   fresh: 'M12 3.5l1.9 5.1 5.1 1.9-5.1 1.9L12 17.5l-1.9-5.1L5 10.5l5.1-1.9zM18.5 15.5v5M16 18h5',
   camera: 'M4 8h3.5L9 5.5h6L16.5 8H20v11H4zM12 10a3.4 3.4 0 1 0 0 6.8 3.4 3.4 0 0 0 0-6.8',
   image: 'M4 5h16v14H4zM4 16l4.5-4.5 3.5 3.5 2.5-2.5L20 17.5M15.5 8.2a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6',
@@ -144,16 +151,16 @@ const icon = n => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[n
 // مزاياي: isOn('الميزة') يقول شغالة أو أخفيتها. والمخفي بياناته موجودة، بس live ما يعطيها أحد
 setDemo(DEMO);
 const isOn = id => allowed(data.prefs, id);
-const OWNER = { tasks: 'tasks', projects: 'projects', files: 'files', companies: 'firms', ideas: 'ideas', notes: 'notes', links: 'links', classes: 'week', logs: 'logs', habits: 'habits', songs: 'music', mixes: 'music', people: 'people', replies: 'replies', cats: 'cats' };
+const OWNER = { tasks: 'tasks', projects: 'projects', files: 'files', companies: 'firms', ideas: 'ideas', notes: 'notes', links: 'links', classes: 'week', logs: 'logs', habits: 'habits', songs: 'music', mixes: 'music', people: 'people', replies: 'replies', cats: 'cats', certs: 'certs', places: 'places' };
 const live = c => !OWNER[c] || isOn(OWNER[c]) ? data[c] : [];
 // القسم أو نوع الإضافة يتبع أي ميزة
-const PAGE_OF = { meet: 'meet', replies: 'replies', tasks: 'tasks', projects: 'projects', ideas: 'ideas', notes: 'notes', links: 'links', exams: 'exams', week: 'week', logs: 'logs', habits: 'habits', night: 'night', music: 'music', news: 'news', people: 'people', review: 'review', fresh: 'fresh' };
-const views = () => [['month', 'شهر'], ['hours', 'بالساعات']].filter(x => isOn(x[0]));
+const PAGE_OF = { meet: 'meet', replies: 'replies', tasks: 'tasks', projects: 'projects', ideas: 'ideas', notes: 'notes', links: 'links', exams: 'exams', week: 'week', logs: 'logs', habits: 'habits', night: 'night', music: 'music', news: 'news', people: 'people', review: 'review', fresh: 'fresh', certs: 'certs', places: 'places' };
+const views = () => [['month', 'شهر'], ['hours', 'بالساعات'], ['off', 'الإجازات']].filter(x => isOn(x[0]));
 const pageOn = t => t === 'calendar' ? views().length > 0 : !PAGE_OF[t] || isOn(PAGE_OF[t]);
 const tabsOn = () => TABS.filter(x => pageOn(x[0]));
-const KIND_OF = { task: 'tasks', exam: 'exams', cls: 'week', note: 'notes', link: 'links', person: 'people', reply: 'replies', wait: 'await', habit: 'habits', log: 'logs', project: 'projects', file: 'files', idea: 'ideas', company: 'firms', cat: 'cats', song: 'music', mix: 'mixes' };
+const KIND_OF = { task: 'tasks', exam: 'exams', cls: 'week', note: 'notes', link: 'links', person: 'people', reply: 'replies', wait: 'await', habit: 'habits', log: 'logs', project: 'projects', file: 'files', idea: 'ideas', company: 'firms', cat: 'cats', song: 'music', mix: 'mixes', cert: 'certs', place: 'places' };
 const canAdd = k => !KIND_OF[k] || isOn(KIND_OF[k]);
-const data = { events: [], classes: [], notes: [], links: [], people: [], replies: [], habits: [], logs: [], projects: [], files: [], ideas: [], companies: [], cats: [], prefs: [], songs: [], mixes: [], tasks: [] };
+const data = { events: [], classes: [], notes: [], links: [], people: [], replies: [], habits: [], logs: [], projects: [], files: [], ideas: [], companies: [], cats: [], prefs: [], songs: [], mixes: [], tasks: [], certs: [], places: [] };
 let pending = []; // اللي جا من محادثة كلاود وينتظر موافقتك
 const gone = {}; // بنود جت من الإيميل وانحذفت، نتذكرها عشان ما ترجع
 const got = {}, fresh = {}; // got: وصلنا شي نعرضه ونعدله، و fresh: جا من السيرفر نفسه
@@ -196,10 +203,11 @@ const findNext = e => {
 };
 const byTime = (a, b) => order(a.time || a.start || '', b.time || b.start || '');
 // المناسبات الإسلامية ومباريات النصر: مو من بياناتك، وتقدر تخفيها من مزاياي
+const sector = () => data.prefs.find(p => p.id === 'site')?.sector === 'work' ? 'work' : 'bank'; // إجازات البنوك أو القطاع الخاص
 let feed = {}, fixedAt = '', islam = [], games = [];
 function fixed() {
   if (fixedAt !== today()) { fixedAt = today(); islam = islamic(plus(fixedAt, -400), 1200, feed.moon); games = matches(feed.matches); }
-  return [...(isOn('islam') ? islam : []), ...(isOn('match') ? games : [])];
+  return [...(isOn('islam') ? islam : []), ...(isOn('match') ? games : []), ...(isOn('off') ? offdays(sector()) : [])];
 }
 async function loadFeed() {
   try { const r = await fetch('nassr.json', { cache: 'no-cache' }); if (r.ok) { feed = await r.json(); fixedAt = ''; draw(); tellLater(); } } catch { /* المناسبات تنحسب بدونه، والمباريات تطلع مع أول اتصال */ }
@@ -225,13 +233,13 @@ const between = p => ({
 /* ---------- قطع الواجهة ---------- */
 const btn = (col, id, cls, html) => `<button type="button" class="${cls}" data-edit="${col}" data-id="${esc(id)}">${html}</button>`;
 const head = t => `<div class="head"><h2>${t}</h2></div>`;
-const EMPTY = { appt: 'agenda', task: 'tasks', exam: 'exams', cls: 'week', note: 'notes', link: 'links', person: 'people', reply: 'replies', wait: 'replies', habit: 'habits', log: 'logs', project: 'projects', song: 'music' };
+const EMPTY = { appt: 'agenda', task: 'tasks', exam: 'exams', cls: 'week', note: 'notes', link: 'links', person: 'people', reply: 'replies', wait: 'replies', habit: 'habits', log: 'logs', project: 'projects', song: 'music', cert: 'certs', place: 'places' };
 const empty = (t, k) => `<div class="empty">${icon(EMPTY[k])}<p>${t}</p><button type="button" class="go" data-new="${k}">${k === 'wait' ? 'سجّل رد تنتظره' : 'أضف ' + TYPES[k]}</button></div>`;
 const join = a => a.filter(Boolean).join('، ');
 // خانة يوم في التقويم
 function dayCell(s) {
-  const t = today(), items = [...eventsOn(s).map(e => e.until && s !== e.date && s !== e.until ? [tone(e) + ' stretch', '', 1] : [tone(e), s === e.until && s !== e.date ? 'ينتهي: ' + e.title : e.title]), ...projectsOn(s).map(p => ['appt', 'تسليم: ' + p.title]), ...PG.todos().filter(x => x.due === s).map(x => ['other', x.title]), ...repliesOn(s).map(r => r.wait ? ['other', 'تابع: ' + r.title] : ['reply', 'رد: ' + r.title])].sort((a, b) => (a[2] || 0) - (b[2] || 0));
-  return `<button type="button" class="day${s.slice(0, 7) !== ym ? ' out' : ''}${s === t ? ' now' : ''}${s === sel ? ' sel' : ''}" data-day="${s}" aria-pressed="${s === sel}" aria-label="${dlong(s)}${items.length ? '، ' + items.length + (items.length > 2 ? ' بنود' : ' بند') : ''}"><b>${+s.slice(8)}</b>${items.slice(0, 3).map(([k, x]) => `<span class="pill ${k}">${esc(x)}</span>`).join('')}${items.length > 3 ? `<small>+${items.length - 3}</small>` : ''}</button>`;
+  const t = today(), on = eventsOn(s), items = [...on.filter(e => e.kind !== 'off' || s === e.date).map(e => e.kind === 'off' ? [tone(e), e.title] : e.until && s !== e.date && s !== e.until ? [tone(e) + ' stretch', '', 1] : [tone(e), s === e.until && s !== e.date ? 'ينتهي: ' + e.title : e.title]), ...projectsOn(s).map(p => ['appt', 'تسليم: ' + p.title]), ...PG.todos().filter(x => x.due === s).map(x => ['other', x.title]), ...repliesOn(s).map(r => r.wait ? ['other', 'تابع: ' + r.title] : ['reply', 'رد: ' + r.title])].sort((a, b) => (a[2] || 0) - (b[2] || 0));
+  return `<button type="button" class="day${on.some(e => e.kind === 'off') ? ' hol' : ''}${s.slice(0, 7) !== ym ? ' out' : ''}${s === t ? ' now' : ''}${s === sel ? ' sel' : ''}" data-day="${s}" aria-pressed="${s === sel}" aria-label="${dlong(s)}${items.length ? '، ' + items.length + (items.length > 2 ? ' بنود' : ' بند') : ''}"><b>${+s.slice(8)}</b>${items.slice(0, 3).map(([k, x]) => `<span class="pill ${k}">${esc(x)}</span>`).join('')}${items.length > 3 ? `<small>+${items.length - 3}</small>` : ''}</button>`;
 }
 const auto = x => x.mail && x.src !== 'chat' ? ' <span class="tag auto">من الإيميل</span>' : '';
 const rich = s => esc(s).replace(/https:\/\/(?:(?!&#(?:34|39|60|62);)[^\s])+/g, u => `<a href="${u}" target="_blank" rel="noopener">${u}</a>`);
@@ -411,6 +419,10 @@ const NEWER = freshPage({ esc, icon, stick, is: isOn, demo: DEMO, match: (q, l) 
   const t = wordsOf(q).filter(x => !['كيف', 'اسوي', 'وشلون', 'ابي'].includes(x)).slice(0, 8), all = l.map(([x, s]) => [t.reduce((n, w) => n + score([w], s), 0), x]).filter(x => x[0]).sort((a, b) => b[0] - a[0]);
   return all.filter(x => x[0] > all[0][0] / 2).map(x => x[1]);
 } });
+const training = () => data.events.filter(e => e.until && /تدريب/.test(e.title) && e.until >= today()).sort((a, b) => order(a.date, b.date))[0];
+const OFFS = offPage({ esc, icon, list: () => offdays(sector()), training, told: () => !!alerts().on });
+const CERTS = certPage({ data, got, live, esc, icon, stick, btn, join, empty, head, web: u => web(u), told: () => !!alerts().on, pic: c => picsOf(c)[0] ? PICS.tag(picsOf(c)[0]) : '', shot: c => PICS.inside('certs', { ...c, pics: picsOf(c).slice(0, 1) }, '', rich) });
+const SPOTS = placePage({ data, got, memo, esc, icon, stick, btn, join, empty, head, norm, nextOf, over, order, rich });
 let how = ''; // اللي تكتبه في "كيف أسوي"
 const unfolded = new Set(); // أقسام مفتوحة في مزاياي
 const DESK = desk({ data, got, wayTo, tabs: tabsOn, DRAWERS, isOn, live, PG, esc, icon, btn, join, eventBtn, catTag, range, eventsOn, classesOn, projectsOn, repliesOn, coming, waiting, active, nextExams, kindOf, pending: () => pending, newNews: () => NEWS.fresh(), newFresh: () => NEWER.news(), isDark: () => isDark() });
@@ -522,6 +534,8 @@ ${['report', 'formal', 'deck', 'cv'].some(isOn) ? `<details class="kit"><summary
 ${isOn('formal') && list.some(l => l.formal) ? `<div class="kinds switch" role="group" aria-label="وش تعرض"><button type="button" data-words="mine" aria-pressed="${!showFormal}">كلامي</button><button type="button" data-words="formal" aria-pressed="${showFormal}">الصياغة الرسمية</button></div>` : ''}` + Object.entries(weeks).map(([w, l]) => `<h3 class="group">أسبوع ${dshort(w)}</h3><div class="cards wide">${l.map(logCard).join('')}</div>`).join('');
   },
   fresh: id => NEWER.page(id, how),
+  certs: id => CERTS.page(id),
+  places: id => SPOTS.page(id),
   prefs(id) {
     if (id === 'mine') return features({ esc, icon, stick, is: isOn }, data.prefs, unfolded);
     return head('الإعدادات') + `<section class="box"><a class="mine" href="#prefs/mine">${stick('prefs')}<span><strong>مزاياي</strong><small>${running(isOn)} من ${TOTAL} شغالة. أخفِ اللي ما تحتاجه الحين، وترجعه متى ما تبي.</small></span>${icon('go')}</a></section>` + updateBox() + alertsBox() + roadBox() + carBox() + lookBox() + `<section class="box"><h3>لون الموقع</h3><div class="swatches">${Object.entries(SHADES).map(([c, t]) => `<button type="button" class="swatch" data-shade="${c}" aria-pressed="${c === shade()}"><i class="dot a-${c}"></i>${t}</button>`).join('')}</div></section>
@@ -536,6 +550,7 @@ ${!isOn('cats') ? '' : `<section class="box"><h3>تصنيفاتي</h3><p class="
   },
   calendar() {
     const by = views().length > 1 ? seg('شكل التقويم', views(), calNow()) : '';
+    if (calNow() === 'off') return `<div class="head"><h2>الإجازات الجاية</h2>${by}</div>` + OFFS.page(sector(), !!data.prefs.find(p => p.id === 'site')?.offping);
     if (calNow() === 'hours') return `<div class="head"><h2>${MON[+sel.slice(5, 7) - 1]}</h2>${by}<span class="trio"><button type="button" class="sq" data-mv="-1">السابق</button><button type="button" class="sq" data-mv="0">اليوم</button><button type="button" class="sq" data-mv="1">التالي</button></span></div>` + PG.hours(sel, wide());
     const [y, m] = ym.split('-').map(Number), first = new Date(y, m - 1, 1), start = plus(iso(first), -first.getDay()), t = today();
     const cells = Math.ceil((first.getDay() + new Date(y, m, 0).getDate()) / 7) * 7;
@@ -702,7 +717,7 @@ ${box('خل كلاود يجهزك', `<p class="calm">ينسخ كل اللي في
 ${p ? box('المشروع', `<div class="cards">${projectCard(p)}</div>`) : ''}${notes.length || ideas.length ? box('ملاحظات وأفكار لها علاقة', `<div class="cards">${notes.map(noteCard).join('')}${ideas.map(i => `<article class="card"><small>فكرة</small><p>${rich(i.body)}</p></article>`).join('')}</div>`) : ''}</div></div>`;
 }
 
-const HIDE = new Set(['id', 'ids', 'url', 'received', 'cat', 'done', 'doneAt', 'color', 'src', 'project', 'folder', 'versions', 'steps', 'state', 'updated', 'created', 'think', 'verdict', 'formal', 'plan0', 'post', 'nudged', 'points', 'art', 'local', 'added', 'pics', 'days', 'skip', 'stop', 'repeat', 'history', 'move', 'mail', 'gone', 'kind', 'wait', 'pinned', 'goal', 'map', 'spot', 'leave']);
+const HIDE = new Set(['id', 'ids', 'url', 'received', 'cat', 'done', 'doneAt', 'color', 'src', 'project', 'folder', 'versions', 'steps', 'state', 'updated', 'created', 'think', 'verdict', 'formal', 'plan0', 'post', 'nudged', 'points', 'art', 'local', 'added', 'pics', 'days', 'skip', 'stop', 'repeat', 'history', 'move', 'mail', 'gone', 'kind', 'wait', 'pinned', 'goal', 'map', 'spot', 'leave', 'remind', 'star', 'want']);
 const textOf = o => Object.entries(o).filter(([k]) => !HIDE.has(k) || (k === 'url' && !o.mail)).map(x => x[1]).join(' ') + ' ' + (catOf(o)?.name || '') + ' ' + [...stepsOf(o), ...pointsOf(o)].map(x => x.t).join(' ') + ' ' + Object.values(o.think || {}).join(' ');
 // أوامر تطلع فوق النتايج: "أضف موعد مع خالد" أو "افتح المهام"
 const DO = /^\s*(?:أضف|اضف|ضيف|ضف|سجل|سجّل|حط|ذكرني)\s+(.+)$/u;
@@ -728,7 +743,7 @@ function find(q) {
   const part = (t, l, card) => l.length ? `<h3 class="group">${t}</h3><div class="cards">${l.map(card).join('')}</div>` : '';
   const rows = [...r.events, ...r.fixed].map(e => eventRow(e, e.date ? dlong(nextOf(e) || e.date) : '')).join('') + r.classes.map(classRow).join('') + r.replies.map(x => replyRow(x)).join('') + r.tasks.map(x => `<li>${btn('tasks', x.id, 'row', `<small>${x.done ? 'خلصت' : PG.dueOf(x) ? away(diff(today(), PG.dueOf(x))) : 'مهمة'}</small><span><strong>${esc(x.title)}</strong><span class="tag auto">مهمة</span> ${projTag(x)}<small>${esc(x.note || '')}</small></span>`)}</li>`).join('');
   const some = rows || Object.values(r).some(l => l.length), cmds = isOn('cmds') ? commands(q, tokens) : '';
-  return cmds + (some ? head('نتائج البحث') + (exact ? '' : `<p class="calm">ما لقينا "${esc(q)}" بالضبط، وهذي أقرب نتايج.</p>`) : '') + (rows ? `<ul class="list">${rows}</ul>` : '') + part('مشاريع', r.projects, projectCard) + part('ملفات', r.files, fileCard) + part('شركات', r.companies, companyCard) + part('أفكار', r.ideas, ideaCard) + part('أشخاص', r.people, p => personCard(p)) + part('ملاحظات', r.notes, noteCard) + part('سجل التدريب', r.logs, logCard) + (r.mixes.length ? `<h3 class="group">بلاي ليست</h3><ul class="songs">${r.mixes.map(mixRow).join('')}</ul>` : '') + part('عادات', r.habits, habitCard) + part('روابط', r.links, linkCard) + (r.songs.length ? `<h3 class="group">أغاني</h3><ul class="songs">${r.songs.map(songRow).join('')}</ul>` : '') + (some || cmds ? '' : '<div class="empty">ما لقيت شي بهذي الكلمة.</div>');
+  return cmds + (some ? head('نتائج البحث') + (exact ? '' : `<p class="calm">ما لقينا "${esc(q)}" بالضبط، وهذي أقرب نتايج.</p>`) : '') + (rows ? `<ul class="list">${rows}</ul>` : '') + part('مشاريع', r.projects, projectCard) + part('ملفات', r.files, fileCard) + part('شركات', r.companies, companyCard) + part('أفكار', r.ideas, ideaCard) + part('أشخاص', r.people, p => personCard(p)) + part('ملاحظات', r.notes, noteCard) + (r.certs.length ? `<h3 class="group">شهادات</h3><ul class="certs">${r.certs.map(CERTS.row).join('')}</ul>` : '') + (r.places.length ? `<h3 class="group">أماكن</h3><ul class="places">${r.places.map(SPOTS.row).join('')}</ul>` : '') + part('سجل التدريب', r.logs, logCard) + (r.mixes.length ? `<h3 class="group">بلاي ليست</h3><ul class="songs">${r.mixes.map(mixRow).join('')}</ul>` : '') + part('عادات', r.habits, habitCard) + part('روابط', r.links, linkCard) + (r.songs.length ? `<h3 class="group">أغاني</h3><ul class="songs">${r.songs.map(songRow).join('')}</ul>` : '') + (some || cmds ? '' : '<div class="empty">ما لقيت شي بهذي الكلمة.</div>');
 }
 
 /* ---------- الرسم والتنقل ---------- */
@@ -902,7 +917,7 @@ function field([name, label, type, must], v) {
   if (type === 'chk') return `<label class="chk"><input type="checkbox" ${attr}${v ? ' checked' : ''}><span>${label}</span></label>`;
   if (type === 'color') return `<fieldset class="swatches"><legend>${label}</legend>${Object.entries(COLORS).map(([k, x]) => `<label class="swatch"><input type="radio" name="${name}" value="${k}"${k === (v || 'orange') ? ' checked' : ''}><i class="dot c-${k}"></i>${x}</label>`).join('')}</fieldset>`;
   if (type === 'rep') return isOn(cur.type === 'task' ? 'taskrep' : 'repeat') ? repField(v) : '';
-  if (type === 'pics') return isOn('pics') ? `<fieldset id="pics"><legend>${label}</legend><div id="shots"></div><div class="acts">${matchMedia('(pointer:coarse)').matches ? `<label class="sq">${icon('camera')}صوّر<input type="file" accept="image/*" capture="environment"></label>` : ''}<label class="sq">${icon('image')}من صورك<input type="file" accept="image/*" multiple></label></div></fieldset>` : '';
+  if (type === 'pics') return cur.type === 'cert' || isOn('pics') ? `<fieldset id="pics"><legend>${label}</legend><div id="shots"></div><div class="acts">${matchMedia('(pointer:coarse)').matches ? `<label class="sq">${icon('camera')}صوّر<input type="file" accept="image/*" capture="environment"></label>` : ''}<label class="sq">${icon('image')}من صورك<input type="file" accept="image/*" multiple></label></div></fieldset>` : '';
   if (type === 'songs') { const l = songs(), on = new Set(cur.ids); return `<fieldset id="picks"><legend>${label}</legend>${l.length ? `<p class="calm">تشتغل بترتيب اختيارك لها.</p>${l.map(t => `<label class="chk"><input type="checkbox" value="${esc(t.id)}"${on.has(t.id) ? ' checked' : ''}><span><bdi>${esc(t.title)}</bdi><small>${esc(join([t.artist, t.local ? 'ملف' : M.source(t.url).name]))}</small></span></label>`).join('')}` : '<p class="calm">ما عندك أغاني للحين. أضفها من صفحة الأغاني أول.</p>'}</fieldset>`; }
   if (type === 'cat' && !isOn('cats') || type === 'proj' && !isOn('projects')) return '';
   if (type === 'cat') type = { '': 'بدون', ...Object.fromEntries(data.cats.map(c => [c.id, esc(c.name)])) };
@@ -999,7 +1014,7 @@ function open(type, id, v, more = {}) {
   if (!id && !['kind', 'say'].includes(document.activeElement?.id)) [...$('form').elements].find(e => e.type !== 'date' && e.name)?.focus();
 }
 // المشروع يبدأ بدون موعد تسليم، عشان ما ينحفظ موعد ما اخترته
-const blank = (on, type) => ({ date: on || (type === 'task' ? '' : tab() === 'calendar' ? sel : today()), due: type === 'project' ? '' : plus(today(), type === 'wait' ? WAIT : 1), day: new Date().getDay(), repeat: 'none', goal: 7, state: 'active', y0: new Date().getFullYear() - 2, y1: new Date().getFullYear() - 1 });
+const blank = (on, type) => ({ date: on || (type === 'task' || type === 'cert' ? '' : tab() === 'calendar' ? sel : today()), due: type === 'project' ? '' : plus(today(), type === 'wait' ? WAIT : 1), day: new Date().getDay(), repeat: 'none', goal: 7, state: 'active', y0: new Date().getFullYear() - 2, y1: new Date().getFullYear() - 1 });
 const add = (type, v = {}, more = {}) => open(type, null, { ...blank(v.date, type), ...v }, { base: v, from: type, ...more });
 // الجملة تعبي الخانات، وأنت تراجعها وتحفظ
 function fromText(text) {
@@ -1027,7 +1042,7 @@ async function takePics(files) {
   if (!l.length) return;
   if (most === 1) mine.pics = [];
   const room = most - mine.pics.length;
-  ferr(l.length > room ? `الملاحظة تاخذ ${LIMIT} صورة بالكثير.` : '');
+  ferr(l.length > room ? most === 1 ? '' : `الملاحظة تاخذ ${LIMIT} صورة بالكثير.` : '');
   mine.taking = (mine.taking || 0) + 1; paintPics();
   let bad = 0;
   for (const f of l.slice(0, Math.max(0, room))) {
@@ -1046,7 +1061,7 @@ async function keepPics(v, ref, col) {
 }
 // صورة انشالت: تروح للسلة، ومعها وين كانت
 const dropPic = (p, col, of, title) => BIN('pics', p.id).set({ col: 'pics', id: p.id, v: { title: 'صورة' + (title ? ` من ${title}` : ''), item: p, of, in: col }, at: new Date().toISOString() });
-const picsLeft = () => new Set(['notes'].flatMap(c => data[c].flatMap(o => picsOf(o).map(p => p.id))));
+const picsLeft = () => new Set(['notes', 'certs'].flatMap(c => data[c].flatMap(o => picsOf(o).map(p => p.id))));
 // اللي خلص وقته في السلة، أو فضيتها: صوره تنحذف معه، إلا إذا بند موجود يستعملها
 async function purge(list) {
   const left = picsLeft(), ids = new Set(list.flatMap(x => x.col === 'pics' ? [x.v.item?.id] : picsOf(x.v).map(p => p.id)).filter(id => id && !left.has(id)));
@@ -1054,7 +1069,7 @@ async function purge(list) {
   await Promise.all(list.map(x => db.doc('trash/' + x.id).delete()));
 }
 function sweep() {
-  if (!db || offline() || !['notes'].every(c => fresh[c])) return;
+  if (!db || offline() || !['notes', 'certs'].every(c => fresh[c])) return;
   const old = bin.filter(x => Date.now() - Date.parse(x.at) > PG.KEEP * 864e5);
   if (old.length) purge(old).catch(() => {});
 }
@@ -1069,13 +1084,13 @@ async function save() {
   if (miss) { ferr('عبّ خانة: ' + miss[1]); return $('f-' + miss[0]).focus(); }
   if (v.end && !(v.time || v.start)) return ferr('حدد وقت البداية أول.');
   if (type === 'cls' && v.end && v.end <= v.start) return ferr('وقت النهاية لازم يكون بعد البداية.');
-  if (['link', 'file', 'song'].includes(type) || v.folder) {
+  if (['link', 'file', 'song'].includes(type) || v.folder || type === 'cert' && v.url) {
     const f = v.folder ? 'folder' : 'url';
     v[f] = v[f].replace(/^http:\/\//i, 'https://');
     if (!/^https:\/\//i.test(v[f])) v[f] = 'https://' + v[f];
     try { new URL(v[f]); } catch { return ferr('الرابط مو صحيح.'); }
   }
-  const spotted = col === 'events' ? setMap(v, cur.box ? pending.find(x => x.box === cur.box)?.next : id && bare(col, id)) : null;
+  const spotted = col === 'events' || type === 'place' ? setMap(v, cur.box ? pending.find(x => x.box === cur.box)?.next : id && bare(col, id)) : null;
   if (spotted === false) { ferr('هذا مو رابط مكان. افتح المكان في قوقل مابز أو هدهد، واضغط مشاركة، وانسخ الرابط.'); return $('f-map').focus(); }
   if (type === 'company') for (const [k, label, kind] of FORM.company) if (['number', 'money'].includes(kind) && v[k] !== '') {
     const n = num(v[k]);
@@ -1101,7 +1116,7 @@ async function save() {
   if (type === 'task') { if (task) v.move = same ? task.move || '' : ''; else { v.done = false; v.created = new Date().toISOString(); } }
   if (col === 'events') v.kind = type;
   if (col === 'replies') { v.done = false; v.wait = type === 'wait'; }
-  if (v.until && v.until <= v.date) return ferr('تاريخ النهاية لازم يكون بعد البداية.');
+  if (v.until && v.until <= v.date) return ferr(type === 'cert' ? 'تاريخ نهايتها لازم يكون بعد تاريخها.' : 'تاريخ النهاية لازم يكون بعد البداية.');
   if (v.until && v.repeat && v.repeat !== 'none') return ferr('الفترة اللي لها نهاية ما تتكرر. اختر واحد منهم.');
   if (!db) {
     const mine = cur;
@@ -1125,6 +1140,7 @@ async function save() {
     if (!id) v.created = new Date().toISOString();
   }
   if (['idea', 'mix'].includes(type) && !id) v.created = new Date().toISOString();
+  if (type === 'place') { delete v.place; if (!id) v.created = new Date().toISOString(); }
   const { idea, box } = cur, held = box && pending.find(x => x.box === box);
   try {
     const ref = id ? db.doc(col + '/' + id) : db.collection(col).doc(), was = id && !box ? bare(col, id) : {};
@@ -1136,7 +1152,8 @@ async function save() {
     $('dlg').close();
     if (type === 'report') return printLog(v);
     if (col === 'events') { sel = v.date; ym = sel.slice(0, 7); render(); }
-    toast(offline() ? 'انحفظ على جهازك، ويرتفع أول ما يرجع النت' : lost || 'انحفظ');
+    if (type === 'place' && sub().startsWith('e-')) location.hash = 'places/' + ref.id;
+    toast(offline() ? 'انحفظ على جهازك، ويرتفع أول ما يرجع النت' : type === 'place' && lost ? 'انحفظ المكان' : lost || 'انحفظ');
   } catch (e) { ferr(why(e)); } finally { busy = false; if ($('save')) $('save').disabled = false; }
 }
 
@@ -1178,12 +1195,13 @@ async function locate(v) {
 // مواعيد جاية رابطها ما انعرف مكانه (جت من المحادثة، أو انحفظت بدون نت): نكملها ورا الكواليس، مرة لكل رابط ولو كان على أكثر من موعد
 const sought = new Set();
 async function settle() {
-  const lost = e => e.map && nextOf(e) && (e.spot == null || twin(e.map));
-  for (const map of [...new Set(data.events.filter(lost).map(e => e.map))].filter(m => !sought.has(m)).slice(0, 5)) {
+  const lost = e => e.map && (e.spot == null || twin(e.map)) && (!e.date || nextOf(e));
+  for (const map of [...new Set([...data.events, ...data.places].filter(lost).map(e => e.map))].filter(m => !sought.has(m)).slice(0, 5)) {
     sought.add(map);
     const two = twin(map), at = two?.aim || map, here = spotIn(at), x = here ? { spot: here } : await seekSpot(at);
     if (!db || !x.spot && !x.none) continue;
     for (const e of data.events.filter(e => e.map === map && lost(e))) await quiet('events', e.id, { spot: x.spot || false, ...(two && { map: two.open }), ...(x.name && !e.place && { place: x.name }) });
+    for (const e of data.places.filter(e => e.map === map && lost(e))) await quiet('places', e.id, { spot: x.spot || false, ...(two && { map: two.open }) });
   }
 }
 // المشاوير اللي يحسبها السكربت
@@ -1247,8 +1265,10 @@ async function bringBack(key) {
       await Promise.all([db.doc(col + '/' + o.id).set({ ...bare(col, o.id), [x.col]: [...(o[x.col] || []), x.v.item] }), db.doc('trash/' + key).delete()]);
     } else if (x.col === 'pics') {
       const o = data[x.v.in]?.find(p => p.id === x.v.of);
-      if (!o) return toast('ملاحظتها محذوفة. رجّع الملاحظة أول.');
-      await Promise.all([db.doc(x.v.in + '/' + o.id).set({ ...bare(x.v.in, o.id), pics: [...picsOf(o).filter(p => p.id !== x.v.item.id), x.v.item] }), db.doc('trash/' + key).delete()]);
+      if (!o) return toast(x.v.in === 'certs' ? 'شهادتها محذوفة. رجّع الشهادة أول.' : 'ملاحظتها محذوفة. رجّع الملاحظة أول.');
+      // الشهادة لها صورة وحدة، فاللي عليها الحين تروح للسلة مكانها
+      const old = x.v.in === 'certs' ? picsOf(o).filter(p => p.id !== x.v.item.id) : [];
+      await Promise.all([db.doc(x.v.in + '/' + o.id).set({ ...bare(x.v.in, o.id), pics: [...picsOf(o).filter(p => p.id !== x.v.item.id && !old.includes(p)), x.v.item] }), db.doc('trash/' + key).delete(), ...old.map(p => dropPic(p, 'certs', o.id, o.title))]);
     } else await undrop(x.col, x.of, x.v);
     toast('رجع مثل ما كان');
   } catch (e) { toast(why(e)); }
@@ -1299,7 +1319,7 @@ async function del() {
     if (type === 'project' && sub() === id) location.hash = 'projects';
     if (type === 'mix' && sub() === id) location.hash = 'music';
     if (tab() === 'meet' && sub() === id) location.hash = 'agenda';
-    if (tab() === 'people' && sub() === id) location.hash = 'people';
+    if (['people', 'certs', 'places'].includes(tab()) && sub() === id) location.hash = tab();
     toast('انحذف، وتلقاه في السلة 30 يوم', () => undrop(col, id, old).catch(e => toast(why(e))));
   } catch { ferr('ما انحذف. جرّب مرة ثانية.'); } finally { busy = false; }
 }
@@ -1321,7 +1341,7 @@ async function backup() {
   if (!file) {
     const pics = [], now = turn;
     if (ids.length) toast('لحظة، نجمع الصور…');
-    for (const c of ['notes']) for (const o of data[c]) for (const p of picsOf(o)) { await PICS.load(p.id); const img = PICS.raw(p.id); if (img) pics.push({ id: p.id, img, of: o.id, in: c }); else lost++; }
+    for (const c of ['notes', 'certs']) for (const o of data[c]) for (const p of picsOf(o)) { await PICS.load(p.id); const img = PICS.raw(p.id); if (img) pics.push({ id: p.id, img, of: o.id, in: c }); else lost++; }
     if (now !== turn) return;
     file = new File([pack({ ...data, pics }, new Date().toISOString())], `my-day-${today()}.json`, { type: 'application/json' });
     if (ids.length && share) { packed = file; render(); return toast(lost ? `جهز الملف بدون ${lost === 1 ? 'صورة ما وصلت' : 'الصور اللي ما وصلت'}. اضغط "احفظه".` : 'جهز الملف. اضغط "احفظه".'); }
@@ -1469,10 +1489,13 @@ function reminders() {
   const days = [];
   for (let i = 0, s = today(); i <= SPAN; i++, s = plus(s, 1)) {
     if (!isOn('before')) break;
-    for (const e of eventsOn(s)) if (!e.until || s === e.date) days.push({ title: fullName(e), date: s, time: e.time, when: 'الساعة ' + t12(e.time), place: e.place });
+    for (const e of eventsOn(s)) if (e.kind !== 'off' && (!e.until || s === e.date)) days.push({ title: fullName(e), date: s, time: e.time, when: 'الساعة ' + t12(e.time), place: e.place });
     for (const p of projectsOn(s)) days.push({ title: 'تسليم ' + p.title, date: s });
   }
   for (const r of awaiting()) if (r.due >= today()) days.push({ ask: true, title: r.from ? 'تابع مع ' + r.from : 'وقت المتابعة', date: r.due, text: 'ما جاك رد على: ' + r.title });
+  const end = plus(today(), SPAN);
+  if (isOn('off') && data.prefs.find(p => p.id === 'site')?.offping) days.push(...OFFS.pings(end));
+  days.push(...CERTS.pings(end));
   const l = plan([...days, ...(isOn('wake') && isOn('night') ? NIGHT.wakes() : []), ...(alerts().news && isOn('newsping') && isOn('news') ? pings() : [])], alerts().hide);
   // دخل جهاز جديد؟ ينضاف له إشعار بعد دقيقتين من الدخول
   for (const d of gadgets) { const at = Math.floor(Date.parse(d.since) / 60000); if (!d.off && Date.now() / 60000 - at < 12) l.unshift([at + 2, at + 720, 'دخول جديد على حسابك', `${d.name}. إذا مو أنت، افتح الإعدادات وطلّعه وغيّر رمزك.`]); }
@@ -2062,9 +2085,9 @@ document.addEventListener('click', e => {
 });
 $('more').addEventListener('click', e => { if (e.target === $('more')) $('more').close(); });
 matchMedia('(prefers-color-scheme:dark)').addEventListener('change', paintTheme);
-$('view').addEventListener('change', e => { if (e.target.id === 'alerthide') quiet('prefs', 'alerts', { hide: e.target.checked }); else if (e.target.id === 'alertnews') quiet('prefs', 'alerts', { news: e.target.checked }); else if (e.target.id === 'roadon') quiet('prefs', 'roads', { on: e.target.checked }); else if (e.target.id === 'carhide') quiet('prefs', 'car', { hide: e.target.checked }); else if (e.target.dataset.look) setLook({ [e.target.dataset.look]: e.target.checked }); });
+$('view').addEventListener('change', e => { if (e.target.id === 'offping') quiet('prefs', 'site', { offping: e.target.checked }); else if (e.target.dataset.certbell) quiet('certs', e.target.dataset.certbell, { remind: e.target.checked }); else if (e.target.id === 'alerthide') quiet('prefs', 'alerts', { hide: e.target.checked }); else if (e.target.id === 'alertnews') quiet('prefs', 'alerts', { news: e.target.checked }); else if (e.target.id === 'roadon') quiet('prefs', 'roads', { on: e.target.checked }); else if (e.target.id === 'carhide') quiet('prefs', 'car', { hide: e.target.checked }); else if (e.target.dataset.look) setLook({ [e.target.dataset.look]: e.target.checked }); });
 // أزرار تغير بياناتك: لو ضغطتها والموقع توه يفتح، تنتظر لين توصل البيانات وبعدها تشتغل لحالها
-const WRITES = ['tick', 'finish', 'tmr', 'undone', 'top', 'done', 'later', 'step', 'unstep', 'point', 'unpoint', 'pack', 'unpack', 'first', 'wake', 'flip', 'skip', 'spread', 'fill', 'ok', 'no', 'hint', 'back2', 'unhome', 'here', 'flip49', 'mode49'];
+const WRITES = ['tick', 'finish', 'tmr', 'undone', 'top', 'done', 'later', 'step', 'unstep', 'point', 'unpoint', 'pack', 'unpack', 'first', 'wake', 'flip', 'skip', 'spread', 'fill', 'ok', 'no', 'hint', 'back2', 'unhome', 'here', 'flip49', 'mode49', 'sector', 'star', 'keep4'];
 $('view').addEventListener('click', async e => {
   const b = e.target.closest('button');
   if (!b) return;
@@ -2090,6 +2113,12 @@ function press(b) {
   else if (s.mode49) quiet('prefs', 'hide', { mode: s.mode49 });
   else if (s.open49) { if (!unfolded.delete(s.open49)) unfolded.add(s.open49); render(); }
   else if (s.stuck) ask(NEWER.stuck(s.stuck));
+  else if (s.sector) quiet('prefs', 'site', { sector: s.sector });
+  else if (b.id === 'copycerts') copy(CERTS.text(), 'انتسخت، الصقها في سيرتك');
+  else if (s.sendcert) { const c = data.certs.find(x => x.id === s.sendcert); if (c) sendPic(picsOf(c)[0]?.id, c.title); }
+  else if (s.star) { const p = data.places.find(x => x.id === s.of); if (p) quiet('places', p.id, { star: p.star === +s.star ? 0 : +s.star, want: false }); }
+  else if (s.here4) { const p = SPOTS.find(s.here4); if (p) add('appt', { place: p.title, map: p.map || (p.spot ? hudhud(p.spot) : '') }); }
+  else if (s.keep4) { const p = SPOTS.find(s.keep4); if (p) add('place', { title: p.title, group: guess(p.title), map: p.map || (p.spot ? hudhud(p.spot) : '') }); }
   else if (s.shot) look4(s.in, s.of, +s.shot);
   else if (s.wake) setNight({ wake: s.wake === NIGHT.plan(nextDay()).wake ? '' : s.wake });
   else if (s.first) { const x = PG.todos().find(o => o.key === s.first); if (x) setNight({ first: { key: x.key, t: x.title } }); }
@@ -2172,7 +2201,7 @@ function press(b) {
   else if (s.top) topDone(s.top);
   else if (s.say) { add(s.as); $('say').value = s.say; fromText(s.say); }
   else if (s.seg) {
-    if (s.seg === 'week') sumBy = 'week'; else if (s.seg === 'month' && tab() === 'review') { sumBy = 'month'; mback = 0; } else { calBy = s.seg; if (!DEMO) try { localStorage.setItem('my-day-cal', calBy); } catch {} }
+    if (s.seg === 'week') sumBy = 'week'; else if (s.seg === 'month' && tab() === 'review') { sumBy = 'month'; mback = 0; } else { calBy = s.seg; if (!DEMO && calBy !== 'off') try { localStorage.setItem('my-day-cal', calBy); } catch {} }
     render(); if (calNow() === 'hours' && tab() === 'calendar') toHour();
     $('view').querySelector(`[data-seg="${s.seg}"]`)?.focus({ preventScroll: true });
   }
@@ -2216,6 +2245,7 @@ $('view').addEventListener('submit', async e => {
   if (!db && !await soon()) { x.value = text; return toast(NOTYET); }
   if (f.dataset.form === 'news') return ask(newsPrompt(text));
   if (f.dataset.form === 'song') return addSong(text);
+  if (f.dataset.form === 'place') return addPlace(text);
   if (f.dataset.form === 'quick') { add('appt'); $('say').value = text; fromText(text); }
   else if (f.dataset.form === 'idea') db.collection('ideas').doc().set({ body: text, created: new Date().toISOString() }).then(() => toast('انحفظت الفكرة'), er => { $('newidea').value = text; toast(why(er)); });
   else if (f.dataset.form === 'point') addPoints(sub(), [text]);
@@ -2224,6 +2254,14 @@ $('view').addEventListener('submit', async e => {
   else if (f.dataset.form === 'pack') setNight({ pack: [...packOf(nextDay()), ...text.split(/[،,]/).map(x => x.trim().slice(0, 120)).filter(Boolean).map(t => ({ t, done: false }))].slice(0, 30) });
   else { const p = data.projects.find(o => o.id === f.dataset.pid); if (p) quiet('projects', p.id, { steps: [...stepsOf(p), { t: text, done: false }] }); }
 });
+// رابط المكان يفتح لك النافذة واسمه فيها إذا الرابط يعرفه. ولو كتبت اسم بدون رابط يصير هو الاسم
+async function addPlace(text) {
+  const m = readMap(text);
+  if (!m) return /https?:|^\S+\.\S+\//i.test(text) ? ($('newplace').value = text, toast('هذا مو رابط مكان. افتح المكان في هدهد أو قوقل مابز، واضغط مشاركة، وانسخ الرابط.')) : add('place', { title: text, group: guess(text) });
+  let { name } = m;
+  if (!name && !m.spot) { toast('لحظة، نجيب المكان من الرابط…'); name = (await seekSpot(m.map)).name; $('toast').hidden = true; }
+  if (tab() === 'places' && !document.querySelector('dialog[open]')) add('place', { title: name || '', group: guess(name || ''), map: m.map });
+}
 // المهمة تنحفظ على طول، ويومها وتكرارها ينفهم من الجملة
 function newTask(text) {
   const { v } = read('مهمة: ' + text), x = solid({ title: v.title || text, date: v.date || '', repeat: v.repeat || 'none', days: v.days || [], note: '' });
@@ -2743,7 +2781,7 @@ if (!oob && !DEMO) {
     try { render(); } catch (e) { console.error(e); }
   }
 }
-if (CHECK) import('./check.js?v=50');
+if (CHECK) import('./check.js?v=51');
 else {
   document.addEventListener('visibilitychange', () => refresh());
   addEventListener('pageshow', () => refresh());

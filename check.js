@@ -1,15 +1,16 @@
 // فحص النسخة الجديدة قبل ما تنفتح لك (?demo&check): يشتغل في صفحة مخفية وببيانات وهمية، ويرسل النتيجة للصفحة الأصلية.
 // كل فحص يسوي اللي تسويه أنت: يفتح ويضيف ويعدل ويحذف. ولو فشل واحد، تبقى على نسختك الحالية.
-import * as T from './days.js?v=50';
-import { read } from './sentence.js?v=50';
-import { pack, unpack } from './backup.js?v=50';
-import { plan, rides, agenda } from './alerts.js?v=50';
-import { readMap, way, twin } from './maps.js?v=50';
-import { wordsOf, score } from './search.js?v=50';
-import { sort } from './night.js?v=50';
-import { merge } from './inbox.js?v=50';
-import { clean, pings } from './news.js?v=50';
-import { shrink } from './pics.js?v=50';
+import * as T from './days.js?v=51';
+import { read } from './sentence.js?v=51';
+import { pack, unpack } from './backup.js?v=51';
+import { plan, rides, agenda } from './alerts.js?v=51';
+import { readMap, way, twin } from './maps.js?v=51';
+import { wordsOf, score } from './search.js?v=51';
+import { sort } from './night.js?v=51';
+import { merge } from './inbox.js?v=51';
+import { clean, pings } from './news.js?v=51';
+import { shrink } from './pics.js?v=51';
+import { offdays } from './offdays.js?v=51';
 
 const $ = q => document.querySelector(q), wait = ms => new Promise(r => setTimeout(r, ms));
 const must = (ok, why) => { if (!ok) throw new Error(why); };
@@ -93,6 +94,17 @@ const CHECKS = {
     await open('fresh'); must(document.querySelectorAll('#view .news-list a').length > 10 && $('#howq'), 'list');
     await open('fresh/pics'); must($('#view .ways li') && $('#view .go'), 'steps');
   },
+  'الإجازات والشهادات والأماكن': async () => {
+    const at = l => l.map(x => x.date + (x.until ? '/' + x.until : '')).join();
+    must(at(offdays('bank', 2027)).includes('2027-02-22,2027-03-07/2027-03-11,2027-05-16/2027-05-20,2027-09-23'), 'bank');
+    must(at(offdays('work', 2027)).includes('2027-03-09/2027-03-12') && at(offdays('work', 2027)).includes('2027-05-15/2027-05-18'), 'work');
+    must(plan([{ remark: true, title: 'أ', date: '2030-01-02', text: 'ب' }], false)[0][3] === 'ب', 'ping');
+    await open('calendar'); $('[data-seg=off]').click(); await until(() => document.querySelectorAll('.offs li').length > 4, 'list'); $('[data-seg=month]').click(); await until(() => $('#grid'), 'grid');
+    await open('certs'); must(document.querySelectorAll('.certs li').length === 2 && $('#copycerts'), 'certs');
+    await open('certs/c2'); must($('#view [data-shot]') && $('[data-certbell]').checked, 'cert');
+    await open('places'); must(document.querySelectorAll('.places li').length > 2 && $('#newplace'), 'places');
+    await open('places/s1'); $('[data-star="3"]').click(); await until(() => document.querySelectorAll('.stars [aria-pressed=true]').length === 3, 'star'); must($('#view a.go[href^="https://l.hudhud.sa/l/"]'), 'hudhud');
+  },
   'أخبار اليوم': async () => {
     const o = { title: 'أ', sum: 'ب', src: 'ج', url: 'https://example.com/a', hit: 'د', tone: 'up', day: '2030-01-01' };
     const x = clean({ date: '2030-01-02', saudi: Array(12).fill(o), world: [o, { ...o, url: 'javascript:1' }, { ...o, src: '' }], invest: null });
@@ -139,9 +151,9 @@ const CHECKS = {
   'النسخة الاحتياطية': () => { const x = unpack(pack({ notes: [{ id: 'a', body: 'ب' }] }, 'x'), { notes: [] }); must(x.missing.length === 1 && x.missing[0].v.body === 'ب', 'backup'); },
   // الدخول ما ينفع نجربه بحسابك، فنتأكد إن ملفاته موجودة وتركب على بعضها
   'ملفات الدخول والحفظ': async () => {
-    const text = await (await fetch('./store.js?v=50')).text(), lib = await import(text.match(/from '(\.\/firebase\.js\?v=\d+)'/)[1]);
+    const text = await (await fetch('./store.js?v=51')).text(), lib = await import(text.match(/from '(\.\/firebase\.js\?v=\d+)'/)[1]);
     for (const [, name] of text.matchAll(/\bF\.(\w+)/g)) must(name in lib, name);
-    const need = (await (await fetch('./app.js?v=50')).text()).match(/import \{([^}]+)\} from '\.\/store\.js/)[1].split(',').map(x => x.trim());
+    const need = (await (await fetch('./app.js?v=51')).text()).match(/import \{([^}]+)\} from '\.\/store\.js/)[1].split(',').map(x => x.trim());
     for (const name of need) must(new RegExp(`export (?:const|async function|function) ${name}\\b`).test(text), name);
   }
 };

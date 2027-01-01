@@ -53,6 +53,15 @@ const cell = {
     n1: { title: 'ملاحظات المشرف', body: 'نقصر الاستبيان إلى 10 أسئلة، ونضيف سؤال عن سهولة الدفع.', project: 'p1', updated: at(-1), pinned: true, pics: [{ id: 'x1', w: 960, h: 640 }] },
     n2: { title: 'كتب أبي أقراها', body: 'العادات الذرية\nفن اللامبالاة', updated: at(-3) }
   },
+  certs: {
+    c1: { title: 'النمذجة المالية', org: 'معهد المثال', date: day(-240), until: '', no: '', url: '' },
+    c2: { title: 'أساسيات الأسواق', org: 'أكاديمية المثال', date: day(-706), until: day(24), no: '0000-1234', url: 'https://example.com/', remind: true, pics: [{ id: 'x2', w: 960, h: 680 }] }
+  },
+  places: {
+    s1: { title: 'مقهى المثال', group: 'food', map: 'https://l.hudhud.sa/l/th3hqnxmdvdf', spot: [24.69, 46.68], star: 5, note: 'هادي للمذاكرة، ويسكر 12 الليل.' },
+    s2: { title: 'مطعم المثال', group: 'food', map: 'https://l.hudhud.sa/l/th3httcqxy1h', spot: [24.73, 46.65], want: true, note: 'رشحته لي نورة.' },
+    s3: { title: 'النادي الرياضي', group: 'sport', map: 'https://l.hudhud.sa/l/th3hw4gzjkfn', spot: [24.7136, 46.6753], note: '' }
+  },
   links: {
     l1: { title: 'ويكيبيديا', url: 'https://ar.wikipedia.org/', group: 'مراجع', project: 'p1' }
   },
@@ -108,7 +117,7 @@ export const passed = async () => true;
 export const saving = () => false;
 export const stays = () => false;
 export const lastCopy = () => null;
-const read = async path => { const [c, id] = path.split('/'); return c === 'pics' && id === 'x1' ? { img: board() } : structuredClone(cell[c]?.[id] ?? null); };
+const read = async path => { const [c, id] = path.split('/'); return c === 'pics' && ({ x1: board, x2: paper })[id] ? { img: ({ x1: board, x2: paper })[id]() } : structuredClone(cell[c]?.[id] ?? null); };
 // صورة الملاحظة مرسومة هنا: لوحة عليها خطة المشروع
 function board() {
   const c = document.createElement('canvas'), g = c.getContext('2d');
@@ -118,6 +127,16 @@ function board() {
   g.font = '600 46px Cairo, sans-serif'; g.textAlign = 'center'; g.direction = 'rtl'; g.lineWidth = 5;
   [['الفكرة', 800, '#7a3352'], ['الاستبيان', 480, '#2f6f83'], ['العرض', 160, '#5f7a48']].forEach(([t, x, ink], i) => { g.strokeStyle = g.fillStyle = ink; g.strokeRect(x - 120, 210, 240, 130); g.fillText(t, x, 290); if (i < 2) { g.beginPath(); g.moveTo(x - 132, 275); g.lineTo(x - 188, 275); g.lineTo(x - 172, 260); g.moveTo(x - 188, 275); g.lineTo(x - 172, 290); g.stroke(); } });
   g.fillStyle = '#3a2430'; g.fillText('وش نسوي أول؟', 480, 120); g.font = '500 36px Cairo, sans-serif'; g.fillText('10 أسئلة بالكثير', 480, 430);
+  return c.toDataURL('image/jpeg', .82);
+}
+// وشهادة وهمية
+function paper() {
+  const c = document.createElement('canvas'), g = c.getContext('2d');
+  c.width = 960; c.height = 680;
+  g.fillStyle = '#fff9f2'; g.fillRect(0, 0, 960, 680); g.strokeStyle = '#33505a'; g.lineWidth = 14; g.strokeRect(34, 34, 892, 612); g.lineWidth = 3; g.strokeRect(56, 56, 848, 568);
+  g.textAlign = 'center'; g.direction = 'rtl'; g.fillStyle = '#33505a'; g.font = '700 64px Cairo, sans-serif'; g.fillText('شهادة إتمام', 480, 210);
+  g.fillStyle = '#3a2430'; g.font = '600 44px Cairo, sans-serif'; g.fillText('أساسيات الأسواق', 480, 330); g.font = '400 32px Cairo, sans-serif'; g.fillText('أكاديمية المثال', 480, 400);
+  g.fillStyle = '#f2b277'; g.beginPath(); g.arc(480, 510, 52, 0, 7); g.fill();
   return c.toDataURL('image/jpeg', .82);
 }
 export const dbFor = () => ({ doc, collection, read });

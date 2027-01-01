@@ -1,6 +1,6 @@
 // التذكيرات: يحسب متى ينرسل كل تذكير، ويربط هذا الجهاز بالإشعارات. الإرسال نفسه من remind.gs
-import { way, far, hudhud } from './maps.js?v=50';
-import { plus } from './days.js?v=50';
+import { way, far, hudhud } from './maps.js?v=51';
+import { plus } from './days.js?v=51';
 const DAY = 1440, SPAN = 90, MAX = 150, GRACE = 6; // بالدقايق، والأيام اللي نجهزها قدام، وأكبر عدد، ومهلة عشان ما يضيع تذكير جا وقته الحين
 const minutes = (date, time) => { const [y, m, d] = date.split('-').map(Number), [h, n] = (time || '00:00').split(':').map(Number); return Math.floor(new Date(y, m - 1, d, h, n) / 60000); };
 
@@ -12,6 +12,8 @@ export function plan(days, hide, now = Math.floor(Date.now() / 60000)) {
     if (x.wake) { const at = minutes(x.date, x.time); out.push([at, at + 120, hide ? 'يومي' : 'صباح الخير', hide ? 'صباح الخير. خطة يومك جاهزة.' : x.text.slice(0, 160)]); continue; }
     // أخبار اليوم: sw.js يتأكد إن الملخص جهز قبل ما يعرض الإشعار. وهي عامة، فما تنخفي مع أسماء المواعيد
     if (x.news) { const pm = x.news === 'pm', at = Math.floor(Date.parse(x.date + (pm ? 'T17:30' : 'T08:00') + ':00+03:00') / 6e4); out.push([at, at + 240, pm ? 'أخبار المساء' : 'أخبار اليوم', `افتح يومي وشف إذا جهز ملخص ${pm ? 'المساء' : 'اليوم'}.`]); continue; }
+    // تذكير عام الساعة 10 الصباح: إجازة بعد أسبوع، أو شهادة بتنتهي
+    if (x.remark) { const at = minutes(x.date, '10:00'); out.push([at, at + 720, hide ? 'يومي' : x.title.slice(0, 80), hide ? 'عندك تذكير في يومي' : x.text.slice(0, 160)]); continue; }
     if (x.ask) { out.push([minutes(x.date, '10:00'), minutes(x.date, '22:00'), hide ? 'يومي' : x.title.slice(0, 80), hide ? 'تنتظر رد من أحد، وصار وقت تتابعه' : x.text.slice(0, 160)]); continue; }
     const start = minutes(x.date, x.time), title = hide ? 'يومي' : x.title.slice(0, 80), place = (x.place || '').slice(0, 50), at = [x.time && x.when, place].filter(Boolean).join('، ');
     if (x.time) {

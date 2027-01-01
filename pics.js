@@ -55,7 +55,7 @@ export default function pics(k) {
   function inside(col, o, text, rich) {
     const all = listOf(o), lines = String(text || '').split('\n'), marks = lines.map((x, i) => /[:：]\s*$/.test(x) ? i : -1).filter(i => i >= 0), p = l => l.join('\n').trim() ? `<p>${rich(l.join('\n').trim())}</p>` : '';
     if (!all.length) return p(lines);
-    if (!marks.length) return all.length === 1 && text.length < 160 && all[0].h > all[0].w * 1.1 ? `<div class="beside">${shot(col, o, 0)}${p(lines)}</div>` : p(lines) + strip(col, o, 0, 1) + strip(col, o, 1, all.length);
+    if (!marks.length) return all.length === 1 && text && text.length < 160 && all[0].h > all[0].w * 1.1 ? `<div class="beside">${shot(col, o, 0)}${p(lines)}</div>` : p(lines) + strip(col, o, 0, 1) + strip(col, o, 1, all.length);
     let html = '', at = 0, from = 0;
     marks.slice(0, all.length).forEach((m, i, l) => { const to = i === l.length - 1 ? all.length : at + 1; html += p(lines.slice(from, m + 1)) + strip(col, o, at, to); at = to; from = m + 1; });
     return html + p(lines.slice(from));
