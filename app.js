@@ -1,35 +1,39 @@
 import config from './config.js?v=4';
-import { onUser, enter, reset, leave, resetEmail, setPass, dbFor, saving, passed, verify, forget, remind, stays, onFail, login, revoke, lastCopy, keepCopy, wipe } from './store.js?v=53';
-import { DAYS, MON, pad, iso, D, plus, diff, today, nowTime, minute, t12, span, dlong, dshort, days, away, weekStart, REP, repeats, inWeeks, occurs, times, repText, mins, clockOf, slot, clash, free, spread } from './days.js?v=53';
-import { norm, wordsOf, score, paint } from './search.js?v=53';
-import pages from './pages.js?v=53';
-import desk, { stickers, stick } from './desk.js?v=53';
-import night, { nextDay, sort, as } from './night.js?v=53';
-import { stock, trial, pin, current, tidy } from './update.js?v=53';
-import { merge, parse, needsOk } from './inbox.js?v=53';
-import { read } from './sentence.js?v=53';
-import { ratios, num } from './ratios.js?v=53';
-import { rewriteText, deckText, cvText, storyText, readRewrite } from './training.js?v=53';
-import { pack, unpack } from './backup.js?v=53';
-import { nudgeText, postDraft, postPrompt, finished, prepText, readPoints, askLink, askFits } from './words.js?v=53';
-import { islamic, matches, newsPrompt, isNews } from './occasions.js?v=53';
-import news, { load as loadNews, pings } from './news.js?v=53';
-import * as M from './music.js?v=53';
-import { plan, rides, agenda, SPAN, works, address, unplug } from './alerts.js?v=53';
-import { readMap, spotIn, way, hudhud, twin } from './maps.js?v=53';
-import features, { shown as allowed, flip as flipped, count as running, nameOf as featureName, setDemo, TOTAL } from './features.js?v=53';
-import pictures, { shrink, fileOf, listOf as picsOf, LIMIT } from './pics.js?v=53';
-import freshPage from './fresh.js?v=53';
-import offPage, { offdays } from './offdays.js?v=53';
-import certPage from './certs.js?v=53';
-import lingo from './lingo.js?v=53';
-import loanPage from './loan.js?v=53';
-import versusPage from './versus.js?v=53';
-import placePage, { guess } from './places.js?v=53';
-import voice from './voice.js?v=53';
-import mindMap, { grow, worth, mindText, paint as paintMind } from './mind.js?v=53';
-import weekFile from './weekpdf.js?v=53';
-import tour from './tour.js?v=53';
+import { onUser, enter, reset, leave, resetEmail, setPass, dbFor, saving, passed, verify, forget, remind, stays, onFail, login, revoke, lastCopy, keepCopy, wipe } from './store.js?v=54';
+import { DAYS, MON, pad, iso, D, plus, diff, today, nowTime, minute, t12, span, dlong, dshort, days, away, weekStart, REP, repeats, inWeeks, occurs, times, repText, mins, clockOf, slot, clash, free, spread } from './days.js?v=54';
+import { norm, wordsOf, score, paint } from './search.js?v=54';
+import pages from './pages.js?v=54';
+import desk, { stickers, stick } from './desk.js?v=54';
+import night, { nextDay, sort, as } from './night.js?v=54';
+import { stock, trial, pin, current, tidy } from './update.js?v=54';
+import { merge, parse, needsOk } from './inbox.js?v=54';
+import { read } from './sentence.js?v=54';
+import { ratios, num } from './ratios.js?v=54';
+import { rewriteText, deckText, cvText, storyText, readRewrite } from './training.js?v=54';
+import { pack, unpack } from './backup.js?v=54';
+import { nudgeText, postDraft, postPrompt, finished, prepText, readPoints, askLink, askFits } from './words.js?v=54';
+import { islamic, matches, newsPrompt, isNews } from './occasions.js?v=54';
+import news, { load as loadNews, pings } from './news.js?v=54';
+import * as M from './music.js?v=54';
+import { plan, rides, agenda, SPAN, works, address, unplug } from './alerts.js?v=54';
+import { readMap, spotIn, way, hudhud, twin } from './maps.js?v=54';
+import features, { shown as allowed, flip as flipped, count as running, nameOf as featureName, setDemo, TOTAL } from './features.js?v=54';
+import pictures, { shrink, fileOf, listOf as picsOf, LIMIT } from './pics.js?v=54';
+import freshPage from './fresh.js?v=54';
+import offPage, { offdays } from './offdays.js?v=54';
+import certPage from './certs.js?v=54';
+import lingo from './lingo.js?v=54';
+import loanPage from './loan.js?v=54';
+import versusPage from './versus.js?v=54';
+import placePage, { guess } from './places.js?v=54';
+import voice from './voice.js?v=54';
+import mindMap, { grow, worth, mindText, paint as paintMind } from './mind.js?v=54';
+import weekFile from './weekpdf.js?v=54';
+import tour from './tour.js?v=54';
+import stocksPage from './stocks.js?v=54';
+import folioPage, { int } from './folio.js?v=54';
+import pricePage, { isPrice } from './prices.js?v=54';
+import { readClose, afterClose, trim, table, probe, cash } from './market.js?v=54';
 
 const VERSION = Number(new URL(import.meta.url).searchParams.get('v'));
 const $ = id => document.getElementById(id);
@@ -39,14 +43,14 @@ const CHECK = DEMO && parent !== window && new URLSearchParams(location.search).
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 
 /* ---------- الثوابت ---------- */
-const TABS = [['today', 'اليوم'], ['calendar', 'التقويم'], ['agenda', 'المواعيد'], ['replies', 'الردود'], ['tasks', 'المهام'], ['projects', 'المشاريع'], ['ideas', 'الأفكار'], ['notes', 'الملاحظات'], ['links', 'الروابط'], ['exams', 'الاختبارات'], ['week', 'الجدول'], ['logs', 'سجل التدريب'], ['certs', 'شهاداتي'], ['words', 'كلمات الشغل'], ['loan', 'حاسبة التمويل'], ['habits', 'العادات'], ['night', 'قبل النوم'], ['music', 'الأغاني'], ['news', 'الأخبار'], ['people', 'الأشخاص'], ['places', 'أماكني'], ['review', 'مراجعة الأسبوع'], ['fresh', 'جديد يومي'], ['prefs', 'الإعدادات']];
+const TABS = [['today', 'اليوم'], ['calendar', 'التقويم'], ['agenda', 'المواعيد'], ['replies', 'الردود'], ['tasks', 'المهام'], ['projects', 'المشاريع'], ['ideas', 'الأفكار'], ['notes', 'الملاحظات'], ['links', 'الروابط'], ['exams', 'الاختبارات'], ['week', 'الجدول'], ['logs', 'سجل التدريب'], ['certs', 'شهاداتي'], ['words', 'كلمات الشغل'], ['loan', 'حاسبة التمويل'], ['stocks', 'أسهمي'], ['folio', 'المحفظة التجريبية'], ['habits', 'العادات'], ['night', 'قبل النوم'], ['music', 'الأغاني'], ['news', 'الأخبار'], ['people', 'الأشخاص'], ['places', 'أماكني'], ['review', 'مراجعة الأسبوع'], ['fresh', 'جديد يومي'], ['prefs', 'الإعدادات']];
 // يومك فوق، والباقي في الأدراج
-const DRAWERS = [['شغلي', ['tasks', 'projects', 'ideas', 'notes', 'links']], ['الدراسة والتدريب', ['exams', 'week', 'logs', 'certs', 'words', 'loan']], ['متابعتي', ['habits', 'night', 'music', 'news', 'people', 'places', 'review', 'fresh', 'prefs']]];
+const DRAWERS = [['شغلي', ['tasks', 'projects', 'ideas', 'notes', 'links']], ['الدراسة والتدريب', ['exams', 'week', 'logs', 'certs']], ['متابعتي', ['habits', 'night', 'music', 'news', 'people', 'places', 'review', 'fresh', 'prefs']], ['المالية والسوق', ['stocks', 'folio', 'loan', 'words']]];
 const KIND = { appt: 'موعد', exam: 'اختبار', other: 'شخصي' };
 const FIXED = { islam: ['مناسبة إسلامية', 'c-green'], match: ['مباراة', 'c-amber'], off: ['إجازة رسمية', 'c-green'] }; // يجيبها الموقع لحاله، وما تتعدل
-const TYPES = { appt: 'موعد', task: 'مهمة', exam: 'اختبار', other: 'مناسبة شخصية', cls: 'حصة بالجدول', note: 'ملاحظة', link: 'رابط', person: 'شخص', reply: 'تذكير بالرد', wait: 'أنتظر ردهم', habit: 'عادة', log: 'يوم تدريب', project: 'مشروع', file: 'ملف', idea: 'فكرة', company: 'بطاقة شركة', cat: 'تصنيف', song: 'أغنية', mix: 'بلاي ليست', cert: 'شهادة', place: 'مكان', word: 'كلمة', loan: 'عرض تمويل' };
-const COL = { appt: 'events', task: 'tasks', exam: 'events', other: 'events', cls: 'classes', note: 'notes', link: 'links', person: 'people', reply: 'replies', wait: 'replies', habit: 'habits', log: 'logs', project: 'projects', file: 'files', idea: 'ideas', company: 'companies', cat: 'cats', report: 'prefs', formal: 'logs', song: 'songs', mix: 'mixes', cert: 'certs', place: 'places', word: 'words', loan: 'loans' };
-const TYPE_OF = { tasks: 'task', classes: 'cls', notes: 'note', links: 'link', people: 'person', habits: 'habit', logs: 'log', projects: 'project', files: 'file', ideas: 'idea', companies: 'company', cats: 'cat', songs: 'song', mixes: 'mix', certs: 'cert', places: 'place', words: 'word', loans: 'loan' };
+const TYPES = { appt: 'موعد', task: 'مهمة', exam: 'اختبار', other: 'مناسبة شخصية', cls: 'حصة بالجدول', note: 'ملاحظة', link: 'رابط', person: 'شخص', reply: 'تذكير بالرد', wait: 'أنتظر ردهم', habit: 'عادة', log: 'يوم تدريب', project: 'مشروع', file: 'ملف', idea: 'فكرة', company: 'بطاقة شركة', cat: 'تصنيف', song: 'أغنية', mix: 'بلاي ليست', cert: 'شهادة', place: 'مكان', word: 'كلمة', loan: 'عرض تمويل', stock: 'شركة تتابعها' };
+const COL = { appt: 'events', task: 'tasks', exam: 'events', other: 'events', cls: 'classes', note: 'notes', link: 'links', person: 'people', reply: 'replies', wait: 'replies', habit: 'habits', log: 'logs', project: 'projects', file: 'files', idea: 'ideas', company: 'companies', cat: 'cats', report: 'prefs', formal: 'logs', song: 'songs', mix: 'mixes', cert: 'certs', place: 'places', word: 'words', loan: 'loans', stock: 'stocks' };
+const TYPE_OF = { tasks: 'task', classes: 'cls', notes: 'note', links: 'link', people: 'person', habits: 'habit', logs: 'log', projects: 'project', files: 'file', ideas: 'idea', companies: 'company', cats: 'cat', songs: 'song', mixes: 'mix', certs: 'cert', places: 'place', words: 'word', loans: 'loan', stocks: 'stock' };
 const NEW_ON = { tasks: 'task', exams: 'exam', week: 'cls', notes: 'note', links: 'link', people: 'person', replies: 'reply', habits: 'habit', logs: 'log', projects: 'project', ideas: 'idea', prefs: 'cat', music: 'song', night: 'task', certs: 'cert', places: 'place', words: 'word' };
 const STATE = { active: 'شغال عليه', paused: 'موقف مؤقتًا', done: 'خلص' };
 // وضع القرار: كل سؤال زاوية، وكلها تتخطى
@@ -97,6 +101,7 @@ const FORM = {
   cert: [['title', 'اسم الشهادة', 'text', 1], ['org', 'من أي جهة', 'text'], ['date', 'تاريخها', 'date'], ['until', 'تنتهي، وخلها فاضية إذا ما تنتهي', 'date'], ['pics', 'صورتها', 'pics'], ['no', 'رقمها', 'text'], ['url', 'رابط التحقق منها', 'url'], ['remind', 'نبهني قبل ما تنتهي بـ 30 يوم', 'chk']],
   word: [['en', 'الكلمة بالإنجليزي', 'text', 1], ['ar', 'معناها', 'text', 1], ['note', 'شرحها', 'area'], ['line', 'جملة فيها', 'text']],
   loan: [['title', 'سمّه عشان تعرفه، مثل اسم البنك', 'text', 1], ['price', 'السعر', 'money', 1], ['down', 'الدفعة الأولى', 'money'], ['years', 'كم سنة', 'money', 1], ['rate', 'النسبة %', 'money', 1], ['kind', 'نوع النسبة', { flat: 'ثابتة', less: 'متناقصة' }]],
+  stock: [['why', 'ليش تهمك هذي الشركة؟', 'area']],
   place: [['title', 'اسم المكان', 'text', 1], MAPF, ['group', 'وش نوعه', { food: 'قهوة ومطاعم', study: 'دراسة', work: 'شغل', sport: 'رياضة', fun: 'طلعات', other: 'ثاني' }], ['want', 'ناوي أجربه، ما رحت له للحين', 'chk'], ['note', 'ملاحظتك عنه', 'area']],
   cat: [['name', 'اسم التصنيف', 'text', 1], ['color', 'اللون', 'color']],
   report: [['name', 'اسمك', 'text', 1], ['org', 'جهة التدريب', 'text', 1], ['dept', 'القسم', 'text'], ['boss', 'المشرف', 'text'], ['style', 'وش يطلع في التقرير', { mine: 'كلامي مثل ما كتبته', formal: 'الصياغة الرسمية' }]],
@@ -106,6 +111,8 @@ const ICON = {
   words: 'M4 6.5h9M8.5 4v2.5M11.5 6.5c-.8 4-3.5 7-7 8.5M6 9.5c1.5 3 4 4.8 6.5 5.5M12.5 20l4-9.5 4 9.5M14 16.8h5',
   loan: 'M6 3.5h12v17H6zM9 7h6M9 11.5h.01M12 11.5h.01M15 11.5h.01M9 14.5h.01M12 14.5h.01M15 14.5h.01M9 17.5h.01M12 17.5h.01M15 17.5h.01',
   check: 'M5 12.5l4.5 4.5L19 7.5',
+  stocks: 'M4 19.5h16M6.5 16v-4M11 16V8M15.5 16v-6M20 16V5M4.5 7.5l4-3 3 2 4-3.5',
+  folio: 'M4 8h16v11H4zM9 8V5h6v3M4 12.5h16M12 11.2v2.6',
   sound: 'M4 9.5v5h3.5l4.5 4v-13l-4.5 4zM15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11',
   certs: 'M4 5h16v11h-5M4 5v11h5M7.5 8.5h6M12 12.5a3 3 0 1 0 0 6 3 3 0 0 0 0-6M10.2 18l-.7 3.5 2.5-1.5 2.5 1.5-.7-3.5',
   places: 'M12 21c-4-4-6.5-7.3-6.5-10.7a6.5 6.5 0 0 1 13 0C18.5 13.7 16 17 12 21M12 8a2.4 2.4 0 1 0 0 4.8A2.4 2.4 0 0 0 12 8',
@@ -169,16 +176,16 @@ const icon = n => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[n
 // مزاياي: isOn('الميزة') يقول شغالة أو أخفيتها. والمخفي بياناته موجودة، بس live ما يعطيها أحد
 setDemo(DEMO);
 const isOn = id => allowed(data.prefs, id);
-const OWNER = { tasks: 'tasks', projects: 'projects', files: 'files', companies: 'firms', ideas: 'ideas', notes: 'notes', links: 'links', classes: 'week', logs: 'logs', habits: 'habits', songs: 'music', mixes: 'music', people: 'people', replies: 'replies', cats: 'cats', certs: 'certs', places: 'places', words: 'words', loans: 'loan' };
+const OWNER = { tasks: 'tasks', projects: 'projects', files: 'files', companies: 'firms', ideas: 'ideas', notes: 'notes', links: 'links', classes: 'week', logs: 'logs', habits: 'habits', songs: 'music', mixes: 'music', people: 'people', replies: 'replies', cats: 'cats', certs: 'certs', places: 'places', words: 'words', loans: 'loan', stocks: 'stocks', trades: 'folio' };
 const live = c => !OWNER[c] || isOn(OWNER[c]) ? data[c] : [];
 // القسم أو نوع الإضافة يتبع أي ميزة
-const PAGE_OF = { meet: 'meet', replies: 'replies', tasks: 'tasks', projects: 'projects', ideas: 'ideas', notes: 'notes', links: 'links', exams: 'exams', week: 'week', logs: 'logs', habits: 'habits', night: 'night', music: 'music', news: 'news', people: 'people', review: 'review', fresh: 'fresh', certs: 'certs', places: 'places', words: 'words', loan: 'loan', versus: 'versus' };
+const PAGE_OF = { meet: 'meet', replies: 'replies', tasks: 'tasks', projects: 'projects', ideas: 'ideas', notes: 'notes', links: 'links', exams: 'exams', week: 'week', logs: 'logs', habits: 'habits', night: 'night', music: 'music', news: 'news', people: 'people', review: 'review', fresh: 'fresh', certs: 'certs', places: 'places', words: 'words', loan: 'loan', versus: 'versus', stocks: 'stocks', folio: 'folio' };
 const views = () => [['month', 'شهر'], ['hours', 'بالساعات'], ['off', 'الإجازات']].filter(x => isOn(x[0]));
 const pageOn = t => t === 'calendar' ? views().length > 0 : !PAGE_OF[t] || isOn(PAGE_OF[t]);
 const tabsOn = () => TABS.filter(x => pageOn(x[0]));
-const KIND_OF = { task: 'tasks', exam: 'exams', cls: 'week', note: 'notes', link: 'links', person: 'people', reply: 'replies', wait: 'await', habit: 'habits', log: 'logs', project: 'projects', file: 'files', idea: 'ideas', company: 'firms', cat: 'cats', song: 'music', mix: 'mixes', cert: 'certs', place: 'places', word: 'words', loan: 'loan' };
+const KIND_OF = { task: 'tasks', exam: 'exams', cls: 'week', note: 'notes', link: 'links', person: 'people', reply: 'replies', wait: 'await', habit: 'habits', log: 'logs', project: 'projects', file: 'files', idea: 'ideas', company: 'firms', cat: 'cats', song: 'music', mix: 'mixes', cert: 'certs', place: 'places', word: 'words', loan: 'loan', stock: 'stocks' };
 const canAdd = k => !KIND_OF[k] || isOn(KIND_OF[k]);
-const data = { events: [], classes: [], notes: [], links: [], people: [], replies: [], habits: [], logs: [], projects: [], files: [], ideas: [], companies: [], cats: [], prefs: [], songs: [], mixes: [], tasks: [], certs: [], places: [], words: [], loans: [] };
+const data = { events: [], classes: [], notes: [], links: [], people: [], replies: [], habits: [], logs: [], projects: [], files: [], ideas: [], companies: [], cats: [], prefs: [], songs: [], mixes: [], tasks: [], certs: [], places: [], words: [], loans: [], stocks: [], trades: [] };
 let pending = []; // اللي جا من محادثة كلاود وينتظر موافقتك
 const gone = {}; // بنود جت من الإيميل وانحذفت، نتذكرها عشان ما ترجع
 const got = {}, fresh = {}; // got: وصلنا شي نعرضه ونعدله، و fresh: جا من السيرفر نفسه
@@ -448,6 +455,9 @@ if (DEMO) LOAN.load({ price: 100000, down: 20000, years: 5, rate: 4, kind: 'flat
 // مصطلح اليوم ينحفظ أول ما ينعرض، عشان ما يتغير ولا يتكرر
 function meetTerm() { const v = db && LINGO.see(); if (v) setTimeout(() => LINGO.see() && quiet('prefs', 'terms', v)); }
 const MIND = mindMap({ esc, icon });
+const STOCKS = stocksPage({ data, live, isOn, esc, icon, stick, btn, join, draw: () => { draw(); if ($('coq')?.value) picks(); }, stories: () => isOn('news') ? NEWS.stories() : [] });
+const FOLIO = folioPage({ data, esc, icon, stick, S: STOCKS });
+const PRICES = pricePage({ esc, icon, draw: () => draw(), stories: () => NEWS.stories() });
 const SHEET = weekFile({ live, isOn, esc, icon, eventsOn, classesOn, todos: PG.todos, kindOf, apple: () => isApple() });
 const TOUR = tour({ box: $('tour'), esc, calm: () => calmly(), done: () => { if (db && !DEMO && !data.prefs.some(p => p.id === 'tour')) quiet('prefs', 'tour', { at: today() }); } });
 // التطبيق المثبت على الآيفون ما له مايك، فالكيبورد يكفي
@@ -572,6 +582,8 @@ ${isOn('formal') && list.some(l => l.formal) ? `<div class="kinds switch" role="
   fresh: id => NEWER.page(id, how),
   words: id => LINGO.page(id),
   loan: () => LOAN.page(),
+  stocks: id => STOCKS.page(id),
+  folio: id => FOLIO.page(id),
   versus: id => VS.page(id),
   certs: id => CERTS.page(id),
   places: id => SPOTS.page(id),
@@ -584,8 +596,9 @@ ${!isOn('cats') ? '' : `<section class="box"><h3>تصنيفاتي</h3><p class="
       + (canInstall() ? `<section class="box"><h3>ثبّته كتطبيق</h3>${installer ? '<p class="calm">يطلع لك مع تطبيقاتك ويفتح بدون شريط المتصفح.</p><button type="button" class="go" id="install">ثبّت</button>' : `<p class="calm">${isApple() ? 'افتح الموقع في Safari، اضغط زر المشاركة، ثم "إضافة إلى الشاشة الرئيسية".' : 'من جوالك: في iPhone افتحه في Safari، اضغط زر المشاركة ثم "إضافة إلى الشاشة الرئيسية". في أندرويد افتحه في Chrome، ومن القائمة اختر "تثبيت التطبيق".'} أول مرة تفتحه من الأيقونة ادخل برمزك وعلّم على "خلني داخل".</p>`}</section>` : '');
   },
   news(id) {
+    if (isPrice(id) && isOn('gold')) return PRICES.page(id);
     const l = live('links').filter(isNews).sort((a, b) => String(b.received || b.created || '').localeCompare(String(a.received || a.created || '')));
-    return (!id ? LINGO.card() : '') + NEWS.page(id) + (alerts().news || DEMO || !remind || !isOn('newsping') ? '' : '<p class="calm"><a class="lnk" href="#prefs">فعّل إشعار لما تجهز الأخبار</a></p>') + (isOn('archive') ? NEWS.archive(id) : '') + (!isOn('saved') ? '' : `<div class="head sec"><h2>أخبار حفظتها</h2></div><form class="inline" data-form="news"><label for="newsq">ابحث عن خبر</label><input id="newsq" type="text" autocomplete="off" enterkeyhint="search" placeholder="اكتب الموضوع اللي تبي أخباره"><button class="go">ابحث</button></form><p class="calm">البحث عن موضوع معين يفتح لك محادثة مع كلاود.${mychat ? ` وإذا تبي تحفظ الخبر هنا بضغطة، ابحث من <a href="${esc(config.chat.url)}" target="_blank" rel="noopener">محادثة يومي</a>.` : ''}</p>` + (l.length ? `<div class="cards">${l.map(linkCard).join('')}</div>` : '<div class="empty">' + icon('news') + '<p>ما حفظت أخبار للحين.</p></div>'));
+    return (isOn('gold') ? PRICES.strip() : '') + (!id ? LINGO.card() : '') + NEWS.page(id) + (alerts().news || DEMO || !remind || !isOn('newsping') ? '' : '<p class="calm"><a class="lnk" href="#prefs">فعّل إشعار لما تجهز الأخبار</a></p>') + (isOn('archive') ? NEWS.archive(id) : '') + (!isOn('saved') ? '' : `<div class="head sec"><h2>أخبار حفظتها</h2></div><form class="inline" data-form="news"><label for="newsq">ابحث عن خبر</label><input id="newsq" type="text" autocomplete="off" enterkeyhint="search" placeholder="اكتب الموضوع اللي تبي أخباره"><button class="go">ابحث</button></form><p class="calm">البحث عن موضوع معين يفتح لك محادثة مع كلاود.${mychat ? ` وإذا تبي تحفظ الخبر هنا بضغطة، ابحث من <a href="${esc(config.chat.url)}" target="_blank" rel="noopener">محادثة يومي</a>.` : ''}</p>` + (l.length ? `<div class="cards">${l.map(linkCard).join('')}</div>` : '<div class="empty">' + icon('news') + '<p>ما حفظت أخبار للحين.</p></div>'));
   },
   calendar() {
     const by = views().length > 1 ? seg('شكل التقويم', views(), calNow()) : '';
@@ -758,8 +771,8 @@ ${box('خل كلاود يجهزك', `<p class="calm">ينسخ كل اللي في
 ${p ? box('المشروع', `<div class="cards">${projectCard(p)}</div>`) : ''}${notes.length || ideas.length ? box('ملاحظات وأفكار لها علاقة', `<div class="cards">${notes.map(noteCard).join('')}${ideas.map(i => `<article class="card"><small>فكرة</small><p>${rich(i.body)}</p></article>`).join('')}</div>`) : ''}</div></div>`;
 }
 
-const HIDE = new Set(['id', 'mind', 'ids', 'url', 'received', 'cat', 'done', 'doneAt', 'color', 'src', 'project', 'folder', 'versions', 'steps', 'state', 'updated', 'created', 'think', 'verdict', 'formal', 'plan0', 'post', 'nudged', 'points', 'art', 'local', 'added', 'pics', 'days', 'skip', 'stop', 'repeat', 'history', 'move', 'mail', 'gone', 'kind', 'wait', 'pinned', 'goal', 'map', 'spot', 'leave', 'remind', 'star', 'want', 'term', 'gap', 'at', 'off', 'price', 'down', 'years', 'rate']);
-const textOf = o => Object.entries(o).filter(([k]) => !HIDE.has(k) || (k === 'url' && !o.mail)).map(x => x[1]).join(' ') + ' ' + (catOf(o)?.name || '') + ' ' + [...stepsOf(o), ...pointsOf(o)].map(x => x.t).join(' ') + ' ' + Object.values(o.think || {}).join(' ');
+const HIDE = new Set(['id', 'mind', 'ids', 'url', 'received', 'cat', 'done', 'doneAt', 'color', 'src', 'project', 'folder', 'versions', 'steps', 'state', 'updated', 'created', 'think', 'verdict', 'formal', 'plan0', 'post', 'nudged', 'points', 'art', 'local', 'added', 'pics', 'days', 'skip', 'stop', 'repeat', 'history', 'move', 'mail', 'gone', 'kind', 'wait', 'pinned', 'goal', 'map', 'spot', 'leave', 'remind', 'star', 'want', 'term', 'gap', 'at', 'off', 'price', 'down', 'years', 'rate', 'view', 'watch']);
+const textOf = o => Object.entries(o).filter(([k]) => !HIDE.has(k) || (k === 'url' && !o.mail)).map(x => x[1]).join(' ') + ' ' + (catOf(o)?.name || '') + ' ' + [...stepsOf(o), ...pointsOf(o), ...(o.watch || []), o.view || {}].map(x => x.t || '').join(' ') + ' ' + Object.values(o.think || {}).join(' ');
 // أوامر تطلع فوق النتايج: "أضف موعد مع خالد" أو "افتح المهام"
 const DO = /^\s*(?:أضف|اضف|ضيف|ضف|سجل|سجّل|حط|ذكرني)\s+(.+)$/u;
 function commands(q, tokens) {
@@ -776,7 +789,7 @@ function commands(q, tokens) {
 }
 let closest = false; // ما لقينا كلمتك بالضبط، والنتايج هي الأقرب لها
 function find(q) {
-  const tokens = wordsOf(q).slice(0, 8), all = Object.fromEntries(Object.keys(data).filter(c => c !== 'cats' && c !== 'prefs').map(c => [c, (c === 'songs' ? isOn('music') ? songs() : [] : live(c)).map(o => [score(tokens, textOf(o)), o]).filter(x => x[0])]));
+  const tokens = wordsOf(q).slice(0, 8), all = Object.fromEntries(Object.keys(data).filter(c => c !== 'cats' && c !== 'prefs' && c !== 'trades').map(c => [c, (c === 'songs' ? isOn('music') ? songs() : [] : live(c)).map(o => [score(tokens, textOf(o)), o]).filter(x => x[0])]));
   all.fixed = fixed().filter(nextOf).map(e => [score(tokens, textOf(e)), e]).filter(x => x[0]);
   const terms = LINGO.find(t => score(tokens, t)), exact = Object.values(all).some(l => l.some(x => x[0] >= 2)) || terms.some(x => x[0] >= 2), r = {}, gloss = terms.filter(x => !exact || x[0] >= 2).sort((a, b) => b[0] - a[0]).slice(0, 6).map(x => x[1]);
   for (const c in all) r[c] = all[c].filter(x => !exact || x[0] >= 2).sort((a, b) => b[0] - a[0]).map(x => x[1]);
@@ -784,7 +797,7 @@ function find(q) {
   const part = (t, l, card) => l.length ? `<h3 class="group">${t}</h3><div class="cards">${l.map(card).join('')}</div>` : '';
   const rows = [...r.events, ...r.fixed].map(e => eventRow(e, e.date ? dlong(nextOf(e) || e.date) : '')).join('') + r.classes.map(classRow).join('') + r.replies.map(x => replyRow(x)).join('') + r.tasks.map(x => `<li>${btn('tasks', x.id, 'row', `<small>${x.done ? 'خلصت' : PG.dueOf(x) ? away(diff(today(), PG.dueOf(x))) : 'مهمة'}</small><span><strong>${esc(x.title)}</strong><span class="tag auto">مهمة</span> ${projTag(x)}<small>${esc(x.note || '')}</small></span>`)}</li>`).join('');
   const some = rows || gloss.length || Object.values(r).some(l => l.length), cmds = isOn('cmds') ? commands(q, tokens) : '';
-  return cmds + (some ? head('نتائج البحث') + (exact ? '' : `<p class="calm">ما لقينا "${esc(q)}" بالضبط، وهذي أقرب نتايج.</p>`) : '') + (rows ? `<ul class="list">${rows}</ul>` : '') + part('مشاريع', r.projects, projectCard) + part('ملفات', r.files, fileCard) + part('شركات', r.companies, companyCard) + part('أفكار', r.ideas, ideaCard) + part('أشخاص', r.people, p => personCard(p)) + part('ملاحظات', r.notes, noteCard) + (r.certs.length ? `<h3 class="group">شهادات</h3><ul class="certs">${r.certs.map(CERTS.row).join('')}</ul>` : '') + (r.words.some(w => w.en) ? `<h3 class="group">كلماتك</h3><ul class="words">${r.words.filter(w => w.en).map(LINGO.row).join('')}</ul>` : '') + (gloss.length ? `<h3 class="group">مصطلحات</h3><ul class="words">${gloss.map(t => LINGO.termRow(t, '')).join('')}</ul>` : '') + (r.loans.length ? `<h3 class="group">عروض تمويل</h3><ul class="words loans">${r.loans.map(LOAN.row).join('')}</ul>` : '') + (r.places.length ? `<h3 class="group">أماكن</h3><ul class="places">${r.places.map(SPOTS.row).join('')}</ul>` : '') + part('سجل التدريب', r.logs, logCard) + (r.mixes.length ? `<h3 class="group">بلاي ليست</h3><ul class="songs">${r.mixes.map(mixRow).join('')}</ul>` : '') + part('عادات', r.habits, habitCard) + part('روابط', r.links, linkCard) + (r.songs.length ? `<h3 class="group">أغاني</h3><ul class="songs">${r.songs.map(songRow).join('')}</ul>` : '') + (some || cmds ? '' : '<div class="empty">ما لقيت شي بهذي الكلمة.</div>');
+  return cmds + (some ? head('نتائج البحث') + (exact ? '' : `<p class="calm">ما لقينا "${esc(q)}" بالضبط، وهذي أقرب نتايج.</p>`) : '') + (rows ? `<ul class="list">${rows}</ul>` : '') + part('مشاريع', r.projects, projectCard) + part('ملفات', r.files, fileCard) + part('شركات', r.companies, companyCard) + (r.stocks.length ? `<h3 class="group">أسهمي</h3><ul class="stocks">${r.stocks.map(STOCKS.card).join('')}</ul>` : '') + part('أفكار', r.ideas, ideaCard) + part('أشخاص', r.people, p => personCard(p)) + part('ملاحظات', r.notes, noteCard) + (r.certs.length ? `<h3 class="group">شهادات</h3><ul class="certs">${r.certs.map(CERTS.row).join('')}</ul>` : '') + (r.words.some(w => w.en) ? `<h3 class="group">كلماتك</h3><ul class="words">${r.words.filter(w => w.en).map(LINGO.row).join('')}</ul>` : '') + (gloss.length ? `<h3 class="group">مصطلحات</h3><ul class="words">${gloss.map(t => LINGO.termRow(t, '')).join('')}</ul>` : '') + (r.loans.length ? `<h3 class="group">عروض تمويل</h3><ul class="words loans">${r.loans.map(LOAN.row).join('')}</ul>` : '') + (r.places.length ? `<h3 class="group">أماكن</h3><ul class="places">${r.places.map(SPOTS.row).join('')}</ul>` : '') + part('سجل التدريب', r.logs, logCard) + (r.mixes.length ? `<h3 class="group">بلاي ليست</h3><ul class="songs">${r.mixes.map(mixRow).join('')}</ul>` : '') + part('عادات', r.habits, habitCard) + part('روابط', r.links, linkCard) + (r.songs.length ? `<h3 class="group">أغاني</h3><ul class="songs">${r.songs.map(songRow).join('')}</ul>` : '') + (some || cmds ? '' : '<div class="empty">ما لقيت شي بهذي الكلمة.</div>');
 }
 
 /* ---------- الرسم والتنقل ---------- */
@@ -835,7 +848,7 @@ function render() {
   redraw = false; drawnAt = performance.now();
   const a = document.activeElement, keep = a?.dataset?.day ? `[data-day="${a.dataset.day}"]` : a?.dataset?.mv ? `[data-mv="${a.dataset.mv}"]` : a?.dataset?.tick ? `[data-tick="${CSS.escape(a.dataset.tick)}"][data-day-of="${a.dataset.dayOf}"]` : a?.dataset?.shade ? `[data-shade="${a.dataset.shade}"]` : ['flip49', 'open49', 'mode49'].filter(x => a?.dataset?.[x]).map(x => `[data-${x}="${a.dataset[x]}"]`)[0] || '', at = tab(), q = $('q').value.trim();
   // اللي تكتبه في خانات الصفحة يبقى لو تحدثت البيانات وأنت تكتب
-  const typed = [...$('view').querySelectorAll('.inline input,#brain,#mindin')].map(x => [x.id, x.value, x === a && [x.selectionStart, x.selectionEnd]]);
+  const typed = [...$('view').querySelectorAll('.inline input,#brain,#mindin,.keep')].map(x => [x.id, x.value, x === a && [x.selectionStart, x.selectionEnd], x.classList.contains('keep')]);
   if (got.prefs && ROOT.dataset.shade !== shade()) { ROOT.dataset.shade = shade(); paintTheme(); }
   if (got.prefs && !DEMO) try { localStorage.setItem('shade', shade()); } catch {}
   $('bnum').textContent = new Date().getDate();
@@ -862,8 +875,10 @@ function render() {
   // وأنت تسحب موعد في التقويم الصفحة تثبت. المستمع على التقويم بس، عشان نزول باقي الصفحات ما ينتظر الكود
   $('plot')?.addEventListener('touchmove', e => { if (lift?.on) e.preventDefault(); }, { passive: false });
   if (at === 'calendar' && calNow() === 'hours' && !same) toHour();
-  for (const [id, v, at] of typed) { const x = $(id); if (!x) continue; if (v) x.value = v; if (at) { x.focus({ preventScroll: true }); x.setSelectionRange(...at); } }
+  for (const [id, v, at, here] of typed) { const x = $(id); if (!x || here && !same) continue; if (v) x.value = v; if (at) { x.focus({ preventScroll: true }); x.setSelectionRange(...at); } }
   if (keep) $('view').querySelector(keep)?.focus({ preventScroll: true });
+  if (same && $('fcalc')) dealt();
+  if (same && $('coq')?.value) picks();
   paintHead();
   PICS.fill($('view'));
   entitle();
@@ -1362,7 +1377,7 @@ async function del() {
     if (type === 'project' && sub() === id) location.hash = 'projects';
     if (type === 'mix' && sub() === id) location.hash = 'music';
     if (tab() === 'meet' && sub() === id) location.hash = 'agenda';
-    if (['people', 'certs', 'places'].includes(tab()) && sub() === id) location.hash = tab();
+    if (['people', 'certs', 'places', 'stocks'].includes(tab()) && sub() === id) location.hash = tab();
     toast('انحذف، وتلقاه في السلة 30 يوم', () => undrop(col, id, old).catch(e => toast(why(e))));
   } catch { ferr('ما انحذف. جرّب مرة ثانية.'); } finally { busy = false; }
 }
@@ -1828,6 +1843,8 @@ $('paper').addEventListener('click', e => {
   if (k === 'close') $('paper').close();
   else if (k === 'mind' || k === 'unmind') saveNode(k === 'unmind');
   else if (k === 'out') { $('paper').close(); exit(true); }
+  else if (k === 'px') { const v = Math.round(int($('pxnew').value) * 100) / 100; if (!(v > 0 && v < 1e5)) { $('pxerr').textContent = 'اكتب السعر بالأرقام، مثل 26.44'; $('pxerr').hidden = false; return $('pxnew').focus(); } typedPrice(sheet.id, v); $('paper').close(); }
+  else if (k === 'view4') { const t = $('vtext').value.trim(); quiet('stocks', sheet.id, { view: t ? { t, at: today(), px: STOCKS.at(sheet.id)?.v || 0 } : {} }); $('paper').close(); }
   else if (k === 'pic') look4(sheet.col, sheet.of, +b.dataset.at);
   else if (k === 'send') sendPic(sheet.id, sheet.name);
   else if (k === 'summary') copyHere(b, summary(), 'انتسخ');
@@ -2169,7 +2186,7 @@ $('more').addEventListener('click', e => { if (e.target === $('more')) $('more')
 matchMedia('(prefers-color-scheme:dark)').addEventListener('change', paintTheme);
 $('view').addEventListener('change', e => { if (e.target.dataset.loan || e.target.id === 'salary4') e.target.value = LOAN.commas(e.target.dataset.loan || 'salary', e.target.value); else if (e.target.dataset.aim) { const x = e.target, a = x.dataset, old = (data.prefs.find(p => p.id === 'aims')?.[a.ym] || []).filter(o => o.k !== a.aim); quiet('prefs', 'aims', { [a.ym]: x.checked ? [...old, { k: a.aim, n: +a.n }] : old }); } else if (e.target.id === 'offping') quiet('prefs', 'site', { offping: e.target.checked }); else if (e.target.dataset.certbell) quiet('certs', e.target.dataset.certbell, { remind: e.target.checked }); else if (e.target.id === 'alerthide') quiet('prefs', 'alerts', { hide: e.target.checked }); else if (e.target.id === 'alertnews') quiet('prefs', 'alerts', { news: e.target.checked }); else if (e.target.id === 'roadon') quiet('prefs', 'roads', { on: e.target.checked }); else if (e.target.id === 'carhide') quiet('prefs', 'car', { hide: e.target.checked }); else if (e.target.dataset.look) setLook({ [e.target.dataset.look]: e.target.checked }); });
 // أزرار تغير بياناتك: لو ضغطتها والموقع توه يفتح، تنتظر لين توصل البيانات وبعدها تشتغل لحالها
-const WRITES = ['mindin', 'mindnew', 'tick', 'finish', 'tmr', 'undone', 'top', 'done', 'later', 'step', 'unstep', 'point', 'unpoint', 'pack', 'unpack', 'first', 'wake', 'flip', 'skip', 'spread', 'fill', 'ok', 'no', 'hint', 'back2', 'unhome', 'here', 'flip49', 'mode49', 'sector', 'star', 'keep', 'unkeep', 'rate'];
+const WRITES = ['mindin', 'mindnew', 'tick', 'finish', 'tmr', 'undone', 'top', 'done', 'later', 'step', 'unstep', 'point', 'unpoint', 'pack', 'unpack', 'first', 'wake', 'flip', 'skip', 'spread', 'fill', 'ok', 'no', 'hint', 'back2', 'unhome', 'here', 'flip49', 'mode49', 'sector', 'star', 'keep', 'unkeep', 'rate', 'addstock', 'watch', 'unwatch', 'fbuy', 'fsell'];
 $('view').addEventListener('click', e => { const g = e.target.closest('g[data-node]'); if (g) editNode(g.dataset.node); });
 $('view').addEventListener('keydown', e => { const g = e.target.closest?.('g[data-node]'); if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); editNode(g.dataset.node); } });
 $('view').addEventListener('change', e => { const x = e.target; if (x.id === 'pdfweek') SHEET.set('week', x.value); else if (x.dataset.pdf) SHEET.set(x.dataset.pdf, x.checked); else return; render(); });
@@ -2194,6 +2211,7 @@ function press(b) {
     if (!did.delete(s.dayOf)) did.add(s.dayOf);
     quiet('habits', s.tick, { done: [...did].sort() });
   } else if (s.shade) quiet('prefs', 'site', { shade: s.shade });
+  else if (market(b, s)) return;
   else if (s.flip49) { const was = isOn(s.flip49), name = featureName(s.flip49); quiet('prefs', 'hide', flipped(data.prefs, s.flip49)); if (db) toast(was ? `انخفت "${name}"، وترجعها من هنا` : `رجعت "${name}" مثل ما كانت`); }
   else if (s.mode49) quiet('prefs', 'hide', { mode: s.mode49 });
   else if (s.open49) { if (!unfolded.delete(s.open49)) unfolded.add(s.open49); render(); }
@@ -2352,6 +2370,7 @@ $('view').addEventListener('submit', async e => {
   x.value = '';
   if (!db && !await soon()) { x.value = text; return toast(NOTYET); }
   if (f.dataset.form === 'news') return ask(newsPrompt(text));
+  if (f.dataset.form === 'watch') { const c = data.stocks.find(o => o.id === f.dataset.of); if (c) quiet('stocks', c.id, { watch: [...(c.watch || []), { t: text, done: false }].slice(0, 30) }); return; }
   if (f.dataset.form === 'song') return addSong(text);
   if (f.dataset.form === 'place') return addPlace(text);
   if (f.dataset.form === 'quick') { add('appt'); $('say').value = text; fromText(text); }
@@ -2509,13 +2528,77 @@ let last = today();
 setInterval(() => { if (today() !== last) { if (sel === last) { sel = today(); ym = sel.slice(0, 7); } last = today(); render(); } }, 30000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden && !$('app').hidden) render(); });
 
+/* ---------- أسهمي والمحفظة التجريبية ---------- */
+const deals = () => { const [act, code] = sub().split('~'); return { side: act, code }; };
+const dealt = () => { const d = deals(); $('fcalc').innerHTML = FOLIO.calc(d.code, d.side, $('fq').value, $('fp').value); };
+const picks = () => { const x = $('coq'); $('cohits').innerHTML = STOCKS.hits(x.value, x.closest('.pick4').dataset.go); };
+function market(b, s) {
+  if (s.addstock) {
+    const c = STOCKS.made(s.addstock);
+    if (!c) return true;
+    if (data.stocks.some(o => o.id === c.code)) location.hash = 'stocks/' + c.code;
+    else db.doc('stocks/' + c.code).set(c).then(() => { if ($('coq')) $('coq').value = ''; if ($('cohits')) $('cohits').innerHTML = ''; toast(`انضافت ${c.name}`, () => db.doc('stocks/' + c.code).delete()); }, e => toast(why(e)));
+  } else if (s.watch || s.unwatch) {
+    const c = data.stocks.find(o => o.id === s.of), i = +(s.watch ?? s.unwatch);
+    if (!c?.watch?.[i]) return true;
+    if (s.unwatch) patch('stocks', c.id, { watch: c.watch.filter((_, n) => n !== i) }, 'انحذفت');
+    else quiet('stocks', c.id, { watch: c.watch.map((x, n) => n === i ? { ...x, done: !x.done } : x) });
+  } else if (s.px) paper('px', s.px, `<h3 id="pt" tabindex="-1" autofocus>آخر سعر</h3><p class="calm">اكتب السعر اللي تشوفه في تطبيق الأسهم. وإذا وصل إقفال جديد يتحدث لحاله.</p><label for="pxnew">السعر بالريال</label><input id="pxnew" type="text" inputmode="decimal" autocomplete="off" dir="ltr"><p class="err" id="pxerr" role="alert" hidden></p><div class="acts"><button type="button" class="go" data-paper="px">حفظ</button><button type="button" class="sq" data-paper="close">إلغاء</button></div>`);
+  else if (s.view4) { const c = data.stocks.find(o => o.id === s.view4); if (c) paper('view4', c.id, `<h3 id="pt" tabindex="-1" autofocus>رأيي في ${esc(c.name)}</h3><p class="calm">ينحفظ معه تاريخ اليوم والسعر، عشان ترجع له بعدين.</p><label for="vtext">وش رأيك؟ ومتى يتغير؟</label><textarea id="vtext" rows="5" maxlength="1500">${esc(c.view?.t || '')}</textarea><div class="acts"><button type="button" class="go" data-paper="view4">حفظ</button><button type="button" class="sq" data-paper="close">إلغاء</button></div>`); }
+  else if (s.stocknote) { const c = data.stocks.find(o => o.id === s.stocknote); if (c) add('note', { title: c.name }); }
+  else if (s.span) { PRICES.span(+s.span); render(); $('view').querySelector(`[data-span="${s.span}"]`)?.focus({ preventScroll: true }); }
+  else if (s.fstart) { FOLIO.set('pick', +s.fstart); render(); $('view').querySelector(`[data-fstart="${s.fstart}"]`)?.focus({ preventScroll: true }); }
+  else if (s.ftag || s.fright) { FOLIO.set(s.ftag ? 'tag' : 'right', s.ftag || s.fright); const was = b.getAttribute('aria-pressed') === 'true'; for (const x of b.parentElement.children) x.setAttribute('aria-pressed', x === b && !was); }
+  else if (b.id === 'fgo') { const round = Math.max(0, ...data.trades.map(t => t.round || 1)) + 1; (db ? Promise.resolve(true) : soon()).then(ok => ok ? quiet('prefs', 'folio', { start: FOLIO.start(), since: today(), round, t0: 0, days: {} }) : toast(NOTYET)); }
+  else if (b.id === 'fnew') patch('prefs', 'folio', { start: 0, t0: 0, days: {} }, 'خلصت هذي المحفظة، وقراراتك باقية في الدفتر');
+  else if (b.id === 'fundo') { const t = FOLIO.last(); if (t && db) { const v = bare('trades', t.id); drop('trades', t.id).then(() => toast('انحذفت آخر عملية', () => undrop('trades', t.id, v).catch(e => toast(why(e)))), e => toast(why(e))); } }
+  else if (s.fbuy || s.fsell) {
+    const side = s.fbuy ? 'buy' : 'sell', t = FOLIO.take(side, s.fbuy || s.fsell, { q: $('fq').value, p: $('fp').value, why: $('fwhy')?.value || '', exit: $('fexit')?.value || '', learn: $('flearn')?.value || '' });
+    if (typeof t === 'string') { $('ferr4').textContent = t; $('ferr4').hidden = false; return true; }
+    b.disabled = true;
+    db.collection('trades').doc().set(t).then(() => { FOLIO.clear(); location.hash = 'folio'; toast(side === 'buy' ? `شريت ${cash(t.q, 0)} سهم بفلوس وهمية` : 'انثبت البيع، وتلقاه في دفتر قراراتك'); }, e => { b.disabled = false; toast(why(e)); });
+  } else return false;
+  return true;
+}
+$('view').addEventListener('input', e => { const x = e.target; if (x.id === 'coq') picks(); else if (x.id === 'fq' || x.id === 'fp') { dealt(); $('ferr4').hidden = true; } });
+$('view').addEventListener('pointermove', probe);
+$('view').addEventListener('pointerdown', probe);
+// إقفال السوق يوصل للصندوق بعد كل إقفال: آخر الأسعار تنحفظ، وتاريخ الشركات اللي تهمك بس
+const isClose = doc => doc.type === 'notes' && /^mkt-/.test(doc.id);
+async function closing(docs) {
+  docs = docs.filter(d => !working.has(d.box));
+  if (!docs.length || !db) return;
+  docs.forEach(d => working.add(d.box));
+  const codes = new Set([...data.stocks.map(s => s.code), ...data.trades.map(t => t.code)]), old = id => bare('prefs', id);
+  let closes = old('closes'), h = old('px').h || {}, folio = old('folio'), marked = false;
+  if (!closes.date) closes = null;
+  for (const x of docs.map(d => { try { return readClose(JSON.parse(d.json)); } catch { return null; } }).filter(Boolean).sort((a, b) => a.date < b.date ? -1 : 1)) {
+    const n = afterClose(x, closes, h, codes), f = FOLIO.mark(x.date, x.tasi, table(x.px), folio);
+    closes = n.closes; h = n.h;
+    if (f) { folio = { ...folio, ...f }; marked = true; }
+  }
+  try {
+    if (closes) await db.doc('prefs/closes').set(closes);
+    if (Object.keys(h).length) await db.doc('prefs/px').set({ h });
+    if (marked) await db.doc('prefs/folio').set(folio);
+    await Promise.all(docs.map(d => db.doc('inbox/' + d.box).delete()));
+  } catch {} finally { docs.forEach(d => working.delete(d.box)); }
+}
+function typedPrice(code, v) {
+  const h = { ...(data.prefs.find(p => p.id === 'px')?.h || {}) };
+  h[code] = trim({ ...h[code], [today()]: v });
+  quiet('prefs', 'px', { h });
+}
+
 /* ---------- صندوق الإيميل ---------- */
 const working = new Set();
 let boxed = [];
 async function receive(docs) {
   boxed = docs;
   const wait = [];
+  closing(docs.filter(isClose));
   for (const doc of docs) {
+    if (isClose(doc)) continue;
     if (working.has(doc.box)) continue;
     const x = parse(doc), known = x && Object.hasOwn(PART, x.type);
     // وقفت هذا النوع من مزاياي؟ يبقى في الصندوق لين ترجعه
@@ -2890,7 +2973,7 @@ if (!oob && !DEMO) {
     try { render(); } catch (e) { console.error(e); }
   }
 }
-if (CHECK) import('./check.js?v=53');
+if (CHECK) import('./check.js?v=54');
 else {
   document.addEventListener('visibilitychange', () => refresh());
   addEventListener('pageshow', () => refresh());

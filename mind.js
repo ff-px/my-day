@@ -1,6 +1,6 @@
 // الخريطة الذهنية: الملاحظة تصير فروع تعدلها. تنبني على جهازك من كلامك نفسه، وتنحفظ داخل الملاحظة في mind: { t, kids: [{ t, kids: [نص] }] }.
 // الترتيب الأحسن من كلاود: رسالة جاهزة، ورده يرجع بنفس الشكل اللي يقراه grow.
-import { norm } from './search.js?v=53';
+import { norm } from './search.js?v=54';
 
 const LONG = 80, BRANCHES = 24, KIDS = 24;
 const clip = s => s.length > LONG ? s.slice(0, LONG - 1).replace(/\s+\S*$/, '') + '…' : s;

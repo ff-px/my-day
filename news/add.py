@@ -115,7 +115,13 @@ def main():
     lists[half] = sorted([{"d": today, "n": sum(n.values()), "top": first["title"]}, *[x for x in lists[half] if x["d"] != today]], key=lambda x: x["d"], reverse=True)
     rows = [f'"{k}": [\n' + ",\n".join(json.dumps(x, ensure_ascii=False) for x in lists[k]) + "\n]" for k in ("days", "pm")]
     index.write_text("{" + ",\n".join(rows) + "}\n", encoding="utf-8")
-    git("add", "news")
+    # الذهب وبرنت والمواعيد تتحدث مع كل ملخص. لو ما وصلت، الأخبار تنتشر بدونها
+    try:
+        r = subprocess.run([sys.executable, "-I", str(HERE.parent / "market" / "pull.py")], capture_output=True, text=True, timeout=150)
+        print(r.stdout.strip() or r.stderr.strip()[-300:])
+    except Exception as e:
+        print("أرقام السوق ما تحدثت:", type(e).__name__)
+    git("add", "news", "market")
     git("commit", "-m", f"أخبار {name}: {n['saudi']} و{n['world']} و{n['invest']}\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>")
     for left in (2, 1, 0):
         try:

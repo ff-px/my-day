@@ -1,6 +1,6 @@
 // شكل المكتب: شريط الجوال، والأدراج (القائمة) وملصقاتها، وأول صفحة "اليوم": أيامك، وبطاقة أقرب شي، وأوراق يومك.
 // كل دالة ترجع نص بس. الضغط والحفظ في app.js، والأدوات المشتركة تجي في k.
-import { D, DAYS, MON, plus, diff, today, nowTime, t12, dlong, dshort, days, away, mins } from './days.js?v=53';
+import { D, DAYS, MON, plus, diff, today, nowTime, t12, dlong, dshort, days, away, mins } from './days.js?v=54';
 
 /* ---------- الملصقات ---------- */
 // ألوانها ثابتة في الفاتح والداكن. كل ملصق مرسوم مرتين: قصة الورق البيضاء تحت، والرسمة فوقها
@@ -35,6 +35,9 @@ const STICK = {
   mind: line('M24 24L10 11M24 24L39 13M24 24L9 36M24 24L38 37', P, 3) + ball(10, 11, 6.5, A) + ball(39, 13, 6.5, G) + ball(9, 36, 6.5, K2) + ball(38, 37, 6.5, A2) + ball(24, 24, 9.5, P) + ball(24, 24, 3.6, C),
   tour: ball(24, 24, 20, P) + ball(24, 24, 14.5, C) + path('M33 15l-5.5 12.5L15 33l5.5-12.5z', A) + ball(24, 24, 2.6, P),
   mic: rect(16, 4, 16, 26, 8, P) + line('M9 22a15 15 0 0 0 30 0M24 37v6M16 43.5h16', A, 4),
+  stocks: rect(4, 5, 40, 38, 5, C) + rect(10, 27, 6, 11, 1.5, K2) + rect(20, 21, 6, 17, 1.5, G) + rect(30, 15, 6, 23, 1.5, P) + line('M9 21l9-7 7 4 12-10', A, 3.6) + path('M33 5.5h7v7z', A),
+  folio: path('M17 13V9a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v4h-4V10h-6v3z', P2) + rect(4, 13, 40, 29, 5, P) + rect(4, 24, 40, 4, 0, K2) + ball(24, 26, 7.5, A) + ball(24, 26, 3.4, C),
+  gold: path('M14 9h20l4 11H10z', A) + path('M5 24h17l4 14H1z', A2) + path('M27 24h17l4 14H31z', A) + line('M17 13h13', C, 2.6),
   loan: rect(8, 4, 32, 40, 4, K2) + rect(13, 9, 22, 9, 2, C) + [0, 1, 2].map(i => rect(13 + i * 8, 22, 6, 6, 1.5, P) + rect(13 + i * 8, 31, 6, 6, 1.5, i === 2 ? A : P)).join(''),
   words: `<g transform="rotate(-9 24 24)">${rect(5, 10, 27, 31, 4, K2)}</g>` + rect(15, 6, 28, 33, 4, A) + line('M22 29l7-16 7 16M24.5 24h9', P, 3.4),
   versus: rect(4, 8, 18, 33, 4, P) + rect(26, 8, 18, 33, 4, A) + line('M9 16h8M9 22h5', C, 3) + line('M31 16h8M31 22h5', P, 3) + rect(9, 30, 8, 7, 1.5, K2) + rect(31, 27, 8, 10, 1.5, P),
@@ -74,7 +77,7 @@ export default function desk(k) {
     const t = today(), size = l => l.length || '';
     if (id === 'exams') { const x = nextExams()[0], n = x && diff(t, x.date); return !x ? '' : n < 2 ? away(n) : days(n); }
     if (id === 'habits') return data.habits.length ? `${data.habits.filter(h => h.done?.includes(t)).length}/${data.habits.length}` : '';
-    return size({ tasks: PG.todayTodos(), projects: active(), week: classesOn(D(t).getDay()) }[id] || (['ideas', 'notes', 'links', 'logs', 'people'].includes(id) ? data[id] : ''));
+    return size({ tasks: PG.todayTodos(), projects: active(), week: classesOn(D(t).getDay()) }[id] || (['ideas', 'notes', 'links', 'logs', 'people', 'stocks'].includes(id) ? data[id] : ''));
   };
   const cell = (art, numbers) => ([id, name]) => link(id, `${art(id)}<span><span>${name}</span>${count(id) || (numbers && num(id) !== '' ? `<b>${num(id)}</b>` : '')}</span>`);
   // درج كل أقسامه مخفية ما يطلع

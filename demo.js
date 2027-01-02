@@ -3,6 +3,10 @@
 const ago = n => new Date(Date.now() + n * 864e5);
 const day = n => { const d = ago(n), p = x => String(x).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`; };
 const at = n => ago(n).toISOString();
+// آخر أيام السوق، من غير الجمعة والسبت. open(0) أقربها
+const OPEN = [];
+for (let n = -1; OPEN.length < 10; n--) if (ago(n).getDay() < 5) OPEN.push(day(n));
+const open = i => OPEN[i];
 const FILE = 'https://drive.google.com/demo/';
 const NEXT = day(ago(0).getHours() < 5 ? 0 : 1); // الصباح الجاي
 
@@ -64,6 +68,16 @@ const cell = {
     't-variance': { term: 'variance', gap: 3, due: day(-1), at: day(-4), created: at(-10) },
     w1: { en: 'Purchase order', ar: 'أمر شراء', note: 'ورقة رسمية تطلب فيها بضاعة من المورد قبل الفاتورة.', line: 'Please send the *purchase order* today.', created: at(-2) }
   },
+  // شركات مو موجودة، عشان ما نكتب أسعار غلط لشركات حقيقية
+  stocks: {
+    '0101': { code: '0101', name: 'مثال للطاقة', sector: 'الطاقة', why: 'أتابع كيف تتأثر بسعر النفط.', watch: [{ t: 'سعر برنت فوق 80', done: true }, { t: 'نتائج الربع الرابع', done: false }], view: { t: 'توزيعاتها ثابتة، بس ربحها مربوط بالنفط. أغير رأيي إذا نزلت التوزيعات.', at: day(-12), px: 27.1 }, created: at(-30) },
+    '0102': { code: '0102', name: 'مثال للألبان', sector: 'إنتاج الأغذية', why: 'شركة أعرف منتجاتها.', watch: [], created: at(-20) }
+  },
+  trades: {
+    x1: { code: '0101', name: 'مثال للطاقة', side: 'buy', q: 1000, p: 27.4, tag: 'read', why: 'توزيعاتها ثابتة وديونها قليلة.', exit: 'إذا نزلت توزيعاتها', at: day(-9), round: 1, created: at(-9) },
+    x2: { code: '0103', name: 'مثال للتجزئة', side: 'buy', q: 300, p: 41, tag: 'crowd', why: 'الكل يتكلم عنها.', exit: '', at: day(-8), round: 1, created: at(-8) },
+    x3: { code: '0103', name: 'مثال للتجزئة', side: 'sell', q: 300, p: 38.2, tag: 'crowd', right: 'no', learn: 'ما أشتري لأن الناس تشتري.', at: day(-3), round: 1, created: at(-3) }
+  },
   loans: { o1: { title: 'عرض السيارة', price: '100000', down: '20000', years: '3', rate: '4', kind: 'flat', created: at(-3) } },
   certs: {
     c1: { title: 'النمذجة المالية', org: 'معهد المثال', date: day(-240), until: '', no: '', url: '' },
@@ -94,12 +108,17 @@ const cell = {
     ['ساعدت في جرد المستودع', '', 7]
   ].map(([did, learned, hours], i) => ['w' + i, { date: day(-1 - i - (i > 1 ? 2 : 0)), hours, dept: 'العمليات', did, learned }])),
   prefs: {
+    closes: { date: open(1), tasi: 9741, px: '0101:27.9;0102:47.35;0103:37.9', was: { date: open(2), tasi: 9735, px: '0101:27.6;0102:47.1;0103:38' } },
+    px: { h: { '0101': Object.fromEntries([27.1, 27.35, 27.4, 27.2, 27.05, 27.3, 27.6, 27.9].map((v, i) => [open(8 - i), v])) } },
+    folio: { start: 100000, since: open(7), round: 1, t0: 9650, days: Object.fromEntries([[99900, 9650], [99600, 9688], [99450, 9671], [99300, 9702], [99100, 9690], [99420, 9735], [99780, 9741]].map(([v, t], i) => [open(7 - i), { v, t }])) },
     roads: { on: true, home: [24.8, 46.62] },
     night: { plans: [{ day: NEXT, wake: '06:45', first: { key: 't5', t: 'أراجع نقاط العرض' }, pack: [{ t: 'ملف العرض', done: true }, { t: 'شاحن اللابتوب', done: false }, { t: 'أطبع الاستبيان', done: false }] }] }
   },
   // بند من محادثة كلاود ينتظر الموافقة
   inbox: {
-    b1: { type: 'events', id: 't-demo', json: JSON.stringify({ title: 'عرض المشروع النهائي', date: day(12), time: '17:00', place: 'القاعة 4', project: 'p1', src: 'chat', received: at(0) }) }
+    b1: { type: 'events', id: 't-demo', json: JSON.stringify({ title: 'عرض المشروع النهائي', date: day(12), time: '17:00', place: 'القاعة 4', project: 'p1', src: 'chat', received: at(0) }) },
+    // إقفال آخر يوم، يدخل لحاله
+    b2: { type: 'notes', id: 'mkt-' + open(0), json: JSON.stringify({ date: open(0), tasi: 9782, px: '0101:28.12;0102:46.9;0103:37.5', received: at(0) }) }
   }
 };
 
