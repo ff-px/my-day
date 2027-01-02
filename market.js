@@ -1,7 +1,7 @@
 // أرقام السوق اللي تشترك فيها أسهمي والمحفظة التجريبية والذهب والنفط: الملفات العامة من market/، وإقفال الأسهم من حسابك.
 // إقفال الأسهم يوصل لصندوق حسابك بعد كل إقفال (notes باسم mkt-التاريخ)، وينحفظ في prefs/closes و prefs/px. ما ينكتب في الملفات العامة.
-import { diff, today, MON, dshort, DAYS, D } from './days.js?v=54';
-import { norm } from './search.js?v=54';
+import { diff, today, MON, dshort, DAYS, D } from './days.js?v=55';
+import { norm } from './search.js?v=55';
 
 /* ---------- الملفات العامة ---------- */
 const files = {}, asked = {};
@@ -41,14 +41,15 @@ export function quote(code, prefs) {
 
 /* ---------- المواعيد ---------- */
 // مهلة هيئة السوق: 30 يوم بعد كل ربع، و3 أشهر بعد السنة
-const NEXT = { 'الأول': ['الربع الثاني', 0, '07-30'], 'الثاني': ['الربع الثالث', 0, '10-30'], 'الثالث': ['السنة كاملة', 1, '03-31'], 'الرابع': ['الربع الأول', 1, '04-30'] };
+// بعد كل ربع: [اللي بعده، سنته، سنة المهلة، المهلة]
+const NEXT = { 'الأول': ['الربع الثاني', 0, 0, '07-30'], 'الثاني': ['الربع الثالث', 0, 0, '10-30'], 'الثالث': ['الربع الرابع', 0, 1, '03-31'], 'الرابع': ['الربع الأول', 1, 1, '04-30'] };
 export function nextResult(code, d, now = today()) {
   const sure = d?.ev?.find(x => x.k === 'res' && x.c === code && x.d >= now);
   if (sure) return { d: sure.d, sure: true, per: sure.per || '' };
   const r = d?.res?.find(x => x[0] === code), m = r && /^الربع (\S+) (\d{4})$/.exec(r[2]), n = m && NEXT[m[1]];
   if (!n) return null;
-  const day = `${+m[2] + n[1]}-${n[2]}`;
-  return day >= now ? { d: day, sure: false, per: `${n[0]} ${n[1] && m[1] === 'الثالث' ? m[2] : +m[2] + n[1]}` } : null;
+  const day = `${+m[2] + n[2]}-${n[3]}`;
+  return day >= now ? { d: day, sure: false, per: `${n[0]} ${+m[2] + n[1]}` } : null;
 }
 export const lastResult = (code, d) => { const r = d?.res?.find(x => x[0] === code); return r ? { at: r[1], per: r[2], was: r[3], now: r[4] } : null; };
 

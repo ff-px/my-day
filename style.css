@@ -1462,3 +1462,62 @@ li.at>:first-child{flex:1;min-width:0}
 .lc circle.s1{fill:var(--mark)}
 .lc circle.s2{fill:var(--c2)}
 .lc output{display:flex;flex-wrap:wrap;gap:2px 14px;min-height:1.7em;margin-top:4px;font-size:calc(15px*var(--z))}
+
+/* مواعيد الشركات، وقصة شركة، وفعاليات مدينتك */
+.top4{margin:0 0 14px}
+.left4{flex:none;display:grid;justify-items:center;min-width:44px;color:var(--mark)}
+.left4.soft{color:var(--soft)}
+.left4 b{font:700 calc(24px*var(--z))/1.15 var(--title)}
+.dues span>.tag{display:block;width:fit-content;margin-top:3px}
+.dues a>.tag:first-child{flex:none;min-width:52px;text-align:center}
+.bar4{margin-top:12px}
+.bar4 p{display:flex;align-items:center;gap:10px;margin:3px 0 0}
+.bar4 i{height:18px;border-radius:4px 0 0 4px;background:var(--mark)}
+.bar4 .b0{background:var(--ring)}
+.bar4 .b2{background:var(--c2)}
+.bar4 b{font-variant-numeric:tabular-nums}
+.diff4{display:flex;justify-content:space-between;gap:12px;margin:14px 0 0;padding-top:12px;border-top:1px solid var(--line)}
+.why4 .acts{margin-top:10px}
+.why4 .inline{margin:10px 0 8px}
+.why4 .inline label{margin:0}
+.why4 .inline input{min-width:0;background:var(--field);box-shadow:none}
+.lgd.divk{justify-content:flex-start;margin:0 0 10px}
+.divk i{background:none;box-shadow:inset 0 0 0 2.5px var(--mark)}
+.divk span+span i{background:var(--ok);box-shadow:none}
+.divs4{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;max-width:620px;margin-bottom:18px;text-align:center}
+.divs4 b{padding-bottom:4px;font-weight:400;font-size:calc(13px*var(--z));color:var(--soft)}
+.divs4 span{display:grid;place-items:center;min-height:46px;border-radius:12px;background:var(--panel);font-variant-numeric:tabular-nums}
+.divs4 .out{background:none;color:var(--soft)}
+.divs4 .pay{background:var(--ok);color:var(--onok);font-weight:700}
+.divs4 .ex{box-shadow:inset 0 0 0 2.5px var(--mark);font-weight:700}
+.divs4 .own{font-weight:800;text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:2.5px}
+.divs4 .now{outline:1.5px dashed var(--soft);outline-offset:-5px}
+.bell4{display:flex;align-items:center;gap:12px;max-width:760px;margin-bottom:12px}
+.tl4{list-style:none;margin:4px 0 0;padding:0}
+.tl4 li{position:relative;padding:0 26px 18px 0;border:0}
+.tl4 li:last-child{padding-bottom:0}
+.tl4 li::before{content:"";position:absolute;inset-inline-start:0;top:.45em;width:13px;height:13px;border-radius:50%;box-shadow:inset 0 0 0 2.5px var(--soft)}
+.tl4 .on::before{background:var(--mark);box-shadow:none}
+.tl4 li:not(:last-child)::after{content:"";position:absolute;inset-inline-start:5.5px;top:calc(.45em + 18px);bottom:-2px;width:2px;background:var(--line)}
+.tl4 b{display:block;font-family:var(--title);color:var(--mark)}
+.tale{max-width:760px;margin-bottom:14px;padding:0;overflow:hidden}
+.tale>div{padding:14px 18px 18px}
+.tale h2{margin:8px 0 4px;font-size:calc(24px*var(--z));line-height:1.45}
+.tale p{margin:0}
+.tale .scene4{display:block;width:100%;height:auto;max-height:300px;stroke:none;fill:none}
+.lesson4{max-width:760px;margin-bottom:14px;background:var(--d3);color:var(--on3)}
+.lesson4>svg{width:28px;height:28px}
+.lesson4 h3{margin:4px 0 6px;font-size:calc(20px*var(--z));line-height:1.5}
+.lesson4 p,.box4>p{margin:6px 0 0;line-height:1.75}
+.outs{list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:12px;max-width:760px;margin:0 0 18px;padding:0}
+.outs li{border:0!important}
+.out4{display:flex;align-items:center;gap:14px;height:100%;color:inherit;text-decoration:none}
+.out4 i{flex:none;display:grid;place-items:center;width:62px;height:62px;border-radius:16px;background:var(--d4);color:var(--on4)}
+.out4 i svg{width:30px;height:30px}
+.out4 .k-show{background:var(--d3);color:var(--on3)}
+.out4 .k-food{background:var(--d2);color:var(--on2)}
+.out4 .k-sport{background:var(--d1);color:var(--on1)}
+.out4 strong{display:block;font:700 calc(17px*var(--z))/1.45 var(--title)}
+.out4 small{display:block}
+.out4 .tag{margin-top:5px}
+.box4 h2{margin:8px 0 0;font-size:calc(23px*var(--z));line-height:1.45}

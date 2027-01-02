@@ -1,39 +1,42 @@
 import config from './config.js?v=4';
-import { onUser, enter, reset, leave, resetEmail, setPass, dbFor, saving, passed, verify, forget, remind, stays, onFail, login, revoke, lastCopy, keepCopy, wipe } from './store.js?v=54';
-import { DAYS, MON, pad, iso, D, plus, diff, today, nowTime, minute, t12, span, dlong, dshort, days, away, weekStart, REP, repeats, inWeeks, occurs, times, repText, mins, clockOf, slot, clash, free, spread } from './days.js?v=54';
-import { norm, wordsOf, score, paint } from './search.js?v=54';
-import pages from './pages.js?v=54';
-import desk, { stickers, stick } from './desk.js?v=54';
-import night, { nextDay, sort, as } from './night.js?v=54';
-import { stock, trial, pin, current, tidy } from './update.js?v=54';
-import { merge, parse, needsOk } from './inbox.js?v=54';
-import { read } from './sentence.js?v=54';
-import { ratios, num } from './ratios.js?v=54';
-import { rewriteText, deckText, cvText, storyText, readRewrite } from './training.js?v=54';
-import { pack, unpack } from './backup.js?v=54';
-import { nudgeText, postDraft, postPrompt, finished, prepText, readPoints, askLink, askFits } from './words.js?v=54';
-import { islamic, matches, newsPrompt, isNews } from './occasions.js?v=54';
-import news, { load as loadNews, pings } from './news.js?v=54';
-import * as M from './music.js?v=54';
-import { plan, rides, agenda, SPAN, works, address, unplug } from './alerts.js?v=54';
-import { readMap, spotIn, way, hudhud, twin } from './maps.js?v=54';
-import features, { shown as allowed, flip as flipped, count as running, nameOf as featureName, setDemo, TOTAL } from './features.js?v=54';
-import pictures, { shrink, fileOf, listOf as picsOf, LIMIT } from './pics.js?v=54';
-import freshPage from './fresh.js?v=54';
-import offPage, { offdays } from './offdays.js?v=54';
-import certPage from './certs.js?v=54';
-import lingo from './lingo.js?v=54';
-import loanPage from './loan.js?v=54';
-import versusPage from './versus.js?v=54';
-import placePage, { guess } from './places.js?v=54';
-import voice from './voice.js?v=54';
-import mindMap, { grow, worth, mindText, paint as paintMind } from './mind.js?v=54';
-import weekFile from './weekpdf.js?v=54';
-import tour from './tour.js?v=54';
-import stocksPage from './stocks.js?v=54';
-import folioPage, { int } from './folio.js?v=54';
-import pricePage, { isPrice } from './prices.js?v=54';
-import { readClose, afterClose, trim, table, probe, cash } from './market.js?v=54';
+import { onUser, enter, reset, leave, resetEmail, setPass, dbFor, saving, passed, verify, forget, remind, stays, onFail, login, revoke, lastCopy, keepCopy, wipe } from './store.js?v=55';
+import { DAYS, MON, pad, iso, D, plus, diff, today, nowTime, minute, t12, span, dlong, dshort, days, away, weekStart, REP, repeats, inWeeks, occurs, times, repText, mins, clockOf, slot, clash, free, spread } from './days.js?v=55';
+import { norm, wordsOf, score, paint } from './search.js?v=55';
+import pages from './pages.js?v=55';
+import desk, { stickers, stick } from './desk.js?v=55';
+import night, { nextDay, sort, as } from './night.js?v=55';
+import { stock, trial, pin, current, tidy } from './update.js?v=55';
+import { merge, parse, needsOk } from './inbox.js?v=55';
+import { read } from './sentence.js?v=55';
+import { ratios, num } from './ratios.js?v=55';
+import { rewriteText, deckText, cvText, storyText, readRewrite } from './training.js?v=55';
+import { pack, unpack } from './backup.js?v=55';
+import { nudgeText, postDraft, postPrompt, finished, prepText, readPoints, askLink, askFits } from './words.js?v=55';
+import { islamic, matches, newsPrompt, isNews } from './occasions.js?v=55';
+import news, { load as loadNews, pings } from './news.js?v=55';
+import * as M from './music.js?v=55';
+import { plan, rides, agenda, SPAN, works, address, unplug } from './alerts.js?v=55';
+import { readMap, spotIn, way, hudhud, twin } from './maps.js?v=55';
+import features, { shown as allowed, flip as flipped, count as running, nameOf as featureName, setDemo, TOTAL } from './features.js?v=55';
+import pictures, { shrink, fileOf, listOf as picsOf, LIMIT } from './pics.js?v=55';
+import freshPage from './fresh.js?v=55';
+import offPage, { offdays } from './offdays.js?v=55';
+import certPage from './certs.js?v=55';
+import lingo from './lingo.js?v=55';
+import loanPage from './loan.js?v=55';
+import versusPage from './versus.js?v=55';
+import placePage, { guess } from './places.js?v=55';
+import voice from './voice.js?v=55';
+import mindMap, { grow, worth, mindText, paint as paintMind } from './mind.js?v=55';
+import weekFile from './weekpdf.js?v=55';
+import tour from './tour.js?v=55';
+import stocksPage from './stocks.js?v=55';
+import folioPage, { int } from './folio.js?v=55';
+import pricePage, { isPrice } from './prices.js?v=55';
+import duesPage from './dues.js?v=55';
+import storyPage from './story.js?v=55';
+import outingPage from './outing.js?v=55';
+import { readClose, afterClose, trim, table, probe, cash } from './market.js?v=55';
 
 const VERSION = Number(new URL(import.meta.url).searchParams.get('v'));
 const $ = id => document.getElementById(id);
@@ -43,9 +46,9 @@ const CHECK = DEMO && parent !== window && new URLSearchParams(location.search).
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 
 /* ---------- الثوابت ---------- */
-const TABS = [['today', 'اليوم'], ['calendar', 'التقويم'], ['agenda', 'المواعيد'], ['replies', 'الردود'], ['tasks', 'المهام'], ['projects', 'المشاريع'], ['ideas', 'الأفكار'], ['notes', 'الملاحظات'], ['links', 'الروابط'], ['exams', 'الاختبارات'], ['week', 'الجدول'], ['logs', 'سجل التدريب'], ['certs', 'شهاداتي'], ['words', 'كلمات الشغل'], ['loan', 'حاسبة التمويل'], ['stocks', 'أسهمي'], ['folio', 'المحفظة التجريبية'], ['habits', 'العادات'], ['night', 'قبل النوم'], ['music', 'الأغاني'], ['news', 'الأخبار'], ['people', 'الأشخاص'], ['places', 'أماكني'], ['review', 'مراجعة الأسبوع'], ['fresh', 'جديد يومي'], ['prefs', 'الإعدادات']];
+const TABS = [['today', 'اليوم'], ['calendar', 'التقويم'], ['agenda', 'المواعيد'], ['replies', 'الردود'], ['tasks', 'المهام'], ['projects', 'المشاريع'], ['ideas', 'الأفكار'], ['notes', 'الملاحظات'], ['links', 'الروابط'], ['exams', 'الاختبارات'], ['week', 'الجدول'], ['logs', 'سجل التدريب'], ['certs', 'شهاداتي'], ['words', 'كلمات الشغل'], ['loan', 'حاسبة التمويل'], ['stocks', 'أسهمي'], ['folio', 'المحفظة التجريبية'], ['story', 'قصة شركة'], ['habits', 'العادات'], ['night', 'قبل النوم'], ['music', 'الأغاني'], ['news', 'الأخبار'], ['people', 'الأشخاص'], ['places', 'أماكني'], ['outing', 'فعاليات'], ['review', 'مراجعة الأسبوع'], ['fresh', 'جديد يومي'], ['prefs', 'الإعدادات']];
 // يومك فوق، والباقي في الأدراج
-const DRAWERS = [['شغلي', ['tasks', 'projects', 'ideas', 'notes', 'links']], ['الدراسة والتدريب', ['exams', 'week', 'logs', 'certs']], ['متابعتي', ['habits', 'night', 'music', 'news', 'people', 'places', 'review', 'fresh', 'prefs']], ['المالية والسوق', ['stocks', 'folio', 'loan', 'words']]];
+const DRAWERS = [['شغلي', ['tasks', 'projects', 'ideas', 'notes', 'links']], ['الدراسة والتدريب', ['exams', 'week', 'logs', 'certs']], ['متابعتي', ['habits', 'night', 'music', 'news', 'people', 'places', 'outing', 'review', 'fresh', 'prefs']], ['المالية والسوق', ['stocks', 'folio', 'story', 'loan', 'words']]];
 const KIND = { appt: 'موعد', exam: 'اختبار', other: 'شخصي' };
 const FIXED = { islam: ['مناسبة إسلامية', 'c-green'], match: ['مباراة', 'c-amber'], off: ['إجازة رسمية', 'c-green'] }; // يجيبها الموقع لحاله، وما تتعدل
 const TYPES = { appt: 'موعد', task: 'مهمة', exam: 'اختبار', other: 'مناسبة شخصية', cls: 'حصة بالجدول', note: 'ملاحظة', link: 'رابط', person: 'شخص', reply: 'تذكير بالرد', wait: 'أنتظر ردهم', habit: 'عادة', log: 'يوم تدريب', project: 'مشروع', file: 'ملف', idea: 'فكرة', company: 'بطاقة شركة', cat: 'تصنيف', song: 'أغنية', mix: 'بلاي ليست', cert: 'شهادة', place: 'مكان', word: 'كلمة', loan: 'عرض تمويل', stock: 'شركة تتابعها' };
@@ -101,7 +104,7 @@ const FORM = {
   cert: [['title', 'اسم الشهادة', 'text', 1], ['org', 'من أي جهة', 'text'], ['date', 'تاريخها', 'date'], ['until', 'تنتهي، وخلها فاضية إذا ما تنتهي', 'date'], ['pics', 'صورتها', 'pics'], ['no', 'رقمها', 'text'], ['url', 'رابط التحقق منها', 'url'], ['remind', 'نبهني قبل ما تنتهي بـ 30 يوم', 'chk']],
   word: [['en', 'الكلمة بالإنجليزي', 'text', 1], ['ar', 'معناها', 'text', 1], ['note', 'شرحها', 'area'], ['line', 'جملة فيها', 'text']],
   loan: [['title', 'سمّه عشان تعرفه، مثل اسم البنك', 'text', 1], ['price', 'السعر', 'money', 1], ['down', 'الدفعة الأولى', 'money'], ['years', 'كم سنة', 'money', 1], ['rate', 'النسبة %', 'money', 1], ['kind', 'نوع النسبة', { flat: 'ثابتة', less: 'متناقصة' }]],
-  stock: [['why', 'ليش تهمك هذي الشركة؟', 'area']],
+  stock: [['why', 'ليش تهمك هذي الشركة؟', 'area'], ['shares', 'كم سهم عندك منها؟ (اختياري)', 'number']],
   place: [['title', 'اسم المكان', 'text', 1], MAPF, ['group', 'وش نوعه', { food: 'قهوة ومطاعم', study: 'دراسة', work: 'شغل', sport: 'رياضة', fun: 'طلعات', other: 'ثاني' }], ['want', 'ناوي أجربه، ما رحت له للحين', 'chk'], ['note', 'ملاحظتك عنه', 'area']],
   cat: [['name', 'اسم التصنيف', 'text', 1], ['color', 'اللون', 'color']],
   report: [['name', 'اسمك', 'text', 1], ['org', 'جهة التدريب', 'text', 1], ['dept', 'القسم', 'text'], ['boss', 'المشرف', 'text'], ['style', 'وش يطلع في التقرير', { mine: 'كلامي مثل ما كتبته', formal: 'الصياغة الرسمية' }]],
@@ -111,6 +114,12 @@ const ICON = {
   words: 'M4 6.5h9M8.5 4v2.5M11.5 6.5c-.8 4-3.5 7-7 8.5M6 9.5c1.5 3 4 4.8 6.5 5.5M12.5 20l4-9.5 4 9.5M14 16.8h5',
   loan: 'M6 3.5h12v17H6zM9 7h6M9 11.5h.01M12 11.5h.01M15 11.5h.01M9 14.5h.01M12 14.5h.01M15 14.5h.01M9 17.5h.01M12 17.5h.01M15 17.5h.01',
   check: 'M5 12.5l4.5 4.5L19 7.5',
+  alarm: 'M12 6.5a7 7 0 1 0 0 14 7 7 0 0 0 0-14M12 10v3.8l2.5 1.6M4 6.5l3-2.5M20 6.5l-3-2.5',
+  star: 'M12 4l2.5 5.2 5.7.7-4.2 3.9 1.1 5.6L12 16.6l-5.1 2.8L8 13.8 3.8 9.9l5.7-.7z',
+  story: 'M12 7c-2.5-1.8-5.5-2-8.5-1.5v12.7c3-.5 6-.3 8.5 1.5 2.5-1.8 5.5-2 8.5-1.5V5.500c-3-.5-6-.3-8.500 1.500M12 7v12.500',
+  hall: 'M4 20V9.5L12 4l8 5.500V20M2.500 20h19M9.500 20v-6h5v6M8 10.500h8',
+  basket: 'M4 10h16l-1.800 9.500H5.800zM8 10l3-5.500M16 10l-3-5.500M10 13v3.500M14 13v3.500',
+  outing: 'M3.500 7.500h17v3a1.800 1.800 0 0 0 0 3.500v3h-17v-3a1.800 1.800 0 0 0 0-3.500zM14.500 7.500v2M14.500 11.500v2M14.500 15.500v1.500',
   stocks: 'M4 19.5h16M6.5 16v-4M11 16V8M15.5 16v-6M20 16V5M4.5 7.5l4-3 3 2 4-3.5',
   folio: 'M4 8h16v11H4zM9 8V5h6v3M4 12.5h16M12 11.2v2.6',
   sound: 'M4 9.5v5h3.5l4.5 4v-13l-4.5 4zM15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11',
@@ -179,7 +188,7 @@ const isOn = id => allowed(data.prefs, id);
 const OWNER = { tasks: 'tasks', projects: 'projects', files: 'files', companies: 'firms', ideas: 'ideas', notes: 'notes', links: 'links', classes: 'week', logs: 'logs', habits: 'habits', songs: 'music', mixes: 'music', people: 'people', replies: 'replies', cats: 'cats', certs: 'certs', places: 'places', words: 'words', loans: 'loan', stocks: 'stocks', trades: 'folio' };
 const live = c => !OWNER[c] || isOn(OWNER[c]) ? data[c] : [];
 // القسم أو نوع الإضافة يتبع أي ميزة
-const PAGE_OF = { meet: 'meet', replies: 'replies', tasks: 'tasks', projects: 'projects', ideas: 'ideas', notes: 'notes', links: 'links', exams: 'exams', week: 'week', logs: 'logs', habits: 'habits', night: 'night', music: 'music', news: 'news', people: 'people', review: 'review', fresh: 'fresh', certs: 'certs', places: 'places', words: 'words', loan: 'loan', versus: 'versus', stocks: 'stocks', folio: 'folio' };
+const PAGE_OF = { meet: 'meet', replies: 'replies', tasks: 'tasks', projects: 'projects', ideas: 'ideas', notes: 'notes', links: 'links', exams: 'exams', week: 'week', logs: 'logs', habits: 'habits', night: 'night', music: 'music', news: 'news', people: 'people', review: 'review', fresh: 'fresh', certs: 'certs', places: 'places', words: 'words', loan: 'loan', versus: 'versus', stocks: 'stocks', folio: 'folio', story: 'story', outing: 'outing' };
 const views = () => [['month', 'شهر'], ['hours', 'بالساعات'], ['off', 'الإجازات']].filter(x => isOn(x[0]));
 const pageOn = t => t === 'calendar' ? views().length > 0 : !PAGE_OF[t] || isOn(PAGE_OF[t]);
 const tabsOn = () => TABS.filter(x => pageOn(x[0]));
@@ -455,7 +464,12 @@ if (DEMO) LOAN.load({ price: 100000, down: 20000, years: 5, rate: 4, kind: 'flat
 // مصطلح اليوم ينحفظ أول ما ينعرض، عشان ما يتغير ولا يتكرر
 function meetTerm() { const v = db && LINGO.see(); if (v) setTimeout(() => LINGO.see() && quiet('prefs', 'terms', v)); }
 const MIND = mindMap({ esc, icon });
-const STOCKS = stocksPage({ data, live, isOn, esc, icon, stick, btn, join, draw: () => { draw(); if ($('coq')?.value) picks(); }, stories: () => isOn('news') ? NEWS.stories() : [] });
+const TALE = storyPage({ data, esc, icon, draw: () => draw() });
+const OUT = outingPage({ data, esc, icon, draw: () => draw(), eventsOn, classesOn, clashes: v => clash(v, taken4(v.date)), canAdd });
+const DUES = {};
+const STOCKS = stocksPage({ demo: DEMO, more: DUES, data, live, isOn, esc, icon, stick, btn, join, draw: () => { draw(); if ($('coq')?.value) picks(); }, stories: () => isOn('news') ? NEWS.stories() : [] });
+Object.assign(DUES, duesPage({ data, live, isOn, esc, icon, S: STOCKS }));
+DUES.told(() => !!alerts().on);
 const FOLIO = folioPage({ data, esc, icon, stick, S: STOCKS });
 const PRICES = pricePage({ esc, icon, draw: () => draw(), stories: () => NEWS.stories() });
 const SHEET = weekFile({ live, isOn, esc, icon, eventsOn, classesOn, todos: PG.todos, kindOf, apple: () => isApple() });
@@ -584,6 +598,8 @@ ${isOn('formal') && list.some(l => l.formal) ? `<div class="kinds switch" role="
   loan: () => LOAN.page(),
   stocks: id => STOCKS.page(id),
   folio: id => FOLIO.page(id),
+  story: id => TALE.page(id),
+  outing: id => OUT.page(id),
   versus: id => VS.page(id),
   certs: id => CERTS.page(id),
   places: id => SPOTS.page(id),
@@ -771,7 +787,7 @@ ${box('خل كلاود يجهزك', `<p class="calm">ينسخ كل اللي في
 ${p ? box('المشروع', `<div class="cards">${projectCard(p)}</div>`) : ''}${notes.length || ideas.length ? box('ملاحظات وأفكار لها علاقة', `<div class="cards">${notes.map(noteCard).join('')}${ideas.map(i => `<article class="card"><small>فكرة</small><p>${rich(i.body)}</p></article>`).join('')}</div>`) : ''}</div></div>`;
 }
 
-const HIDE = new Set(['id', 'mind', 'ids', 'url', 'received', 'cat', 'done', 'doneAt', 'color', 'src', 'project', 'folder', 'versions', 'steps', 'state', 'updated', 'created', 'think', 'verdict', 'formal', 'plan0', 'post', 'nudged', 'points', 'art', 'local', 'added', 'pics', 'days', 'skip', 'stop', 'repeat', 'history', 'move', 'mail', 'gone', 'kind', 'wait', 'pinned', 'goal', 'map', 'spot', 'leave', 'remind', 'star', 'want', 'term', 'gap', 'at', 'off', 'price', 'down', 'years', 'rate', 'view', 'watch']);
+const HIDE = new Set(['id', 'mind', 'ids', 'url', 'received', 'cat', 'done', 'doneAt', 'color', 'src', 'project', 'folder', 'versions', 'steps', 'state', 'updated', 'created', 'think', 'verdict', 'formal', 'plan0', 'post', 'nudged', 'points', 'art', 'local', 'added', 'pics', 'days', 'skip', 'stop', 'repeat', 'history', 'move', 'mail', 'gone', 'kind', 'wait', 'pinned', 'goal', 'map', 'spot', 'leave', 'remind', 'star', 'want', 'term', 'gap', 'at', 'off', 'price', 'down', 'years', 'rate', 'view', 'watch', 'shares', 'guess', 'bells']);
 const textOf = o => Object.entries(o).filter(([k]) => !HIDE.has(k) || (k === 'url' && !o.mail)).map(x => x[1]).join(' ') + ' ' + (catOf(o)?.name || '') + ' ' + [...stepsOf(o), ...pointsOf(o), ...(o.watch || []), o.view || {}].map(x => x.t || '').join(' ') + ' ' + Object.values(o.think || {}).join(' ');
 // أوامر تطلع فوق النتايج: "أضف موعد مع خالد" أو "افتح المهام"
 const DO = /^\s*(?:أضف|اضف|ضيف|ضف|سجل|سجّل|حط|ذكرني)\s+(.+)$/u;
@@ -1554,6 +1570,7 @@ function reminders() {
   const end = plus(today(), SPAN);
   if (isOn('off') && data.prefs.find(p => p.id === 'site')?.offping) days.push(...OFFS.pings(end));
   days.push(...CERTS.pings(end));
+  if (isOn('divs')) days.push(...DUES.pings(end));
   const l = plan([...days, ...(isOn('wake') && isOn('night') ? NIGHT.wakes() : []), ...(alerts().news && isOn('newsping') && isOn('news') ? pings() : [])], alerts().hide);
   // دخل جهاز جديد؟ ينضاف له إشعار بعد دقيقتين من الدخول
   for (const d of gadgets) { const at = Math.floor(Date.parse(d.since) / 60000); if (!d.off && Date.now() / 60000 - at < 12) l.unshift([at + 2, at + 720, 'دخول جديد على حسابك', `${d.name}. إذا مو أنت، افتح الإعدادات وطلّعه وغيّر رمزك.`]); }
@@ -2184,9 +2201,9 @@ document.addEventListener('click', e => {
 });
 $('more').addEventListener('click', e => { if (e.target === $('more')) $('more').close(); });
 matchMedia('(prefers-color-scheme:dark)').addEventListener('change', paintTheme);
-$('view').addEventListener('change', e => { if (e.target.dataset.loan || e.target.id === 'salary4') e.target.value = LOAN.commas(e.target.dataset.loan || 'salary', e.target.value); else if (e.target.dataset.aim) { const x = e.target, a = x.dataset, old = (data.prefs.find(p => p.id === 'aims')?.[a.ym] || []).filter(o => o.k !== a.aim); quiet('prefs', 'aims', { [a.ym]: x.checked ? [...old, { k: a.aim, n: +a.n }] : old }); } else if (e.target.id === 'offping') quiet('prefs', 'site', { offping: e.target.checked }); else if (e.target.dataset.certbell) quiet('certs', e.target.dataset.certbell, { remind: e.target.checked }); else if (e.target.id === 'alerthide') quiet('prefs', 'alerts', { hide: e.target.checked }); else if (e.target.id === 'alertnews') quiet('prefs', 'alerts', { news: e.target.checked }); else if (e.target.id === 'roadon') quiet('prefs', 'roads', { on: e.target.checked }); else if (e.target.id === 'carhide') quiet('prefs', 'car', { hide: e.target.checked }); else if (e.target.dataset.look) setLook({ [e.target.dataset.look]: e.target.checked }); });
+$('view').addEventListener('change', e => { if (e.target.dataset.loan || e.target.id === 'salary4') e.target.value = LOAN.commas(e.target.dataset.loan || 'salary', e.target.value); else if (e.target.dataset.aim) { const x = e.target, a = x.dataset, old = (data.prefs.find(p => p.id === 'aims')?.[a.ym] || []).filter(o => o.k !== a.aim); quiet('prefs', 'aims', { [a.ym]: x.checked ? [...old, { k: a.aim, n: +a.n }] : old }); } else if (e.target.id === 'offping') quiet('prefs', 'site', { offping: e.target.checked }); else if (e.target.dataset.divbell) { const x = e.target, c = data.stocks.find(o => o.id === x.dataset.of), ev = STOCKS.dates()?.ev.find(o => String(o.id) === x.dataset.divbell), l = (c?.bells || []).filter(o => String(o.id) !== x.dataset.divbell && o.d >= today()); if (c && ev) quiet('stocks', c.id, { bells: x.checked ? [...l, { id: ev.id, d: ev.d }] : l }); } else if (e.target.dataset.certbell) quiet('certs', e.target.dataset.certbell, { remind: e.target.checked }); else if (e.target.id === 'alerthide') quiet('prefs', 'alerts', { hide: e.target.checked }); else if (e.target.id === 'alertnews') quiet('prefs', 'alerts', { news: e.target.checked }); else if (e.target.id === 'roadon') quiet('prefs', 'roads', { on: e.target.checked }); else if (e.target.id === 'carhide') quiet('prefs', 'car', { hide: e.target.checked }); else if (e.target.dataset.look) setLook({ [e.target.dataset.look]: e.target.checked }); });
 // أزرار تغير بياناتك: لو ضغطتها والموقع توه يفتح، تنتظر لين توصل البيانات وبعدها تشتغل لحالها
-const WRITES = ['mindin', 'mindnew', 'tick', 'finish', 'tmr', 'undone', 'top', 'done', 'later', 'step', 'unstep', 'point', 'unpoint', 'pack', 'unpack', 'first', 'wake', 'flip', 'skip', 'spread', 'fill', 'ok', 'no', 'hint', 'back2', 'unhome', 'here', 'flip49', 'mode49', 'sector', 'star', 'keep', 'unkeep', 'rate', 'addstock', 'watch', 'unwatch', 'fbuy', 'fsell'];
+const WRITES = ['mindin', 'mindnew', 'tick', 'finish', 'tmr', 'undone', 'top', 'done', 'later', 'step', 'unstep', 'point', 'unpoint', 'pack', 'unpack', 'first', 'wake', 'flip', 'skip', 'spread', 'fill', 'ok', 'no', 'hint', 'back2', 'unhome', 'here', 'flip49', 'mode49', 'sector', 'star', 'keep', 'unkeep', 'rate', 'addstock', 'watch', 'unwatch', 'fbuy', 'fsell', 'glearn', 'gnext', 'tale', 'city'];
 $('view').addEventListener('click', e => { const g = e.target.closest('g[data-node]'); if (g) editNode(g.dataset.node); });
 $('view').addEventListener('keydown', e => { const g = e.target.closest?.('g[data-node]'); if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); editNode(g.dataset.node); } });
 $('view').addEventListener('change', e => { const x = e.target; if (x.id === 'pdfweek') SHEET.set('week', x.value); else if (x.dataset.pdf) SHEET.set(x.dataset.pdf, x.checked); else return; render(); });
@@ -2370,6 +2387,7 @@ $('view').addEventListener('submit', async e => {
   x.value = '';
   if (!db && !await soon()) { x.value = text; return toast(NOTYET); }
   if (f.dataset.form === 'news') return ask(newsPrompt(text));
+  if (f.dataset.form === 'guess') { const v = int(text.replace(/[−–]/g, '-')), c = data.stocks.find(o => o.id === f.dataset.of); if (!v) { x.value = text; return toast('اكتب الربح بالأرقام، بالمليون'); } if (c) patch('stocks', c.id, { guess: { v, at: today() } }, 'انحفظ توقعك'); return; }
   if (f.dataset.form === 'watch') { const c = data.stocks.find(o => o.id === f.dataset.of); if (c) quiet('stocks', c.id, { watch: [...(c.watch || []), { t: text, done: false }].slice(0, 30) }); return; }
   if (f.dataset.form === 'song') return addSong(text);
   if (f.dataset.form === 'place') return addPlace(text);
@@ -2546,6 +2564,13 @@ function market(b, s) {
   } else if (s.px) paper('px', s.px, `<h3 id="pt" tabindex="-1" autofocus>آخر سعر</h3><p class="calm">اكتب السعر اللي تشوفه في تطبيق الأسهم. وإذا وصل إقفال جديد يتحدث لحاله.</p><label for="pxnew">السعر بالريال</label><input id="pxnew" type="text" inputmode="decimal" autocomplete="off" dir="ltr"><p class="err" id="pxerr" role="alert" hidden></p><div class="acts"><button type="button" class="go" data-paper="px">حفظ</button><button type="button" class="sq" data-paper="close">إلغاء</button></div>`);
   else if (s.view4) { const c = data.stocks.find(o => o.id === s.view4); if (c) paper('view4', c.id, `<h3 id="pt" tabindex="-1" autofocus>رأيي في ${esc(c.name)}</h3><p class="calm">ينحفظ معه تاريخ اليوم والسعر، عشان ترجع له بعدين.</p><label for="vtext">وش رأيك؟ ومتى يتغير؟</label><textarea id="vtext" rows="5" maxlength="1500">${esc(c.view?.t || '')}</textarea><div class="acts"><button type="button" class="go" data-paper="view4">حفظ</button><button type="button" class="sq" data-paper="close">إلغاء</button></div>`); }
   else if (s.stocknote) { const c = data.stocks.find(o => o.id === s.stocknote); if (c) add('note', { title: c.name }); }
+  else if (s.dueall !== undefined) { DUES.all(!!s.dueall); render(); }
+  else if (s.dueback) { DUES.turn(+s.dueback); render(); $('view').querySelector(`[data-dueback="${s.dueback}"]`)?.focus({ preventScroll: true }); }
+  else if (s.glearn || s.gnext) { const c = data.stocks.find(o => o.id === (s.glearn || s.gnext)); if (c?.guess) s.glearn ? patch('stocks', c.id, { guess: { ...c.guess, learn: $('glearn').value.trim() } }, 'انحفظ') : patch('stocks', c.id, { guess: null }, 'اكتب توقعك للي بعدها'); }
+  else if (s.tale) { const p = data.prefs.find(o => o.id === 'stories')?.a || {}; patch('prefs', 'stories', { a: { ...p, [s.tale]: $('tanswer').value.trim() } }, 'انحفظ جوابك'); }
+  else if (s.okind !== undefined) { OUT.kind(s.okind); render(); $('view').querySelector(`[data-okind="${s.okind}"]`)?.focus({ preventScroll: true }); }
+  else if (s.city) { OUT.kind(''); quiet('prefs', 'site', { city: s.city }); }
+  else if (s.outing) { const v = OUT.get(s.outing); if (v) add('appt', v); }
   else if (s.span) { PRICES.span(+s.span); render(); $('view').querySelector(`[data-span="${s.span}"]`)?.focus({ preventScroll: true }); }
   else if (s.fstart) { FOLIO.set('pick', +s.fstart); render(); $('view').querySelector(`[data-fstart="${s.fstart}"]`)?.focus({ preventScroll: true }); }
   else if (s.ftag || s.fright) { FOLIO.set(s.ftag ? 'tag' : 'right', s.ftag || s.fright); const was = b.getAttribute('aria-pressed') === 'true'; for (const x of b.parentElement.children) x.setAttribute('aria-pressed', x === b && !was); }
@@ -2973,7 +2998,7 @@ if (!oob && !DEMO) {
     try { render(); } catch (e) { console.error(e); }
   }
 }
-if (CHECK) import('./check.js?v=54');
+if (CHECK) import('./check.js?v=55');
 else {
   document.addEventListener('visibilitychange', () => refresh());
   addEventListener('pageshow', () => refresh());

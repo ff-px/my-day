@@ -1,7 +1,7 @@
 // أماكني: قائمة أماكن تفتح بهدهد، ومعها تقييمك وملاحظتك وكم مرة رحت. محفوظة في places { title, group, map, spot, note, star, want }
 // ومكان أي موعد يطلع هنا لحاله بدون ما ينحفظ مرتين، وكم مرة رحت له ينحسب من مواعيدك.
-import { D, DAYS, diff, today, t12, dlong, away, times, repeats } from './days.js?v=54';
-import { way, far } from './maps.js?v=54';
+import { D, DAYS, diff, today, t12, dlong, away, times, repeats } from './days.js?v=55';
+import { way, far } from './maps.js?v=55';
 // نوعه من اسمه، وتقدر تغيره
 export const guess = t => /قهوة|قهوه|كافيه|كافي|مقهى|مطعم|مطبخ|برجر|بيتزا|شاورما|مخبز|حلويات|coffee|cafe|café|restaurant|burger|pizza|bakery/i.test(t) ? 'food' : /جامع[ةه] |جامعة$|كلية|مكتبة|معهد|أكاديمية|university|college|library|academy/i.test(t) ? 'study' : /نادي|جيم|ملعب|رياضي|لياقة|gym|fitness|padel|بادل/i.test(t) ? 'sport' : /شركة|بنك|مصرف|مكتب|هيئة|وزارة|company|bank|office/i.test(t) ? 'work' : /حديقة|منتزه|مول|سينما|بوليفارد|شاطئ|متحف|park|mall|cinema|museum/i.test(t) ? 'fun' : 'other';
 export const KINDS = { food: 'قهوة ومطاعم', study: 'دراسة', work: 'شغل', sport: 'رياضة', fun: 'طلعات', other: 'أماكن ثانية' };

@@ -1,25 +1,27 @@
 // فحص النسخة الجديدة قبل ما تنفتح لك (?demo&check): يشتغل في صفحة مخفية وببيانات وهمية، ويرسل النتيجة للصفحة الأصلية.
 // كل فحص يسوي اللي تسويه أنت: يفتح ويضيف ويعدل ويحذف. ولو فشل واحد، تبقى على نسختك الحالية.
-import * as T from './days.js?v=54';
-import { read } from './sentence.js?v=54';
-import { pack, unpack } from './backup.js?v=54';
-import { plan, rides, agenda } from './alerts.js?v=54';
-import { readMap, way, twin } from './maps.js?v=54';
-import { wordsOf, score } from './search.js?v=54';
-import { sort } from './night.js?v=54';
-import { merge } from './inbox.js?v=54';
-import { clean, pings } from './news.js?v=54';
-import { shrink } from './pics.js?v=54';
-import { offdays } from './offdays.js?v=54';
-import { TERMS, pick } from './terms.js?v=54';
-import { nextGap } from './lingo.js?v=54';
-import { loan } from './loan.js?v=54';
-import { grow } from './mind.js?v=54';
-import { pdf } from './weekpdf.js?v=54';
-import { stopsOn } from './tour.js?v=54';
-import { tidySaid } from './voice.js?v=54';
-import { table, readClose, afterClose, quote, nextResult } from './market.js?v=54';
-import { books, deal, lessons } from './folio.js?v=54';
+import * as T from './days.js?v=55';
+import { read } from './sentence.js?v=55';
+import { pack, unpack } from './backup.js?v=55';
+import { plan, rides, agenda } from './alerts.js?v=55';
+import { readMap, way, twin } from './maps.js?v=55';
+import { wordsOf, score } from './search.js?v=55';
+import { sort } from './night.js?v=55';
+import { merge } from './inbox.js?v=55';
+import { clean, pings } from './news.js?v=55';
+import { shrink } from './pics.js?v=55';
+import { offdays } from './offdays.js?v=55';
+import { TERMS, pick } from './terms.js?v=55';
+import { nextGap } from './lingo.js?v=55';
+import { loan } from './loan.js?v=55';
+import { grow } from './mind.js?v=55';
+import { pdf } from './weekpdf.js?v=55';
+import { stopsOn } from './tour.js?v=55';
+import { tidySaid } from './voice.js?v=55';
+import { table, readClose, afterClose, quote, nextResult } from './market.js?v=55';
+import { nextDay } from './outing.js?v=55';
+import { due } from './story.js?v=55';
+import { books, deal, lessons } from './folio.js?v=55';
 
 const $ = q => document.querySelector(q), wait = ms => new Promise(r => setTimeout(r, ms));
 const must = (ok, why) => { if (!ok) throw new Error(why); };
@@ -156,6 +158,18 @@ const CHECKS = {
     await open('folio/sell~2222'); $('[data-fright=yes]').click(); $('[data-fsell]').click(); await until(() => location.hash === '#folio' && !$('a[href="#folio/sell~2222"]'), 'sell'); await open('folio/book'); must($('.sums4').textContent.startsWith('2'), 'book');
     await open('news'); await until(() => $('.golds a'), 'gold'); await open('news/brent'); await until(() => $('.lc path'), 'chart');
   },
+  'مواعيد الشركات والقصة والفعاليات': async () => {
+    must(nextDay({ d: '2027-01-02', until: '2027-01-30', days: [5] }, '2027-01-02') === '2027-01-08' && nextDay({ d: '2027-01-02' }, '2027-01-02') === '2027-01-02' && !nextDay({ d: '2027-01-02' }, '2027-01-03'), 'nextday');
+    must(due([{ id: 'a', from: '2027-01-01' }, { id: 'b', from: '2027-01-10' }, { id: 'c', from: '2027-02-01' }], '2027-01-12').map(x => x.id).join() === 'b,a', 'story day');
+    await open('stocks/results'); await until(() => $('.dues a[href="#stocks/res~0102"]') && has('أعلنت بعد توقعك'), 'results'); $('[data-dueall="1"]').click(); await until(() => has('آخر النتائج'), 'all');
+    await open('stocks/res~0102'); must(document.querySelectorAll('.bar4').length === 3 && $('.diff4').textContent.includes('5.0%'), 'compare');
+    await open('stocks/res~0101'); type('#newguess', '٣٤٠'); $('[data-form=guess]').requestSubmit(); await until(() => $('.why4').textContent.includes('340.0'), 'guess');
+    await open('stocks/divs'); await until(() => $('.divs4 .ex') || $('[data-dueback="1"]'), 'divs'); await open('stocks/div~a1'); must($('.quote').textContent.includes('160.00'), 'share');
+    $('[data-divbell]').click(); await wait(80); must($('[data-divbell]').checked, 'bell');
+    await open('story'); await until(() => $('.tale'), 'story'); type('#tanswer', NAME); $('[data-tale]').click(); await wait(80); must($('#tanswer').value === NAME, 'answer');
+    await open('outing'); await until(() => $('#view .out4, #view .empty'), 'outing');
+    if ($('.out4')) { location.hash = $('.out4').hash; await until(() => $('[data-outing]'), 'event'); $('[data-outing]').click(); await until(() => $('#dlg').open && $('#f-title').value, 'add'); $('#dlg').close(); }
+  },
   'أخبار اليوم': async () => {
     const o = { title: 'أ', sum: 'ب', src: 'ج', url: 'https://example.com/a', hit: 'د', tone: 'up', day: '2030-01-01' };
     const x = clean({ date: '2030-01-02', saudi: Array(12).fill(o), world: [o, { ...o, url: 'javascript:1' }, { ...o, src: '' }], invest: null });
@@ -202,9 +216,9 @@ const CHECKS = {
   'النسخة الاحتياطية': () => { const x = unpack(pack({ notes: [{ id: 'a', body: 'ب' }] }, 'x'), { notes: [] }); must(x.missing.length === 1 && x.missing[0].v.body === 'ب', 'backup'); },
   // الدخول ما ينفع نجربه بحسابك، فنتأكد إن ملفاته موجودة وتركب على بعضها
   'ملفات الدخول والحفظ': async () => {
-    const text = await (await fetch('./store.js?v=54')).text(), lib = await import(text.match(/from '(\.\/firebase\.js\?v=\d+)'/)[1]);
+    const text = await (await fetch('./store.js?v=55')).text(), lib = await import(text.match(/from '(\.\/firebase\.js\?v=\d+)'/)[1]);
     for (const [, name] of text.matchAll(/\bF\.(\w+)/g)) must(name in lib, name);
-    const need = (await (await fetch('./app.js?v=54')).text()).match(/import \{([^}]+)\} from '\.\/store\.js/)[1].split(',').map(x => x.trim());
+    const need = (await (await fetch('./app.js?v=55')).text()).match(/import \{([^}]+)\} from '\.\/store\.js/)[1].split(',').map(x => x.trim());
     for (const name of need) must(new RegExp(`export (?:const|async function|function) ${name}\\b`).test(text), name);
   }
 };

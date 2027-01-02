@@ -1,6 +1,6 @@
 // يفتح الموقع من الملفات المحفوظة على الجهاز، فيفتح أسرع وبدون نت. وينبهك بالتذكيرات حتى لو الموقع مسكر.
 // أي نسخة تنفتح؟ المثبتة في yawmi-on، ويغيرها update.js بعد ما تنجح في الفحص. وما فيه بياناتك هنا، ملفات الموقع بس.
-const ON = 'yawmi-on', NEWS = /^(?:news|market)\/[\w-]+\.json$/;
+const ON = 'yawmi-on', NEWS = /^(?:news|market|weekly)\/[\w-]+\.json$/;
 // من الأخبار نحفظ آخر 60 ملخص فتحته، والأقدم ينقرأ من السيرفر
 async function keep(url, r) {
   const box = await caches.open(ON);
