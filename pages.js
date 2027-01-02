@@ -1,6 +1,6 @@
 // أقسام الموقع الجديدة: المهام، وأهم 3 اليوم، والتقويم بالساعات، وصفحة الشخص، وأرقام الشهر، وسلة المحذوفات، والأجهزة.
 // كل دالة ترجع نص الصفحة بس. الضغط والحفظ في app.js، والأدوات المشتركة تجي في k.
-import { D, DAYS, MON, plus, diff, today, nowTime, t12, span, dlong, dshort, days, away, iso, weekStart, repeats, repText, times, mins, slot, lanes } from './days.js?v=52';
+import { D, DAYS, MON, plus, diff, today, nowTime, t12, span, dlong, dshort, days, away, iso, weekStart, repeats, repText, times, mins, slot, lanes } from './days.js?v=53';
 
 export default function pages(k) {
   const { data, esc, icon, btn, join, empty, stepsOf, active, waiting, awaiting, eventsOn, classesOn, projOf, catOf, emailOf, isOn, live } = k;
@@ -188,7 +188,7 @@ ${sum >= 8 && best[0][1] > (best[1]?.[1] || 0) ? `<section class="tip"><strong>�
     if (!rows.length) return nav + `<div class="empty">${icon('review')}<p>ما فيه أرقام في هالشهرين للحين. أول ما تخلص مهام وتروح لمواعيد تطلع المقارنة.</p></div>`;
     const cmp = ([t, a, b, u, good]) => { const m = Math.max(a, b), d = r(a - b), way = d > 0 ? 'up' : 'down'; return `<section class="card cmp"><div><strong>${t}</strong>${d ? `<span class="${good && (d > 0) === (good > 0) ? 'good' : good ? 'late' : 'soft'}" aria-label="${d > 0 ? 'زاد' : 'نقص'} ${Math.abs(d)}${u}">${icon(way)}<bdi>${Math.abs(d)}${u}</bdi></span>` : '<small>نفسه</small>'}</div>${[a, b].map(v => `<p>${v ? `<i style="width:${Math.max(1, v / m * 78)}%"></i>` : ''}<b><bdi>${v}${u}</bdi></b></p>`).join('')}</section>`; };
     const A = weeks(x.done), B = weeks(w.done), top = Math.max(...A, ...B), full = back ? 4 : weekOf(today()) + 1, done = A.slice(0, full), hi = Math.max(...done), best = done.indexOf(hi), only = hi > 0 && done.filter(n => n === hi).length === 1 && full > 1;
-    const chart = top ? `<section class="card"><h3>اللي خلصته كل أسبوع</h3><div class="wk" role="img" aria-label="${WEEK.map((t, i) => `الأسبوع ${t}: ${A[i]} مقابل ${B[i]}`).join('، ')}">${WEEK.map((t, i) => `<div><p><i style="height:${A[i] / top * 100}%"><b>${i < full ? A[i] : ''}</b></i><i style="height:${B[i] / top * 100}%"></i></p><small>الأسبوع ${i + 1}</small></div>`).join('')}</div>${key}</section>` : '';
+    const chart = top ? `<section class="card"><h3>اللي خلصته كل أسبوع</h3><div class="wkb" role="img" aria-label="${WEEK.map((t, i) => `الأسبوع ${t}: ${A[i]} مقابل ${B[i]}`).join('، ')}">${WEEK.map((t, i) => `<div><p><i style="height:${A[i] / top * 100}%"><b>${i < full ? A[i] : ''}</b></i><i style="height:${B[i] / top * 100}%"></i></p><small>الأسبوع ${i + 1}</small></div>`).join('')}</div>${key}</section>` : '';
     // أضعف أسبوع ينذكر إذا كان فيه سبب واضح: اختبارات
     const low = back && done.indexOf(Math.min(...done)), exams = low === false ? 0 : Array.from({ length: lastDay(ym) }, (_, i) => `${ym}-${String(i + 1).padStart(2, '0')}`).filter(s => weekOf(s) === low).reduce((n, s) => n + eventsOn(s).filter(e => e.kind === 'exam').length, 0);
     const tips = (only ? `<p class="nb g">${icon('up')}<span><b>أحسن أسبوع كان ${WEEK[best]}:</b> خلصت فيه ${hi}.</span></p>` : '') + (exams && low !== best ? `<p class="nb o">${icon('down')}<span><b>الأسبوع ${WEEK[low]} كان أقل:</b> وقتها عندك ${exams === 1 ? 'اختبار' : exams === 2 ? 'اختبارين' : exams + ' اختبارات'}.</span></p>` : '');

@@ -1,8 +1,8 @@
 // مصطلح اليوم وكلمات الشغل. المصطلحات في terms.js، وهنا صفحاتها ومراجعتها.
 // words: كلماتك { term: رقم المصطلح، أو en و ar و note و line لكلمة كتبتها أنت، gap كم يوم بين المراجعات، due موعدها، at آخر مراجعة، off شلتها }
 // prefs/terms: مصطلح اليوم { day، term، from، url، seen: { رقمه: يومه } }
-import { TERMS, AREAS, BY, pick } from './terms.js?v=52';
-import { plus, diff, today, dshort, days } from './days.js?v=52';
+import { TERMS, AREAS, BY, pick } from './terms.js?v=53';
+import { plus, diff, today, dshort, days } from './days.js?v=53';
 const A_DAY = 5, FIXED = 30; // كم كلمة في اليوم، والكلمة ثبتت إذا صار بين مراجعاتها شهر
 
 // النسيان يرجعها بكرة، والمعرفة تبعدها أكثر كل مرة: أسبوع، 15 يوم، 33 يوم...

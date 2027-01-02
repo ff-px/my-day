@@ -1,6 +1,6 @@
 // شكل المكتب: شريط الجوال، والأدراج (القائمة) وملصقاتها، وأول صفحة "اليوم": أيامك، وبطاقة أقرب شي، وأوراق يومك.
 // كل دالة ترجع نص بس. الضغط والحفظ في app.js، والأدوات المشتركة تجي في k.
-import { D, DAYS, MON, plus, diff, today, nowTime, t12, dlong, dshort, days, away, mins } from './days.js?v=52';
+import { D, DAYS, MON, plus, diff, today, nowTime, t12, dlong, dshort, days, away, mins } from './days.js?v=53';
 
 /* ---------- الملصقات ---------- */
 // ألوانها ثابتة في الفاتح والداكن. كل ملصق مرسوم مرتين: قصة الورق البيضاء تحت، والرسمة فوقها
@@ -31,6 +31,10 @@ const STICK = {
   find: line('M31 31l11 11', A, 6) + `<circle cx="20" cy="20" r="13" fill="${C}" stroke="${P}" stroke-width="5"/>` + line('M14 20a6 6 0 0 1 6-6', K2, 2.6),
   fresh: path('M6 21h36v20a3 3 0 0 1-3 3H9a3 3 0 0 1-3-3z', P) + rect(4, 13, 40, 10, 2.5, A) + rect(20, 13, 8, 31, 0, K) + line('M24 13c-3-8-12-9-12-4 0 4 7 4 12 4 5 0 12 0 12-4 0-5-9-4-12 4z', G, 3.2),
   certs: rect(3, 7, 42, 28, 3, K) + line('M10 14.5h18M10 21h12', P, 3) + path('M29 31l-2 13 7-4 7 4-2-13z', P) + ball(34, 27, 8.5, A) + ball(34, 27, 3.8, C),
+  pdf: path('M9 4h21l9 9v31H9z', C) + path('M30 4l9 9h-9z', K2) + rect(9, 25, 30, 12, 0, P) + line('M15 13h9M15 19h16', K2, 2.6) + line('M15 31h18', C, 3),
+  mind: line('M24 24L10 11M24 24L39 13M24 24L9 36M24 24L38 37', P, 3) + ball(10, 11, 6.5, A) + ball(39, 13, 6.5, G) + ball(9, 36, 6.5, K2) + ball(38, 37, 6.5, A2) + ball(24, 24, 9.5, P) + ball(24, 24, 3.6, C),
+  tour: ball(24, 24, 20, P) + ball(24, 24, 14.5, C) + path('M33 15l-5.5 12.5L15 33l5.5-12.5z', A) + ball(24, 24, 2.6, P),
+  mic: rect(16, 4, 16, 26, 8, P) + line('M9 22a15 15 0 0 0 30 0M24 37v6M16 43.5h16', A, 4),
   loan: rect(8, 4, 32, 40, 4, K2) + rect(13, 9, 22, 9, 2, C) + [0, 1, 2].map(i => rect(13 + i * 8, 22, 6, 6, 1.5, P) + rect(13 + i * 8, 31, 6, 6, 1.5, i === 2 ? A : P)).join(''),
   words: `<g transform="rotate(-9 24 24)">${rect(5, 10, 27, 31, 4, K2)}</g>` + rect(15, 6, 28, 33, 4, A) + line('M22 29l7-16 7 16M24.5 24h9', P, 3.4),
   versus: rect(4, 8, 18, 33, 4, P) + rect(26, 8, 18, 33, 4, A) + line('M9 16h8M9 22h5', C, 3) + line('M31 16h8M31 22h5', P, 3) + rect(9, 30, 8, 7, 1.5, K2) + rect(31, 27, 8, 10, 1.5, P),
