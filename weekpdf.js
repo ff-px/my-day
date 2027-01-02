@@ -1,5 +1,5 @@
 // أسبوعك في صفحة A4 وحدة: ترسم على لوحة، وتنحط في ملف PDF ينفتح في أي جهاز. كل شي على جهازك، وما يطلع منه شي إلا إذا أرسلته.
-import { D, DAYS, MON, plus, today, weekStart, t12, dshort } from './days.js?v=56';
+import { D, DAYS, MON, plus, today, weekStart, t12, dshort } from './days.js?v=57';
 
 // صورة وحدة في صفحة A4 وحدة: أبسط ملف PDF
 export function pdf(jpg, w, h) {

@@ -42,7 +42,7 @@ export const GROUPS = [
     ['words', 'words', 'كلمات الشغل', 1, []]
   ]],
   ['التنبيهات والبحث والشكل', [
-    ['alerts', 'bell', 'التذكيرات', 0, [['before', 'تذكير قبل الموعد'], ['rides', 'وقت الطريق و"تحرك الحين"'], ['wake', 'تذكير أول ما تقوم'], ['newsping', 'تنبيه إذا جهزت الأخبار']], 1],
+    ['alerts', 'bell', 'التذكيرات', 0, [['before', 'تذكير قبل الموعد'], ['ontime', 'تذكير وقت الموعد نفسه'], ['todoping', 'تذكير المهام'], ['rides', 'وقت الطريق و"تحرك الحين"'], ['wake', 'تذكير أول ما تقوم'], ['newsping', 'تنبيه إذا جهزت الأخبار']], 1],
     ['find', 'find', 'البحث', 1, [['cmds', 'الأوامر من البحث']], 1],
     ['look', 'prefs', 'الشكل', 5, [['cats', 'التصنيفات بألوانك']], 1]
   ]]
@@ -50,7 +50,7 @@ export const GROUPS = [
 const LOCKED = 9; // الدخول برمز، والأجهزة، والنسخة الاحتياطية، والسلة، والتراجع، والتطبيق، وبدون نت، والتحديث، وهذي الصفحة
 const SECS = GROUPS.flatMap(g => g[1]), SEC = Object.fromEntries(SECS.map(s => [s[0], s])), UP = Object.fromEntries(SECS.flatMap(s => s[4].map(x => [x[0], s[0]])));
 // "الأساسي": مواعيدك ومهامك وردودك وملاحظاتك ودراستك، والباقي ينخفي لين ترجعه
-const CORE = new Set(['today', 'week7', 'near', 'slips', 'adding', 'say', 'mail', 'chat', 'calendar', 'month', 'drag', 'repeat', 'skip', 'clash', 'free', 'off', 'hudhud', 'car', 'replies', 'await', 'tasks', 'taskrep', 'swipe', 'notes', 'pics', 'exams', 'week', 'alerts', 'before', 'rides', 'wake', 'find', 'cmds', 'look', 'fresh']);
+const CORE = new Set(['today', 'week7', 'near', 'slips', 'adding', 'say', 'mail', 'chat', 'calendar', 'month', 'drag', 'repeat', 'skip', 'clash', 'free', 'off', 'hudhud', 'car', 'replies', 'await', 'tasks', 'taskrep', 'swipe', 'notes', 'pics', 'exams', 'week', 'alerts', 'before', 'ontime', 'todoping', 'rides', 'wake', 'find', 'cmds', 'look', 'fresh']);
 const ALL = SECS.flatMap(s => [...(s[5] ? [] : [s[0]]), ...s[4].map(x => x[0])]), REST = ALL.filter(x => !CORE.has(x));
 export const TOTAL = LOCKED + SECS.reduce((n, s) => n + s[3] + s[4].length, 0);
 export const nameOf = id => SEC[id]?.[2] || SECS.flatMap(s => s[4]).find(x => x[0] === id)?.[1] || id;

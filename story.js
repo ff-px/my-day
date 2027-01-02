@@ -1,5 +1,5 @@
 // قصة شركة كل أسبوع: من weekly/stories.json، وكل قصة تطلع يومها (from). وجوابك ينحفظ في prefs/stories.
-import { today, diff, dshort, plus } from './days.js?v=56';
+import { today, diff, dshort, plus } from './days.js?v=57';
 
 let list = null, asked = 0;
 const P = '#7a3352', D2 = '#5c2440', A = '#f2b277', O = '#d98c4c', G = '#8fa37a', R = '#c58aa4', C = '#fff9f2', K = '#2a1d24', L = '#8d4465';

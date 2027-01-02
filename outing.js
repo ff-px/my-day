@@ -1,5 +1,5 @@
 // فعاليات مدينتك: من weekly/events.json، يجمعها كلاود كل خميس ومع كل وحدة رابطها. وهنا نشيك على جدولك قبل ما تضيفها.
-import { today, diff, dshort, dlong, plus, span, t12, DAYS, D, away } from './days.js?v=56';
+import { today, diff, dshort, dlong, plus, span, t12, DAYS, D, away } from './days.js?v=57';
 
 const KIND = { expo: 'معارض', show: 'حفلات وعروض', culture: 'ثقافة', sport: 'رياضة', food: 'أكل وأسواق', work: 'شغل ومال' };
 const ICO = { expo: 'hall', show: 'music', culture: 'ideas', sport: 'habits', food: 'basket', work: 'projects' };

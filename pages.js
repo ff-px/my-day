@@ -1,6 +1,6 @@
 // أقسام الموقع الجديدة: المهام، وأهم 3 اليوم، والتقويم بالساعات، وصفحة الشخص، وأرقام الشهر، وسلة المحذوفات، والأجهزة.
 // كل دالة ترجع نص الصفحة بس. الضغط والحفظ في app.js، والأدوات المشتركة تجي في k.
-import { D, DAYS, MON, plus, diff, today, nowTime, t12, span, dlong, dshort, days, away, iso, weekStart, repeats, repText, times, mins, slot, lanes } from './days.js?v=56';
+import { D, DAYS, MON, plus, diff, today, nowTime, t12, span, dlong, dshort, days, away, iso, weekStart, repeats, repText, times, mins, slot, lanes } from './days.js?v=57';
 
 export default function pages(k) {
   const { data, esc, icon, btn, join, empty, stepsOf, active, waiting, awaiting, eventsOn, classesOn, projOf, catOf, emailOf, isOn, live } = k;
@@ -10,9 +10,9 @@ export default function pages(k) {
   // خطوات المشاريع اللي لها تاريخ تطلع مع المهام، وتخلص من هنا أو من صفحة المشروع
   const dueOf = t => t.move || t.date || '';
   const todos = k.memo(() => [
-    ...live('tasks').filter(t => !t.done).map(t => ({ key: t.id, title: t.title, due: dueOf(t), sub: join([projOf(t)?.title, repText({ ...t, date: t.date || today() })]), note: t.note, tag: catOf(t), edit: `data-edit="tasks" data-id="${esc(t.id)}"`, order: t.created || '' })),
-    ...active().flatMap(p => stepsOf(p).map((x, i) => ({ x, i })).filter(o => !o.x.done && o.x.due).map(({ x, i }) => ({ key: p.id + '|' + i, step: true, title: x.t, due: x.due, sub: 'خطوة في ' + p.title, href: '#projects/' + encodeURIComponent(p.id), order: String(i).padStart(3, '0') })))
-  ].sort((a, b) => k.order(a.due || '9', b.due || '9') || k.order(a.order, b.order)), 'tasks', 'projects', 'cats', 'prefs');
+    ...live('tasks').filter(t => !t.done).map(t => ({ key: t.id, title: t.title, due: dueOf(t), time: dueOf(t) && t.time || '', sub: join([dueOf(t) && t.time && t12(t.time), projOf(t)?.title, repText({ ...t, date: t.date || today() })]), note: t.note, tag: catOf(t), edit: `data-edit="tasks" data-id="${esc(t.id)}"`, order: t.created || '' })),
+    ...active().flatMap(p => stepsOf(p).map((x, i) => ({ x, i })).filter(o => !o.x.done && o.x.due).map(({ x, i }) => ({ key: p.id + '|' + i, step: true, title: x.t, due: x.due, time: '', sub: 'خطوة في ' + p.title, href: '#projects/' + encodeURIComponent(p.id), order: String(i).padStart(3, '0') })))
+  ].sort((a, b) => k.order(a.due || '9', b.due || '9') || k.order(a.time || '9', b.time || '9') || k.order(a.order, b.order)), 'tasks', 'projects', 'cats', 'prefs');
   const todoRow = (t, when) => {
     const late = t.due && t.due < today(), text = `<strong>${esc(t.title)}</strong><small>${esc(join([when && t.due && !late ? (diff(today(), t.due) < 2 ? away(diff(today(), t.due)) : diff(today(), t.due) < 7 ? DAYS[D(t.due).getDay()] : dshort(t.due)) : '', t.sub, t.note]))}</small>`;
     return `<li class="swipe" data-sw="${esc(t.key)}"><div class="under" aria-hidden="true"><b>${icon('habits')}خلصت</b><b>بكرة${icon('agenda')}</b></div><div class="top"><button type="button" class="tick c-green" data-finish="${esc(t.key)}" aria-pressed="false" aria-label="خلصت: ${esc(t.title)}"></button>${t.href ? `<a class="body" href="${esc(t.href)}">${text}</a>` : `<button type="button" class="body" ${t.edit}>${text}</button>`}${late ? `<span class="tag late">متأخرة ${days(-diff(today(), t.due))}</span>` : ''}<button type="button" class="sq tmr" data-tmr="${esc(t.key)}">بكرة</button></div></li>`;
@@ -26,10 +26,10 @@ export default function pages(k) {
     if (only === 'late') return few('مهام متأخرة', late.length ? `<ul class="todo">${late.map(x => todoRow(x)).join('')}</ul>` : '', 'ما عليك شي متأخر.');
     if (only === 'week') return few('مهام هالأسبوع', part('متأخرة', late) + part('اليوم', all.filter(x => x.due === t)) + part('خلال 7 أيام', all.filter(x => x.due > t && x.due <= end), 1), 'ما عليك مهام خلال 7 أيام.');
     if (only === 'done') return few('مهام خلصت', done.length ? `<ul class="todo">${done.map(doneRow).join('')}</ul>` : '', 'ما خلصت مهام للحين.');
-    return head('المهام') + `<form class="inline" data-form="task"><label for="newtask">مهمة جديدة</label><input id="newtask" type="text" autocomplete="off" enterkeyhint="done" placeholder="اكتب المهمة، ويومها إذا لها يوم"><button class="go">أضف</button></form>`
+    return head('المهام') + `<form class="inline" data-form="task"><label for="newtask">مهمة جديدة</label><input id="newtask" type="text" autocomplete="off" enterkeyhint="done" placeholder="اكتب المهمة، ومتى إذا لها وقت"><button class="go">أضف</button></form>`
       + (all.length ? (k.swiped() ? '' : '<p class="calm touch">اسحب المهمة يمين يعني خلصت، ويسار يعني بكرة.</p>')
         + part('اليوم', all.filter(x => x.due && x.due <= t)) + part('خلال 7 أيام', all.filter(x => x.due > t && x.due <= end), 1) + part('بعدين', all.filter(x => x.due > end), 1) + part('بدون تاريخ', all.filter(x => !x.due))
-        : `<div class="empty">${icon('tasks')}<p>ما عليك مهام. اكتب فوق أي شي لازم تسويه وما له ساعة محددة.</p></div>`)
+        : `<div class="empty">${icon('tasks')}<p>ما عليك مهام. اكتب فوق أي شي لازم تسويه، ومتى إذا له وقت.</p></div>`)
       + (done.length ? `<details><summary>خلصت (${done.length})</summary><ul class="todo">${done.map(doneRow).join('')}</ul></details>` : '');
   }
 

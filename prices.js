@@ -1,6 +1,6 @@
 // الذهب وبرنت فوق الأخبار، وصفحة لكل واحد (#news/gold و #news/brent). الأرقام من market/prices.json وتتحدث مع كل ملخص ينتشر.
-import { plus, today, dshort, diff, t12 } from './days.js?v=56';
-import { feed, chart, spark, pct, cash } from './market.js?v=56';
+import { plus, today, dshort, diff, t12 } from './days.js?v=57';
+import { feed, chart, spark, pct, cash } from './market.js?v=57';
 
 const WHAT = {
   gold: { name: 'الذهب', unit: 'دولار للأونصة', why: ['الذهب ملاذ، يعني الناس تروح له وقت الخوف. إذا ارتفع بقوة مع نزول الأسهم، فغالبًا المستثمرين قلقانين.', 'يتأثر بالفايدة الأمريكية: كل ما ارتفعت، صار أقل جاذبية لأنه ما يعطي عائد.', 'في سوقنا يمس شركات التعدين مثل معادن، ومحلات الذهب.'], find: /ذهب/ },

@@ -484,6 +484,14 @@ label.chk{display:flex;gap:10px;align-items:center}
 #gate .leaf{position:relative;display:grid;gap:2px;min-width:236px;padding:20px 26px 34px;border-radius:24px;background:var(--panel);box-shadow:0 5px 0 light-dark(#d5a273,#2a1d24)}
 #gate .num{font:700 calc(clamp(84px,11vw,132px)*var(--z))/1.1 var(--title);color:var(--mark)}
 #gate .leaf .stk{position:absolute;inset-inline-end:-34px;bottom:-44px;width:92px;height:92px;transform:rotate(-8deg)}
+#gate .whatis{margin-top:52px;max-width:420px}
+#gate .whatis h1{font:700 calc(40px*var(--z))/1.3 var(--title)}
+#gate .whatis p{font-size:calc(18px*var(--z));color:var(--ink)}
+#gwhat{list-style:none;margin:20px 0 0;padding:0;display:grid;gap:10px;max-width:420px;text-align:start}
+#gwhat li{display:flex;align-items:center;gap:12px;border:0;padding:0}
+#gwhat .stk{flex:none;width:40px;height:40px}
+#gdemo{margin-top:18px;padding-top:18px;border-top:1px solid var(--edge);display:grid;gap:10px;justify-items:start}
+#gdemo[hidden]{display:none}
 #gate .box{display:grid;align-content:center;padding:24px max(16px,8%)}
 #gate form{max-width:380px;width:100%}
 #gate input:not([type=checkbox],.code input){background:var(--panel);box-shadow:0 2px 0 var(--edge)}
@@ -839,7 +847,21 @@ mark{background:light-dark(#ffd98a,#7a5b12);color:var(--ink);border-radius:4px;p
   .col{min-height:0}
 }
 @media(max-width:350px){#more header button{width:38px}}
-@media(max-width:700px){#gate{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr}#gate .box{align-content:start}}
+@media(max-width:700px){
+  #gate{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr}
+  #gate .box{align-content:start}
+  #gate .side{grid-template-columns:auto minmax(0,1fr);place-content:stretch;align-items:center;gap:0 34px;padding:max(20px,env(safe-area-inset-top)) 16px 20px;text-align:start}
+  #gate .leaf{min-width:0;padding:8px 16px 14px;border-radius:18px;text-align:center}
+  #gate .leaf .num{font-size:calc(52px*var(--z))}
+  #gate .leaf p{font-size:calc(13px*var(--z));max-width:11ch}
+  #gate .leaf .stk{width:46px;height:46px;inset-inline-end:-20px;bottom:-16px}
+  #gate .whatis{margin:0}
+  #gate .whatis h1{font-size:calc(30px*var(--z))}
+  #gate .whatis p{font-size:calc(16px*var(--z))}
+  #gwhat{grid-column:1/-1;gap:6px;margin-top:18px}
+  #gwhat .stk{width:32px;height:32px}
+  #gate:not([data-mode=in]) #gwhat{display:none}
+}
 @media(max-width:600px){
   .grid{gap:3px}
   .day{min-height:54px;border-radius:10px;align-items:center;padding:4px 2px;flex-flow:row wrap;justify-content:center;align-content:start}

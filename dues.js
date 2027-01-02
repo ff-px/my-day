@@ -1,7 +1,7 @@
 // مواعيد الشركات: إعلان الأرباح (#stocks/results)، وتقويم التوزيعات (#stocks/divs). المواعيد من market/dates.json، واللي يهمك من أسهمي ومحفظتك.
-import { today, diff, plus, dshort, dlong, away, MON, D, iso, DAYS } from './days.js?v=56';
-import { cash, pct, ltr, nextResult, lastResult } from './market.js?v=56';
-import { NOTE } from './stocks.js?v=56';
+import { today, diff, plus, dshort, dlong, away, MON, D, iso, DAYS } from './days.js?v=57';
+import { cash, pct, ltr, nextResult, lastResult } from './market.js?v=57';
+import { NOTE } from './stocks.js?v=57';
 
 // told: التوقع اللي أعلنت شركته بعده
 export default function dues({ data, live, isOn, esc, icon, S }) {

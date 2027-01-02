@@ -1,7 +1,7 @@
 // أسهمي: الشركات اللي تتابعها (المجموعة stocks، ورقم كل وحدة رمزها في السوق)، ورأيك فيها ووش تراقب. ما تنصح بشي.
-import { today, diff, plus, dshort, away } from './days.js?v=56';
-import { norm } from './search.js?v=56';
-import { feed, quote, company, lookup, letters, cash, pct, closeDay, chart, nextResult, lastResult } from './market.js?v=56';
+import { today, diff, plus, dshort, away } from './days.js?v=57';
+import { norm } from './search.js?v=57';
+import { feed, quote, company, lookup, letters, cash, pct, closeDay, chart, nextResult, lastResult } from './market.js?v=57';
 
 export const NOTE = '<p class="calm">للمتابعة والتعلم، <b>وليست نصيحة استثمارية.</b></p>';
 const TONES = ['o', '', 'g', 'p'];

@@ -1,7 +1,7 @@
 // قبل النوم: صفحتين. "بكرة أول ما تقوم" فيها متى تقوم وأول شي تسويه ووش تجهز، و"فرّغ راسك" توزع اللي تكتبه على أقسام الموقع.
 // كل دالة ترجع نص أو بيانات بس. الضغط والحفظ في app.js، والأدوات المشتركة تجي في k.
-import { D, DAYS, plus, diff, today, nowTime, t12, dlong, dshort, mins, clockOf } from './days.js?v=56';
-import { read } from './sentence.js?v=56';
+import { D, DAYS, plus, diff, today, nowTime, t12, dlong, dshort, mins, clockOf } from './days.js?v=57';
+import { read } from './sentence.js?v=57';
 
 const DAWN = '05:00', DUSK = '20:00', NOON = '12:00';
 // بعد نص الليل "بكرة" هي الصباح اللي جاي، يعني نفس تاريخ اليوم
@@ -11,7 +11,7 @@ export const nextDay = () => nowTime() < DAWN ? today() : plus(today(), 1);
 const plain = s => String(s).replace(/[\u064b-\u0652\u0640]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').trim();
 const starts = l => new RegExp('^(?:' + l + ')(?![\\p{L}])', 'u');
 const TODO = starts('لازم|ضروري|محتاج|يحتاج|تحتاج|ابي|ابغي|ابغا|ذكرني|باقي|ناقص|لا انسي|ما انسي|لا تنسي|شراء|دفع|سداد|حجز|تجديد|ارسال|تسليم|متابعه|مراجعه|مذاكره|اتصال|طباعه|تجهيز|ترتيب|تنظيف|تغيير|تعديل|تحديث|كتابه|تحويل|استلام|صيانه|الغاء|شحن|جيب|خذ|كلم|رد|جدد|اشتر');
-const IDEA = starts('تطبيق|برنامج|بودكاست|قناه|مشروع|متجر|منتج|لو|ليش ما|ليه ما|وش رايك|ودي|يا ليت|نسوي|نجرب|ممكن نسوي');
+const IDEA = starts('تطبيق|برنامج|بودكاست|قناه|متجر|منتج|لو|ليش ما|ليه ما|وش رايك|ودي|يا ليت|نسوي|نجرب|ممكن نسوي');
 // أول كلمة فعل عن نفسك: "أرسل" و"أدفع". الكلمات اللي على وزن "اجتماع" و"أسعار" مو أفعال، إلا القليل
 const VERB = new Set(['اسال', 'احتاج', 'اختار']), NOUN = new Set(['اسم', 'امي', 'امنا', 'ابوي', 'ابو', 'اخوي', 'اخوان', 'اختي', 'اهلي', 'انا', 'اول', 'اخر', 'اهم', 'احد', 'احس', 'اخاف', 'اكثر', 'اقل', 'افضل', 'احسن', 'احلي', 'اسبوع', 'اسعار', 'اغنيه', 'اجازه', 'ايميل', 'ايفون', 'ايش', 'اين', 'اذا', 'الي', 'اربع', 'اربعه', 'اثنين', 'استماره', 'اسنان', 'اشعه', 'ادويه', 'اجهزه', 'اسئله', 'افلام', 'اشياء']);
 const does = s => { const w = s.split(/\s+/)[0]; return VERB.has(w) || /^ا(?!ل)\p{L}{2,}$/u.test(w) && !NOUN.has(w) && !/^ا\p{L}{1,4}ا\p{L}$/u.test(w); };
@@ -21,7 +21,7 @@ const LEAD = /^\s*(?:فكرة|فكره|ملاحظة|ملاحظه|مهمة|مهم
 export function as(type, line, now = new Date()) {
   const text = line.replace(LEAD, ''), x = read(type === 'task' ? 'مهمة: ' + text : text, now), at = new Date().toISOString();
   const when = { date: x.v.date || '', repeat: x.v.repeat || 'none', days: x.v.days || [] };
-  if (type === 'task') return { type, col: 'tasks', title: x.v.title || text, v: { title: (x.v.title || text).slice(0, 200), ...when, note: '', done: false, created: at } };
+  if (type === 'task') return { type, col: 'tasks', title: x.v.title || text, v: { title: (x.v.title || text).slice(0, 200), ...when, time: x.v.time || '', note: '', done: false, created: at } };
   if (type === 'idea') return { type, col: 'ideas', title: text, v: { body: text, created: at } };
   if (type === 'note') return { type, col: 'notes', title: text, v: { title: '', body: text, updated: at } };
   if (type === 'link') { if (x.type !== 'link') return null; const title = x.v.title || x.v.url.replace(/^https?:\/\/(www\.)?/i, '').split('/')[0]; return { type, col: 'links', title, v: { title, url: x.v.url.replace(/^http:/i, 'https:'), group: '' } }; }
@@ -36,6 +36,9 @@ export function guess(line, now = new Date()) {
   if (/^\s*(?:مهمة|مهمه)(?![\p{L}])/u.test(line)) return 'task';
   if (['link', 'reply', 'idea', 'note'].includes(x.type)) return x.type;
   if (x.type === 'exam' && dated) return 'exam';
+  // الواجب والمشروع مهمة، وآخر يوم له أو تسليمه موعد
+  if (x.end) return 'appt';
+  if (x.type === 'task') return 'task';
   if (dated && x.v.time) return 'appt';
   if (TODO.test(s) || does(s)) return 'task';
   if (dated) return x.type === 'project' ? 'task' : 'appt';

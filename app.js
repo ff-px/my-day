@@ -1,43 +1,45 @@
 import config from './config.js?v=4';
-import { onUser, enter, reset, leave, resetEmail, setPass, dbFor, saving, passed, verify, forget, remind, stays, onFail, login, revoke, lastCopy, keepCopy, wipe } from './store.js?v=56';
-import { DAYS, MON, pad, iso, D, plus, diff, today, nowTime, minute, t12, span, dlong, dshort, days, away, weekStart, REP, repeats, inWeeks, occurs, times, repText, mins, clockOf, slot, clash, free, spread } from './days.js?v=56';
-import { norm, wordsOf, score, paint } from './search.js?v=56';
-import pages from './pages.js?v=56';
-import desk, { stickers, stick } from './desk.js?v=56';
-import night, { nextDay, sort, as } from './night.js?v=56';
-import { stock, trial, pin, current, tidy } from './update.js?v=56';
-import { merge, parse, needsOk } from './inbox.js?v=56';
-import { read } from './sentence.js?v=56';
-import { ratios, num } from './ratios.js?v=56';
-import { rewriteText, deckText, cvText, storyText, readRewrite } from './training.js?v=56';
-import { pack, unpack } from './backup.js?v=56';
-import { nudgeText, postDraft, postPrompt, finished, prepText, readPoints, askLink, askFits } from './words.js?v=56';
-import { islamic, matches, newsPrompt, isNews } from './occasions.js?v=56';
-import news, { load as loadNews, pings } from './news.js?v=56';
-import * as M from './music.js?v=56';
-import { plan, rides, agenda, SPAN, works, address, unplug } from './alerts.js?v=56';
-import { readMap, spotIn, way, hudhud, twin } from './maps.js?v=56';
-import features, { shown as allowed, flip as flipped, count as running, nameOf as featureName, setDemo, TOTAL } from './features.js?v=56';
-import pictures, { shrink, fileOf, listOf as picsOf, LIMIT } from './pics.js?v=56';
-import freshPage from './fresh.js?v=56';
-import offPage, { offdays } from './offdays.js?v=56';
-import certPage from './certs.js?v=56';
-import lingo from './lingo.js?v=56';
-import loanPage from './loan.js?v=56';
-import versusPage from './versus.js?v=56';
-import placePage, { guess } from './places.js?v=56';
-import voice from './voice.js?v=56';
-import mindMap, { grow, worth, mindText, paint as paintMind } from './mind.js?v=56';
-import weekFile from './weekpdf.js?v=56';
-import tour from './tour.js?v=56';
-import stocksPage from './stocks.js?v=56';
-import folioPage, { int } from './folio.js?v=56';
-import pricePage, { isPrice } from './prices.js?v=56';
-import barOf from './bar.js?v=56';
-import duesPage from './dues.js?v=56';
-import storyPage from './story.js?v=56';
-import outingPage from './outing.js?v=56';
-import { readClose, afterClose, trim, table, probe, cash } from './market.js?v=56';
+import { onUser, enter, reset, leave, resetEmail, setPass, dbFor, saving, passed, verify, forget, remind, stays, onFail, login, revoke, lastCopy, keepCopy, wipe } from './store.js?v=57';
+import { DAYS, MON, pad, iso, D, plus, diff, today, nowTime, minute, t12, span, dlong, dshort, days, away, weekStart, REP, repeats, inWeeks, occurs, times, repText, mins, clockOf, slot, clash, free, spread } from './days.js?v=57';
+import { norm, wordsOf, score, paint } from './search.js?v=57';
+import pages from './pages.js?v=57';
+import desk, { stickers, stick } from './desk.js?v=57';
+import night, { nextDay, sort, as } from './night.js?v=57';
+import { stock, trial, pin, current, tidy } from './update.js?v=57';
+import { merge, parse, needsOk } from './inbox.js?v=57';
+import { read } from './sentence.js?v=57';
+import { setMoon } from './hijri.js?v=57';
+import { setSpot } from './prayer.js?v=57';
+import { ratios, num } from './ratios.js?v=57';
+import { rewriteText, deckText, cvText, storyText, readRewrite } from './training.js?v=57';
+import { pack, unpack } from './backup.js?v=57';
+import { nudgeText, postDraft, postPrompt, finished, prepText, readPoints, askLink, askFits } from './words.js?v=57';
+import { islamic, matches, newsPrompt, isNews } from './occasions.js?v=57';
+import news, { load as loadNews, pings } from './news.js?v=57';
+import * as M from './music.js?v=57';
+import { plan, rides, agenda, SPAN, works, address, unplug } from './alerts.js?v=57';
+import { readMap, spotIn, way, hudhud, twin } from './maps.js?v=57';
+import features, { shown as allowed, flip as flipped, count as running, nameOf as featureName, setDemo, TOTAL } from './features.js?v=57';
+import pictures, { shrink, fileOf, listOf as picsOf, LIMIT } from './pics.js?v=57';
+import freshPage from './fresh.js?v=57';
+import offPage, { offdays } from './offdays.js?v=57';
+import certPage from './certs.js?v=57';
+import lingo from './lingo.js?v=57';
+import loanPage from './loan.js?v=57';
+import versusPage from './versus.js?v=57';
+import placePage, { guess } from './places.js?v=57';
+import voice from './voice.js?v=57';
+import mindMap, { grow, worth, mindText, paint as paintMind } from './mind.js?v=57';
+import weekFile from './weekpdf.js?v=57';
+import tour from './tour.js?v=57';
+import stocksPage from './stocks.js?v=57';
+import folioPage, { int } from './folio.js?v=57';
+import pricePage, { isPrice } from './prices.js?v=57';
+import barOf from './bar.js?v=57';
+import duesPage from './dues.js?v=57';
+import storyPage from './story.js?v=57';
+import outingPage from './outing.js?v=57';
+import { readClose, afterClose, trim, table, probe, cash } from './market.js?v=57';
 
 const VERSION = Number(new URL(import.meta.url).searchParams.get('v'));
 const $ = id => document.getElementById(id);
@@ -83,7 +85,7 @@ const EVENT = [['title', 'العنوان', 'text', 1], ['date', 'التاريخ'
 const FORM = {
   appt: EVENT,
   other: EVENT,
-  task: [['title', 'المهمة', 'text', 1], ['date', 'يومها', 'date'], ['repeat', 'التكرار', 'rep'], ['project', 'المشروع', 'proj'], ['cat', 'التصنيف', 'cat'], ['note', 'تفاصيل', 'area']],
+  task: [['title', 'المهمة', 'text', 1], ['date', 'يومها', 'date'], ['time', 'الساعة', 'time'], ['repeat', 'التكرار', 'rep'], ['project', 'المشروع', 'proj'], ['cat', 'التصنيف', 'cat'], ['note', 'تفاصيل', 'area']],
   step: [['t', 'الخطوة', 'text', 1], ['due', 'تاريخها', 'date']],
   exam: [['title', 'المادة', 'text', 1], ['date', 'التاريخ', 'date', 1], ['time', 'من الساعة', 'time'], ['end', 'إلى الساعة', 'time'], ['place', 'المكان', 'text'], MAPF, ['cat', 'التصنيف', 'cat'], ['note', 'المقرر أو تفاصيل', 'area']],
   cls: [['title', 'المادة', 'text', 1], ['day', 'اليوم', { ...DAYS }], ['start', 'من الساعة', 'time', 1], ['end', 'إلى الساعة', 'time'], ['place', 'القاعة أو المكان', 'text']],
@@ -245,7 +247,7 @@ function fixed() {
   return [...(isOn('islam') ? islam : []), ...(isOn('match') ? games : []), ...(isOn('off') ? offdays(sector()) : [])];
 }
 async function loadFeed() {
-  try { const r = await fetch('nassr.json', { cache: 'no-cache' }); if (r.ok) { feed = await r.json(); fixedAt = ''; draw(); tellLater(); } } catch { /* المناسبات تنحسب بدونه، والمباريات تطلع مع أول اتصال */ }
+  try { const r = await fetch('nassr.json', { cache: 'no-cache' }); if (r.ok) { feed = await r.json(); fixedAt = ''; setMoon(feed.moon); draw(); tellLater(); } } catch { /* المناسبات تنحسب بدونه، والمباريات تطلع مع أول اتصال */ }
 }
 const eventsOn = memo(s => [...data.events, ...fixed()].filter(e => occurs(e, s)).sort(byTime), 'events', 'prefs');
 const classesOn = memo(n => live('classes').filter(c => +c.day === n).sort(byTime), 'classes', 'prefs');
@@ -439,7 +441,7 @@ function examBox() {
 ${listOf(left.slice(0, 3))}${left.length > 3 ? `<details><summary>باقي الاختبارات (${left.length - 3})</summary>${listOf(left.slice(3))}</details>` : ''}</section>`;
 }
 const listOf = l => `<ol class="count-list">${l.map(e => { const n = diff(today(), e.date); return `<li>${btn('events', e.id, '', `<b${n < 2 ? ' class="soon"' : ''}>${n < 2 ? away(n) : `${n}<small>${n <= 10 ? 'أيام' : 'يوم'}</small>`}</b><span><strong>${esc(e.title)}</strong><small>${DAYS[D(e.date).getDay()]} ${dshort(e.date)}</small><small>${esc(join([span(e.time, e.end), e.place]))}</small></span>`)}</li>`; }).join('')}</ol>`;
-const quickBar = () => !isOn('say') ? '' : `<form class="inline" data-form="quick"><label for="quick">أضف بجملة</label><input id="quick" type="text" autocomplete="off" enterkeyhint="go" placeholder="اكتب الموعد ويومه ووقته">${isOn('voice') ? `<button type="button" class="sq mic" id="mic2" aria-label="قلها بصوتك">${icon('mic')}</button>` : ''}<button class="go">أضف</button></form>`;
+const quickBar = () => !isOn('say') ? '' : `<form class="inline" data-form="quick"><label for="quick">أضف بجملة</label><input id="quick" type="text" autocomplete="off" enterkeyhint="go" placeholder="اكتب موعد أو مهمة، ومتى">${isOn('voice') ? `<button type="button" class="sq mic" id="mic2" aria-label="قلها بصوتك">${icon('mic')}</button>` : ''}<button class="go">أضف</button></form>`;
 
 const dayList = s => [...eventsOn(s).filter(e => !e.until || s === e.date || s === e.until).map(e => [e.time || '', eventRow(e)]), ...classesOn(D(s).getDay()).map(c => [c.start || '', classRow(c)])].sort((a, b) => a[0].localeCompare(b[0])).map(x => x[1]).join('');
 const canInstall = () => !matchMedia('(display-mode:standalone)').matches && !navigator.standalone;
@@ -640,7 +642,7 @@ ${isOn('formal') && list.some(l => l.formal) ? `<div class="kinds switch" role="
     const cells = Math.ceil((first.getDay() + new Date(y, m, 0).getDate()) / 7) * 7;
     let grid = DAYS.map(d => `<div class="dow">${d.replace('ال', '')}</div>`).join('');
     for (let i = 0; i < cells; i++) grid += dayCell(plus(start, i));
-    const list = [...eventsOn(sel).map(e => [e.time || '', eventRow(e)]), ...classesOn(D(sel).getDay()).map(c => [c.start || '', classRow(c)]), ...projectsOn(sel).map(p => ['', projectRow(p)]), ...PG.todos().filter(x => x.due === sel).map(x => ['', todoLine(x)]), ...repliesOn(sel).map(r => ['~', replyRow(r)])].sort((a, b) => a[0].localeCompare(b[0])).map(x => x[1]).join('');
+    const list = [...eventsOn(sel).map(e => [e.time || '', eventRow(e)]), ...classesOn(D(sel).getDay()).map(c => [c.start || '', classRow(c)]), ...projectsOn(sel).map(p => ['', projectRow(p)]), ...PG.todos().filter(x => x.due === sel).map(x => [x.time, todoLine(x)]), ...repliesOn(sel).map(r => ['~', replyRow(r)])].sort((a, b) => a[0].localeCompare(b[0])).map(x => x[1]).join('');
     const month = fixed().filter(e => e.date.slice(0, 7) === ym).sort((a, b) => a.date.localeCompare(b.date) || byTime(a, b));
     return `<div class="cal"><section><div class="head"><h2>${MON[m - 1]} ${y}</h2>${by}<span class="trio"><button type="button" class="sq" data-mv="-1">السابق</button><button type="button" class="sq" data-mv="0">اليوم</button><button type="button" class="sq" data-mv="1">التالي</button></span></div><div class="grid" id="grid">${grid}</div>${month.length ? `<h3 class="group">مناسبات الشهر</h3><ul class="list">${month.map(e => eventRow(e, DAYS[D(e.date).getDay()] + ' ' + D(e.date).getDate())).join('')}</ul>` : ''}</section><section><h3>${dlong(sel)}</h3><small>${away(diff(t, sel))}</small>${list ? `<ul class="list">${list}</ul>` : '<p style="padding-block:14px">ما عندك شي في هذا اليوم.</p>'}<button type="button" class="sq" style="margin-top:12px" data-new="appt" data-on="${sel}">إضافة في هذا اليوم</button></section></div>`;
   },
@@ -810,7 +812,7 @@ const DO = /^\s*(?:أضف|اضف|ضيف|ضف|سجل|سجّل|حط|ذكرني)\s+
 function commands(q, tokens) {
   const out = [], put = (ic, html, act) => out.push(`<li>${act.startsWith('href') ? `<a ${act}>` : `<button type="button" ${act}>`}${icon(ic)}<span>${html}</span>${act.startsWith('href') ? '</a>' : '</button>'}</li>`);
   const text = q.match(DO)?.[1];
-  if (text) { const { type, v } = read(text), k = canAdd(type) && type || (v.date || v.time || v.with || !canAdd('task') ? 'appt' : 'task'); put('add', `أضف ${TYPES[k]}: <b>${esc(v.title && v.with ? `${v.title} مع ${v.with}` : v.title || text)}</b>`, `data-say="${esc(text)}" data-as="${k}"`); }
+  if (text) { const { type, v, plan } = read(text), k = canAdd(type) && type || (v.date || v.time || v.with || !canAdd('task') ? 'appt' : 'task'); if (plan && k !== 'project' && canAdd('project')) put('projects', `أضف مشروع بخطواته: <b>${esc(plan.title)}</b>`, `data-say="${esc(text)}" data-as="project"`); put('add', `أضف ${TYPES[k]}: <b>${esc(v.title && v.with ? `${v.title} مع ${v.with}` : v.title || text)}</b>`, `data-say="${esc(text)}" data-as="${k}"`); }
   const names = tokens.filter(x => !['اضف', 'ضيف', 'ضف', 'موعد', 'مع', 'افتح', 'صفحه', 'اتصل'].includes(x));
   if (names.length) for (const p of live('people').map(p => [score(names, p.name), p]).filter(x => x[0]).sort((a, b) => b[0] - a[0]).slice(0, 2)) {
     if (!text) put('add', `أضف موعد مع <b>${esc(p[1].name)}</b>`, `data-new="appt" data-with="${esc(p[1].name)}"`);
@@ -1079,7 +1081,7 @@ function usePlan(k) {
   $('form').querySelectorAll('[data-plan]').forEach(b => b.setAttribute('aria-pressed', b.dataset.plan === k));
 }
 // أهم الخانات تطلع أول، والباقي تحت "تفاصيل أكثر"، ويطلع مفتوح لو فيه شي مكتوب
-const MAINF = { task: ['title', 'date'], appt: ['title', 'date', 'time', 'map'], other: ['title', 'date', 'time'], exam: ['title', 'date', 'time', 'end'] };
+const MAINF = { task: ['title', 'date', 'time'], appt: ['title', 'date', 'time', 'map'], other: ['title', 'date', 'time'], exam: ['title', 'date', 'time', 'end'] };
 function fields(type, v) {
   const f = x => x.map(y => field(y, v[y[0]] ?? '')).join(''), top = MAINF[type];
   if (!top) return f(FORM[type]);
@@ -1107,12 +1109,15 @@ function open(type, id, v, more = {}) {
 const blank = (on, type) => ({ date: on || (type === 'task' || type === 'cert' ? '' : tab() === 'calendar' ? sel : today()), due: type === 'project' ? '' : plus(today(), type === 'wait' ? WAIT : 1), day: new Date().getDay(), repeat: 'none', goal: 7, state: 'active', y0: new Date().getFullYear() - 2, y1: new Date().getFullYear() - 1 });
 const add = (type, v = {}, more = {}) => open(type, null, { ...blank(v.date, type), ...v }, { base: v, from: type, ...more });
 // الجملة تعبي الخانات، وأنت تراجعها وتحفظ
-function fromText(text) {
-  const { type, v } = read(text), k = canAdd(type) && type || (v.date || v.time ? 'appt' : cur.from);
+// whole: الجملة جت كاملة من الشريط السريع. اللي ما له يوم ولا هو لقاء يصير مهمة، مو موعد اليوم
+// as: النوع اخترته أنت بزر، فما يتغير
+function fromText(text, { whole, as } = {}) {
+  let { type, v, plan, meet } = read(text), k = as || canAdd(type) && type || (v.date || v.time || whole && (meet || !canAdd('task')) ? 'appt' : whole ? 'task' : cur.from);
+  if (cur.from === 'project' && plan) { k = 'project'; v = plan; }
   if (k === 'person' || k === 'file') v.name = v.title;
   else if (k === 'idea' || k === 'note') v.body ??= v.title;
-  const plan = $('f-plan') && { plan: $('f-plan').value, plan0: cur.plan0 };
-  add(k, { ...cur.base, ...v, ...plan }, { base: cur.base, from: cur.from, idea: cur.idea, plan0: cur.plan0, pics: cur.pics });
+  const steps = $('f-plan') && { plan: $('f-plan').value, plan0: cur.plan0 };
+  add(k, { ...cur.base, ...v, ...steps }, { base: cur.base, from: cur.from, idea: cur.idea, plan0: cur.plan0, pics: cur.pics });
 }
 function switchKind(k) {
   const v = values();
@@ -1199,7 +1204,7 @@ async function save() {
   // المهمة المتكررة لها يوم أصلي (date)، ويوم حالي (move) يتغير كل ما خلصت أو تأجلت
   const task = type === 'task' && data.tasks.find(x => x.id === id), same = task && v.date === PG.dueOf(task) && task.repeat === v.repeat && String(task.days || '') === String(v.days);
   if (same) v.date = task.date || '';
-  if (type === 'task' && v.repeat !== 'none') v.date ||= today();
+  if (type === 'task' && (v.repeat !== 'none' || v.time)) v.date ||= today();
   if (v.stop && v.repeat !== 'none' && v.stop < v.date) return ferr('آخر يوم للتكرار لازم يكون بعد أول يوم.');
   if (col === 'events' || type === 'task') Object.assign(v, solid(v));
   if (repeats(v) && !times(v, v.date, 1).length) return ferr('ما بقى ولا مرة من هذا التكرار. غيّر الأيام أو آخر يوم.');
@@ -1575,13 +1580,26 @@ const alerts = () => data.prefs.find(p => p.id === 'alerts') || {};
 const plug = () => { try { const p = JSON.parse(localStorage.getItem(PLUG)); return p?.uid === guest?.uid ? p : null; } catch { return null; } };
 const plugged = () => works() && Notification.permission === 'granted' && plug();
 const fullName = e => (e.kind === 'match' ? 'مباراة ' : e.kind === 'exam' && !/^اختبار/.test(e.title) ? 'اختبار ' : '') + e.title + (e.moon ? ' (حسب الرؤية)' : '');
+// المهام: اللي لها وقت توصل في وقتها، والباقي مرة وحدة الصبح. المتكررة نجهز منها أسبوعين، وتتجدد كل ما انفتح الموقع
+function chores() {
+  const t = today(), end = plus(t, SPAN), l = PG.todos().filter(x => x.due >= t && x.due <= end).map(x => ({ title: x.title, date: x.due, time: x.time }));
+  for (const x of live('tasks')) if (!x.done && repeats(x)) {
+    const due = PG.dueOf(x), from = due >= t ? plus(due, 1) : t;
+    for (const date of times(x, from, 14)) if (date <= plus(t, 14)) l.push({ title: x.title, date, time: x.time || '' });
+  }
+  const rest = {};
+  for (const x of l) if (!x.time) (rest[x.date] ||= []).push(x.title);
+  return [...l.filter(x => x.time).map(x => ({ ...x, chore: true, when: 'الساعة ' + t12(x.time) })), ...Object.entries(rest).map(([date, names]) => ({ chore: true, date, names }))];
+}
 function reminders() {
   const days = [];
-  for (let i = 0, s = today(); i <= SPAN; i++, s = plus(s, 1)) {
-    if (!isOn('before')) break;
-    for (const e of eventsOn(s)) if (e.kind !== 'off' && (!e.until || s === e.date)) days.push({ title: fullName(e), date: s, time: e.time, when: 'الساعة ' + t12(e.time), place: e.place });
-    for (const p of projectsOn(s)) days.push({ title: 'تسليم ' + p.title, date: s });
+  const ahead = isOn('before'), sharp = isOn('ontime');
+  for (let i = 0, s = today(); i <= SPAN && (ahead || sharp); i++, s = plus(s, 1)) {
+    // المناسبات العامة اللي بدون وقت ما نذكرك فيها في يومها، بس قبله
+    for (const e of eventsOn(s)) if (e.kind !== 'off' && (!e.until || s === e.date)) days.push({ title: fullName(e), date: s, time: e.time, when: 'الساعة ' + t12(e.time), place: e.place, early: ahead, sharp: sharp && !!(e.time || !e.fixed) });
+    for (const p of projectsOn(s)) days.push({ title: 'تسليم ' + p.title, date: s, early: ahead, sharp });
   }
+  if (isOn('tasks') && isOn('todoping')) days.push(...chores());
   for (const r of awaiting()) if (r.due >= today()) days.push({ ask: true, title: r.from ? 'تابع مع ' + r.from : 'وقت المتابعة', date: r.due, text: 'ما جاك رد على: ' + r.title });
   const end = plus(today(), SPAN);
   if (isOn('off') && data.prefs.find(p => p.id === 'site')?.offping) days.push(...OFFS.pings(end));
@@ -1594,7 +1612,7 @@ function reminders() {
 }
 const alertsBox = () => {
   if (!remind && !DEMO) return '';
-  const on = plugged(), sure = '<p class="calm">يوصلك إشعار قبل كل موعد بيوم، وقبله بساعة، حتى لو الموقع مسكر. والموعد اللي بدون وقت تذكيره الساعة 6 المساء قبله بيوم. وإذا انتظرت رد وما جاك، نذكرك تتابعه الساعة 10 الصباح. وإذا حددت من "قبل النوم" متى تقوم، يوصلك وقتها أول شي تسويه.</p>';
+  const on = plugged(), sure = '<p class="calm">يوصلك إشعار قبل كل موعد بيوم، وقبله بساعة، وفي وقته، حتى لو الموقع مسكر. والموعد اللي بدون وقت تذكيره الساعة 6 المساء قبله بيوم، و9 الصباح في يومه.</p><p class="calm">والمهمة اللي لها ساعة يوصلك تذكيرها في ساعتها، وباقي مهام اليوم توصلك مرة وحدة الساعة 9 الصباح.</p><p class="calm">وإذا انتظرت رد وما جاك، نذكرك تتابعه الساعة 10 الصباح. وإذا حددت من "قبل النوم" متى تقوم، يوصلك وقتها أول شي تسويه.</p>';
   let h = '';
   if (DEMO) h = '<p class="calm">تتفعل من حسابك، مو من نسخة التجربة.</p>';
   else if (plugging) h = '<button type="button" class="go" disabled>لحظة…</button>';
@@ -2341,7 +2359,7 @@ function press(b) {
   else if (s.turn) {
     const i = data.ideas.find(x => x.id === s.id), text = String(i?.body || '');
     if (!i) return;
-    if (s.turn === 'appt') { add('appt', {}, { idea: i.id }); $('say').value = text; fromText(text); }
+    if (s.turn === 'appt') { add('appt', {}, { idea: i.id }); $('say').value = text; fromText(text, { as: 'appt' }); }
     else if (s.turn === 'note') add('note', { body: text }, { idea: i.id });
     else ideaToProject(i);
   } else if (s.think) { const i = data.ideas.find(x => x.id === s.think); if (i) think(i); }
@@ -2411,7 +2429,7 @@ $('view').addEventListener('submit', async e => {
   if (f.dataset.form === 'watch') { const c = data.stocks.find(o => o.id === f.dataset.of); if (c) quiet('stocks', c.id, { watch: [...(c.watch || []), { t: text, done: false }].slice(0, 30) }); return; }
   if (f.dataset.form === 'song') return addSong(text);
   if (f.dataset.form === 'place') return addPlace(text);
-  if (f.dataset.form === 'quick') { add('appt'); $('say').value = text; fromText(text); }
+  if (f.dataset.form === 'quick') { add('appt'); $('say').value = text; fromText(text, { whole: true }); }
   else if (f.dataset.form === 'idea') db.collection('ideas').doc().set({ body: text, created: new Date().toISOString() }).then(() => toast('انحفظت الفكرة'), er => { $('newidea').value = text; toast(why(er)); });
   else if (f.dataset.form === 'point') addPoints(sub(), [text]);
   else if (f.dataset.form === 'task') newTask(text);
@@ -2429,9 +2447,9 @@ async function addPlace(text) {
 }
 // المهمة تنحفظ على طول، ويومها وتكرارها ينفهم من الجملة
 function newTask(text) {
-  const { v } = read('مهمة: ' + text), x = solid({ title: v.title || text, date: v.date || '', repeat: v.repeat || 'none', days: v.days || [], note: '' });
+  const { v } = read('مهمة: ' + text), x = solid({ title: v.title || text, date: v.date || '', time: v.time || '', repeat: v.repeat || 'none', days: v.days || [], note: '' });
   if (x.repeat !== 'none') x.date ||= today();
-  db.collection('tasks').doc().set({ ...x, title: x.title.slice(0, 200), done: false, created: new Date().toISOString() }).then(() => toast(join(['انضافت', x.date && away(diff(today(), x.date))])), e => { if ($('newtask')) $('newtask').value = text; toast(why(e)); });
+  db.collection('tasks').doc().set({ ...x, title: x.title.slice(0, 200), done: false, created: new Date().toISOString() }).then(() => toast(join(['انضافت', x.date && away(diff(today(), x.date)), x.time && t12(x.time)])), e => { if ($('newtask')) $('newtask').value = text; toast(why(e)); });
 }
 
 /* سحب المهمة: يمين خلصت، ويسار بكرة */
@@ -2694,7 +2712,7 @@ const AUTH = {
 };
 const say = (t, bad) => { $('msg').textContent = t; $('msg').className = bad ? 'err' : ''; };
 function gate(m) {
-  mode = m;
+  mode = $('gate').dataset.mode = m;
   [$('gt').textContent, $('gb').textContent, $('gback').textContent] = GATE[m];
   $('gpl').hidden = $('gsl').hidden = m === 'forgot' || m === 'code';
   $('gcl').hidden = $('gagain').hidden = m !== 'code';
@@ -2872,6 +2890,7 @@ function start(user) {
     seen[c] = laid[c] = 1;
     if (moved) {
       data[c] = list.filter(x => !x.gone);
+      if (c === 'prefs') setSpot(home(), list.find(p => p.id === 'site')?.city); // أوقات الصلاة من موقع بيتك، أو من مدينتك
       gone[c] = Object.fromEntries(list.filter(x => x.gone).map(x => [x.id, x]));
     }
     const marks = hold(c, s.docs);
@@ -2944,6 +2963,7 @@ $('ask').innerHTML = icon('ask') + '<span>اكتب لكلاود</span>';
 $('up').innerHTML = icon('up');
 document.body.insertAdjacentHTML('beforeend', stickers());
 $('gart').innerHTML = stick('appt');
+for (const li of $('gwhat').children) li.insertAdjacentHTML('afterbegin', stick(li.dataset.stk));
 paintTheme();
 
 /* ---------- التحديث ---------- */
@@ -3018,7 +3038,7 @@ if (!oob && !DEMO) {
     try { render(); } catch (e) { console.error(e); }
   }
 }
-if (CHECK) import('./check.js?v=56');
+if (CHECK) import('./check.js?v=57');
 else {
   document.addEventListener('visibilitychange', () => refresh());
   addEventListener('pageshow', () => refresh());

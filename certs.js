@@ -1,5 +1,5 @@
 // شهاداتي: الشهادة وصورتها ومتى تنتهي، وقائمة جاهزة للسيرة. محفوظة في certs { title, org, date, until, no, url, pics, remind }
-import { D, MON, plus, diff, today, dlong, dshort, days } from './days.js?v=56';
+import { D, MON, plus, diff, today, dlong, dshort, days } from './days.js?v=57';
 const WARN = 60; // كم يوم قبل النهاية نعلّم عليها
 const AHEAD = 30; // والتذكير قبلها بكم
 const monthOf = s => `${MON[D(s).getMonth()]} ${s.slice(0, 4)}`;

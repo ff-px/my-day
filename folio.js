@@ -1,6 +1,6 @@
 // المحفظة التجريبية: فلوس وهمية وأسعار إقفال حقيقية، عشان تتعلم قراراتك. العمليات في trades، والبداية والأيام في prefs/folio.
-import { today, dshort, diff } from './days.js?v=56';
-import { cash, pct, chart, closeDay, ltr } from './market.js?v=56';
+import { today, dshort, diff } from './days.js?v=57';
+import { cash, pct, chart, closeDay, ltr } from './market.js?v=57';
 
 export const RATE = .00155, VAT = .15; // أعلى عمولة للوسيط، والضريبة عليها
 export const TAGS = { read: 'قريت القوائم', cheap: 'سعرها أقل من قيمتها', div: 'توزيعاتها', news: 'خبر عنها', crowd: 'الكل يشتري', feel: 'إحساس' };

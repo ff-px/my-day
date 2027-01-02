@@ -2,8 +2,8 @@
 // اللي من الإيميل يندمج تلقائي، واللي من المحادثة ينتظر موافقتك (needsOk).
 // قاعدة وحدة للدمج: الرسالة الأحدث تحدّث البند، والرسالة نفسها ما تمسح تعديلك ولا ترجّع شي حذفته.
 
-import { mapUrl, spotIn } from './maps.js?v=56';
-import { REP, inWeeks, times } from './days.js?v=56';
+import { mapUrl, spotIn } from './maps.js?v=57';
+import { REP, inWeeks, times } from './days.js?v=57';
 
 // أي رسالة قبل 22 ديسمبر 2026 بتوقيت الرياض ما تدخل الموقع.
 const SINCE = '2026-12-21T21:00:00Z';
@@ -28,7 +28,7 @@ const FIELDS = {
   notes: { title: text(200), body: text(4000), project: text(80), src: oneOf(['chat']), received: text(40) },
   links: { title: text(200), url: match(WEB), group: text(80), project: text(80), src: oneOf(['chat']), received: text(40) },
   habits: { title: text(200), goal: count, src: oneOf(['chat']), received: text(40) },
-  tasks: { title: text(200), date: match(DATE), project: text(80), note: text(1000), src: oneOf(['chat']), received: text(40) }
+  tasks: { title: text(200), date: match(DATE), time: match(TIME), project: text(80), note: text(1000), src: oneOf(['chat']), received: text(40) }
 };
 const NEEDED = { events: ['title', 'date', 'received'], replies: ['title', 'received'], people: ['name', 'received'], projects: ['title', 'received'], files: ['name', 'url', 'received'], ideas: ['body', 'received'], notes: ['body', 'received'], links: ['title', 'url', 'received'], habits: ['title', 'received'], tasks: ['title', 'received'] };
 

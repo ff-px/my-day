@@ -1,27 +1,29 @@
 // فحص النسخة الجديدة قبل ما تنفتح لك (?demo&check): يشتغل في صفحة مخفية وببيانات وهمية، ويرسل النتيجة للصفحة الأصلية.
 // كل فحص يسوي اللي تسويه أنت: يفتح ويضيف ويعدل ويحذف. ولو فشل واحد، تبقى على نسختك الحالية.
-import * as T from './days.js?v=56';
-import { read } from './sentence.js?v=56';
-import { pack, unpack } from './backup.js?v=56';
-import { plan, rides, agenda } from './alerts.js?v=56';
-import { readMap, way, twin } from './maps.js?v=56';
-import { wordsOf, score } from './search.js?v=56';
-import { sort } from './night.js?v=56';
-import { merge } from './inbox.js?v=56';
-import { clean, pings } from './news.js?v=56';
-import { shrink } from './pics.js?v=56';
-import { offdays } from './offdays.js?v=56';
-import { TERMS, pick } from './terms.js?v=56';
-import { nextGap } from './lingo.js?v=56';
-import { loan } from './loan.js?v=56';
-import { grow } from './mind.js?v=56';
-import { pdf } from './weekpdf.js?v=56';
-import { stopsOn } from './tour.js?v=56';
-import { tidySaid } from './voice.js?v=56';
-import { table, readClose, afterClose, quote, nextResult } from './market.js?v=56';
-import { nextDay } from './outing.js?v=56';
-import { due } from './story.js?v=56';
-import { books, deal, lessons } from './folio.js?v=56';
+import * as T from './days.js?v=57';
+import { read } from './sentence.js?v=57';
+import { pack, unpack } from './backup.js?v=57';
+import { plan, rides, agenda } from './alerts.js?v=57';
+import { readMap, way, twin } from './maps.js?v=57';
+import { wordsOf, score } from './search.js?v=57';
+import { sort } from './night.js?v=57';
+import { merge } from './inbox.js?v=57';
+import { clean, pings } from './news.js?v=57';
+import { shrink } from './pics.js?v=57';
+import { offdays } from './offdays.js?v=57';
+import { TERMS, pick } from './terms.js?v=57';
+import { nextGap } from './lingo.js?v=57';
+import { loan } from './loan.js?v=57';
+import { grow } from './mind.js?v=57';
+import { pdf } from './weekpdf.js?v=57';
+import { stopsOn } from './tour.js?v=57';
+import { tidySaid } from './voice.js?v=57';
+import { table, readClose, afterClose, quote, nextResult } from './market.js?v=57';
+import { nextDay } from './outing.js?v=57';
+import { due } from './story.js?v=57';
+import { books, deal, lessons } from './folio.js?v=57';
+import { fromHijri } from './hijri.js?v=57';
+import { around } from './prayer.js?v=57';
 
 const $ = q => document.querySelector(q), wait = ms => new Promise(r => setTimeout(r, ms));
 const must = (ok, why) => { if (!ok) throw new Error(why); };
@@ -198,6 +200,11 @@ const CHECKS = {
     const x = read('اجتماع مع خالد الخميس 5 العصر', new Date(2026, 11, 22, 9));
     must(x.type === 'appt' && x.v.date === '2026-12-24' && x.v.time === '17:00' && x.v.with === 'خالد', 'sentence');
     must(score(wordsOf('اجتمع خالد'), 'اجتماع مع خالد'), 'search');
+    const now = new Date(2027, 0, 2, 10), kind = s => read(s, now).type;
+    must(kind('واجب الرياضيات بكرة') === 'task' && kind('مشروع العمل') === 'task' && kind('آخر يوم لتسليم الواجب الأحد') === 'appt', 'kind');
+    // الجهاز اللي ما يعرف التقويم الهجري، أو توقيته بعيد عن المدينة، يرجع فاضي وما يتعطل
+    const h = fromHijri(1, 9, 1446, now), p = around('2027-01-02', 'asr');
+    must((!h || h === '2025-03-01') && (p == null || p > 840 && p < 1020), 'hijri');
   },
   'التكرار والتعارض': () => {
     const e = { date: '2026-12-22', time: '18:00', end: '19:00', repeat: 'weekly', days: [2, 4], skip: ['2026-12-24'] };
@@ -209,7 +216,11 @@ const CHECKS = {
     must(T.times(x, x.date, 9).join() === '2027-01-17,2027-01-19,2027-01-24,2027-01-31,2027-02-02', 'times');
     must(merge('events', { ...raw, received: '2026-12-25T10:00:00Z' }, { ...x, skip: ['2027-01-19'] }).skip.length === 2 && merge('events', { title: 'ب', date: '2027-01-17', received: raw.received }).repeat === 'none', 'merge');
   },
-  'التذكيرات': () => { const l = plan([{ title: 'أ', date: '2030-01-02', time: '10:00', when: 'الساعة 10' }], false); must(l.length === 2 && l[1][1] - l[1][0] === 60, 'plan'); const [w] = plan([{ wake: true, date: '2030-01-02', time: '06:45', text: 'ب' }], false); must(w[3] === 'ب' && w[1] - w[0] === 120, 'wake'); },
+  'التذكيرات': () => { const l = plan([{ title: 'أ', date: '2030-01-02', time: '10:00', when: 'الساعة 10' }], false); must(l.length === 2 && l[1][1] - l[1][0] === 60, 'plan'); const [w] = plan([{ wake: true, date: '2030-01-02', time: '06:45', text: 'ب' }], false); must(w[3] === 'ب' && w[1] - w[0] === 120, 'wake');
+    const d = { title: 'أ', date: '2030-01-02', time: '10:00', when: 'الساعة 10' };
+    must(plan([{ ...d, sharp: true }], false).length === 3 && plan([{ ...d, early: false, sharp: true }], false).length === 1, 'sharp');
+    const c = plan([{ ...d, chore: true }, { chore: true, date: d.date, names: ['ب', 'ج'] }], false); must(c.length === 2 && c[0][3] === 'ب، ج' && c[1][2] === 'أ', 'chore');
+  },
   'مكان الموعد والطريق': async () => {
     const g = readMap('https://www.google.com/maps/place/A/@24.7,46.7,17z/data=!3d24.7136!4d46.6753');
     must(way(g).url === 'https://l.hudhud.sa/l/th3hw4gzjkfn' && !readMap('https://example.com/maps/@24.7,46.7'), 'link');
@@ -228,9 +239,9 @@ const CHECKS = {
   'النسخة الاحتياطية': () => { const x = unpack(pack({ notes: [{ id: 'a', body: 'ب' }] }, 'x'), { notes: [] }); must(x.missing.length === 1 && x.missing[0].v.body === 'ب', 'backup'); },
   // الدخول ما ينفع نجربه بحسابك، فنتأكد إن ملفاته موجودة وتركب على بعضها
   'ملفات الدخول والحفظ': async () => {
-    const text = await (await fetch('./store.js?v=56')).text(), lib = await import(text.match(/from '(\.\/firebase\.js\?v=\d+)'/)[1]);
+    const text = await (await fetch('./store.js?v=57')).text(), lib = await import(text.match(/from '(\.\/firebase\.js\?v=\d+)'/)[1]);
     for (const [, name] of text.matchAll(/\bF\.(\w+)/g)) must(name in lib, name);
-    const need = (await (await fetch('./app.js?v=56')).text()).match(/import \{([^}]+)\} from '\.\/store\.js/)[1].split(',').map(x => x.trim());
+    const need = (await (await fetch('./app.js?v=57')).text()).match(/import \{([^}]+)\} from '\.\/store\.js/)[1].split(',').map(x => x.trim());
     for (const name of need) must(new RegExp(`export (?:const|async function|function) ${name}\\b`).test(text), name);
   }
 };
