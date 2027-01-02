@@ -1,8 +1,8 @@
 // مصطلح اليوم وكلمات الشغل. المصطلحات في terms.js، وهنا صفحاتها ومراجعتها.
 // words: كلماتك { term: رقم المصطلح، أو en و ar و note و line لكلمة كتبتها أنت، gap كم يوم بين المراجعات، due موعدها، at آخر مراجعة، off شلتها }
 // prefs/terms: مصطلح اليوم { day، term، from، url، seen: { رقمه: يومه } }
-import { TERMS, AREAS, BY, pick } from './terms.js?v=55';
-import { plus, diff, today, dshort, days } from './days.js?v=55';
+import { TERMS, AREAS, BY, pick } from './terms.js?v=56';
+import { plus, diff, today, dshort, days } from './days.js?v=56';
 const A_DAY = 5, FIXED = 30; // كم كلمة في اليوم، والكلمة ثبتت إذا صار بين مراجعاتها شهر
 
 // النسيان يرجعها بكرة، والمعرفة تبعدها أكثر كل مرة: أسبوع، 15 يوم، 33 يوم...
@@ -13,7 +13,7 @@ export default function lingo(k) {
   let open = '', more = 0, ring = ''; // الكلمة اللي كشفت معناها، وكم كلمة زيادة طلبتها اليوم، واللي تسمعها
   const en = (s, cls = '') => `<bdi dir="ltr" lang="en"${cls && ` class="${cls}"`}>${esc(s)}</bdi>`;
   const line = s => en(s).replace(/\*(.+?)\*/, '<b>$1</b>');
-  const nav = now => `<nav class="seg" aria-label="كلمات الشغل">${[['', 'المراجعة'], ['mine', 'كلماتي'], ['terms', 'المصطلحات']].map(([id, t]) => `<a href="#words${id && '/' + id}"${id === now ? ' aria-current="true"' : ''}>${t}</a>`).join('')}</nav>`;
+  const nav = now => `<nav class="seg inbar" aria-label="كلمات الشغل">${[['', 'المراجعة'], ['mine', 'كلماتي'], ['terms', 'المصطلحات']].map(([id, t]) => `<a href="#words${id && '/' + id}"${id === now ? ' aria-current="true"' : ''}>${t}</a>`).join('')}</nav>`;
   const hear = s => 'speechSynthesis' in window ? `<button type="button" class="hear" data-hear="${esc(s.replace(/\s*\(.*\)/, ''))}" aria-label="اسمع نطقها">${icon('sound')}</button>` : '';
   const ipa = s => s ? `<small class="ipa">${en('/' + s + '/')}</small>` : '';
 
@@ -82,7 +82,12 @@ export default function lingo(k) {
     const l = mine().sort((a, b) => a.en.localeCompare(b.en));
     return nav('mine') + `<div class="head"><h2>${l.length ? `كلماتي (${l.length})` : 'كلماتي'}</h2><button type="button" class="go" data-new="word">أضف كلمة</button></div>` + bars() + (l.length ? `<ul class="words">${l.map(row).join('')}</ul>` : '<p class="calm">أي كلمة تراجعها أو تضيفها تطلع هنا، ومتى ترجع لك.</p>');
   }
-  const page = id => id === 'mine' ? list() : id === 'terms' ? terms() : id.startsWith('t-') && BY.has(id.slice(2)) ? one(BY.get(id.slice(2))) : review();
+  // تقدمي: وش ثبت، ووش يرجع لك ومتى
+  function stats() {
+    const l = mine(), t = today(), due = l.filter(w => w.at && !(w.gap >= FIXED)), box = (n, s) => `<div><b>${n}</b><small>${s}</small></div>`, ok = l.filter(w => w.gap >= FIXED).sort((a, b) => a.en.localeCompare(b.en));
+    return nav('stats') + '<div class="head"><h2>تقدمي</h2></div>' + (l.length ? bars() + `<div class="stats">${box(due.filter(w => w.due <= t).length, 'ترجع اليوم')}${box(due.filter(w => w.due === plus(t, 1)).length, 'بكرة')}${box(due.filter(w => w.due > plus(t, 1) && w.due <= plus(t, 7)).length, 'خلال أسبوع')}</div>` + (ok.length ? `<h3 class="group">ثبتت عندك</h3><ul class="words">${ok.map(row).join('')}</ul>` : '<p class="calm">الكلمة تثبت إذا عرفتها كم مرة ورا بعض، وبينهم أيام أكثر كل مرة.</p>') : '<p class="calm">راجع أول كلمة، ويطلع تقدمك هنا.</p>');
+  }
+  const page = id => id === 'stats' ? stats() : id === 'mine' ? list() : id === 'terms' ? terms() : id.startsWith('t-') && BY.has(id.slice(2)) ? one(BY.get(id.slice(2))) : review();
 
   // بعد تقييمك: [رقم الوثيقة، اللي ينحفظ]
   function rate(id, how) {

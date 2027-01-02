@@ -1,5 +1,5 @@
 // قصة شركة كل أسبوع: من weekly/stories.json، وكل قصة تطلع يومها (from). وجوابك ينحفظ في prefs/stories.
-import { today, diff, dshort, plus } from './days.js?v=55';
+import { today, diff, dshort, plus } from './days.js?v=56';
 
 let list = null, asked = 0;
 const P = '#7a3352', D2 = '#5c2440', A = '#f2b277', O = '#d98c4c', G = '#8fa37a', R = '#c58aa4', C = '#fff9f2', K = '#2a1d24', L = '#8d4465';
@@ -28,6 +28,10 @@ export default function story({ data, esc, icon, draw }) {
     load();
     if (!list) return '<p class="calm">لحظة، نجيب القصة…</p>';
     const out = due(list), x = id ? out.find(s => s.id === id) : out[0], soon = list.filter(s => s.from > today()).sort((a, b) => a.from < b.from ? -1 : 1).slice(0, 3);
+    if (id === 'old' || id === 'mine') {
+      const l = id === 'old' ? out.slice(1) : out.filter(s => mine(s.id));
+      return `<div class="head"><h2>${id === 'old' ? 'قصص سابقة' : 'إجاباتي'}</h2></div>` + (!l.length ? `<div class="empty">${icon('story')}<p>${id === 'old' ? 'هذي أول قصة. كل أحد تطلع قصة جديدة، واللي قبلها تلقاها هنا.' : 'جاوب على سؤال أي قصة، وتلقى جوابك هنا.'}</p></div>` : id === 'old' ? `<ul class="words">${l.map(s => `<li><a href="#story/${esc(s.id)}"><span><strong>${esc(s.title)}</strong><small>${dshort(s.from)}${mine(s.id) ? '، جاوبت عليها' : ''}</small></span>${icon('go')}</a></li>`).join('')}</ul>` : l.map(s => `<section class="card box4 said5"><a href="#story/${esc(s.id)}">${esc(s.title)}</a><small>${esc(s.ask)}</small><p>${esc(mine(s.id))}</p></section>`).join(''));
+    }
     if (!x) return '<p class="calm">ما قدرنا نوصل للقصص. تأكد من الاتصال وجرّب مرة ثانية.</p>';
     const old = out.filter(s => s !== x);
     return (id && x !== out[0] ? '<a class="lnk up" href="#story">قصة الأسبوع</a>' : '') + `<article class="card tale">${(ART[x.art] || ART.book)()}<div><span class="tag c-purple">${x === out[0] ? 'قصة الأسبوع' : dshort(x.from)}</span><h2>${esc(x.title)}</h2><p class="soft">${esc(x.sub)}</p></div></article>

@@ -1,42 +1,43 @@
 import config from './config.js?v=4';
-import { onUser, enter, reset, leave, resetEmail, setPass, dbFor, saving, passed, verify, forget, remind, stays, onFail, login, revoke, lastCopy, keepCopy, wipe } from './store.js?v=55';
-import { DAYS, MON, pad, iso, D, plus, diff, today, nowTime, minute, t12, span, dlong, dshort, days, away, weekStart, REP, repeats, inWeeks, occurs, times, repText, mins, clockOf, slot, clash, free, spread } from './days.js?v=55';
-import { norm, wordsOf, score, paint } from './search.js?v=55';
-import pages from './pages.js?v=55';
-import desk, { stickers, stick } from './desk.js?v=55';
-import night, { nextDay, sort, as } from './night.js?v=55';
-import { stock, trial, pin, current, tidy } from './update.js?v=55';
-import { merge, parse, needsOk } from './inbox.js?v=55';
-import { read } from './sentence.js?v=55';
-import { ratios, num } from './ratios.js?v=55';
-import { rewriteText, deckText, cvText, storyText, readRewrite } from './training.js?v=55';
-import { pack, unpack } from './backup.js?v=55';
-import { nudgeText, postDraft, postPrompt, finished, prepText, readPoints, askLink, askFits } from './words.js?v=55';
-import { islamic, matches, newsPrompt, isNews } from './occasions.js?v=55';
-import news, { load as loadNews, pings } from './news.js?v=55';
-import * as M from './music.js?v=55';
-import { plan, rides, agenda, SPAN, works, address, unplug } from './alerts.js?v=55';
-import { readMap, spotIn, way, hudhud, twin } from './maps.js?v=55';
-import features, { shown as allowed, flip as flipped, count as running, nameOf as featureName, setDemo, TOTAL } from './features.js?v=55';
-import pictures, { shrink, fileOf, listOf as picsOf, LIMIT } from './pics.js?v=55';
-import freshPage from './fresh.js?v=55';
-import offPage, { offdays } from './offdays.js?v=55';
-import certPage from './certs.js?v=55';
-import lingo from './lingo.js?v=55';
-import loanPage from './loan.js?v=55';
-import versusPage from './versus.js?v=55';
-import placePage, { guess } from './places.js?v=55';
-import voice from './voice.js?v=55';
-import mindMap, { grow, worth, mindText, paint as paintMind } from './mind.js?v=55';
-import weekFile from './weekpdf.js?v=55';
-import tour from './tour.js?v=55';
-import stocksPage from './stocks.js?v=55';
-import folioPage, { int } from './folio.js?v=55';
-import pricePage, { isPrice } from './prices.js?v=55';
-import duesPage from './dues.js?v=55';
-import storyPage from './story.js?v=55';
-import outingPage from './outing.js?v=55';
-import { readClose, afterClose, trim, table, probe, cash } from './market.js?v=55';
+import { onUser, enter, reset, leave, resetEmail, setPass, dbFor, saving, passed, verify, forget, remind, stays, onFail, login, revoke, lastCopy, keepCopy, wipe } from './store.js?v=56';
+import { DAYS, MON, pad, iso, D, plus, diff, today, nowTime, minute, t12, span, dlong, dshort, days, away, weekStart, REP, repeats, inWeeks, occurs, times, repText, mins, clockOf, slot, clash, free, spread } from './days.js?v=56';
+import { norm, wordsOf, score, paint } from './search.js?v=56';
+import pages from './pages.js?v=56';
+import desk, { stickers, stick } from './desk.js?v=56';
+import night, { nextDay, sort, as } from './night.js?v=56';
+import { stock, trial, pin, current, tidy } from './update.js?v=56';
+import { merge, parse, needsOk } from './inbox.js?v=56';
+import { read } from './sentence.js?v=56';
+import { ratios, num } from './ratios.js?v=56';
+import { rewriteText, deckText, cvText, storyText, readRewrite } from './training.js?v=56';
+import { pack, unpack } from './backup.js?v=56';
+import { nudgeText, postDraft, postPrompt, finished, prepText, readPoints, askLink, askFits } from './words.js?v=56';
+import { islamic, matches, newsPrompt, isNews } from './occasions.js?v=56';
+import news, { load as loadNews, pings } from './news.js?v=56';
+import * as M from './music.js?v=56';
+import { plan, rides, agenda, SPAN, works, address, unplug } from './alerts.js?v=56';
+import { readMap, spotIn, way, hudhud, twin } from './maps.js?v=56';
+import features, { shown as allowed, flip as flipped, count as running, nameOf as featureName, setDemo, TOTAL } from './features.js?v=56';
+import pictures, { shrink, fileOf, listOf as picsOf, LIMIT } from './pics.js?v=56';
+import freshPage from './fresh.js?v=56';
+import offPage, { offdays } from './offdays.js?v=56';
+import certPage from './certs.js?v=56';
+import lingo from './lingo.js?v=56';
+import loanPage from './loan.js?v=56';
+import versusPage from './versus.js?v=56';
+import placePage, { guess } from './places.js?v=56';
+import voice from './voice.js?v=56';
+import mindMap, { grow, worth, mindText, paint as paintMind } from './mind.js?v=56';
+import weekFile from './weekpdf.js?v=56';
+import tour from './tour.js?v=56';
+import stocksPage from './stocks.js?v=56';
+import folioPage, { int } from './folio.js?v=56';
+import pricePage, { isPrice } from './prices.js?v=56';
+import barOf from './bar.js?v=56';
+import duesPage from './dues.js?v=56';
+import storyPage from './story.js?v=56';
+import outingPage from './outing.js?v=56';
+import { readClose, afterClose, trim, table, probe, cash } from './market.js?v=56';
 
 const VERSION = Number(new URL(import.meta.url).searchParams.get('v'));
 const $ = id => document.getElementById(id);
@@ -189,8 +190,8 @@ const OWNER = { tasks: 'tasks', projects: 'projects', files: 'files', companies:
 const live = c => !OWNER[c] || isOn(OWNER[c]) ? data[c] : [];
 // القسم أو نوع الإضافة يتبع أي ميزة
 const PAGE_OF = { meet: 'meet', replies: 'replies', tasks: 'tasks', projects: 'projects', ideas: 'ideas', notes: 'notes', links: 'links', exams: 'exams', week: 'week', logs: 'logs', habits: 'habits', night: 'night', music: 'music', news: 'news', people: 'people', review: 'review', fresh: 'fresh', certs: 'certs', places: 'places', words: 'words', loan: 'loan', versus: 'versus', stocks: 'stocks', folio: 'folio', story: 'story', outing: 'outing' };
-const views = () => [['month', 'شهر'], ['hours', 'بالساعات'], ['off', 'الإجازات']].filter(x => isOn(x[0]));
-const pageOn = t => t === 'calendar' ? views().length > 0 : !PAGE_OF[t] || isOn(PAGE_OF[t]);
+const views = () => [['month', 'شهر'], ['hours', 'بالساعات'], ['off', 'الإجازات'], ['fixed', 'المناسبات']].filter(x => x[0] === 'fixed' ? isOn('islam') || isOn('match') : isOn(x[0]));
+const pageOn = t => t === 'calendar' ? views().some(x => x[0] !== 'fixed') : !PAGE_OF[t] || isOn(PAGE_OF[t]);
 const tabsOn = () => TABS.filter(x => pageOn(x[0]));
 const KIND_OF = { task: 'tasks', exam: 'exams', cls: 'week', note: 'notes', link: 'links', person: 'people', reply: 'replies', wait: 'await', habit: 'habits', log: 'logs', project: 'projects', file: 'files', idea: 'ideas', company: 'firms', cat: 'cats', song: 'music', mix: 'mixes', cert: 'certs', place: 'places', word: 'words', loan: 'loan', stock: 'stocks' };
 const canAdd = k => !KIND_OF[k] || isOn(KIND_OF[k]);
@@ -483,12 +484,20 @@ function welcome() {
 }
 let how = ''; // اللي تكتبه في "كيف أسوي"
 const unfolded = new Set(); // أقسام مفتوحة في مزاياي
-const DESK = desk({ data, got, wayTo, tabs: tabsOn, DRAWERS, isOn, live, PG, esc, icon, btn, join, eventBtn, catTag, range, eventsOn, classesOn, projectsOn, repliesOn, coming, waiting, active, nextExams, kindOf, pending: () => pending, newNews: () => NEWS.fresh(), newFresh: () => NEWER.news(), isDark: () => isDark() });
+const sumNow = () => sumBy === 'week' || isOn({ month: 'sumup', both: 'months', pdf: 'pdf' }[sumBy]) ? sumBy : 'week';
+const BAR = barOf({
+  data, live, isOn, icon, esc, head, empty, btn, PG, SPOTS, AR, sides: id => NEWS.sides(id), segNow: at => at === 'calendar' ? calNow() : at === 'review' ? sumNow() : '',
+  cards: {
+    projOf, files: l => files(l), company: c => companyCard(c), versus: l => VS.button(l), project: p => projectCard(p), on: eventsOn, event: (e, left) => eventRow(e, left), next: nextOf, waiting, awaiting, reply: r => replyCard(r), replyRow: (r, t) => replyRow(r, t), note: n => noteCard(n), pics: picsOf, cert: c => CERTS.row(c), certText: () => CERTS.text(),
+    report: () => logKit(), mix: m => mixRow(m), song: t => songRow(t), apps: () => songs().filter(t => !plays(t)), saved: () => savedNews(), look: () => lookBox() + shadeBox() + catBox(), bells: () => alertsBox() + roadBox() + carBox(), safe: () => (DEMO ? '' : PG.devices(devicesNow(), me)) + binBox() + backupBox()
+  }
+});
+const DESK = desk({ bar: BAR, place: () => $('q').value.trim() || !pageOn(tab()) ? ['', ''] : [tab(), sub()], data, got, wayTo, tabs: tabsOn, DRAWERS, isOn, live, PG, esc, icon, btn, join, eventBtn, catTag, range, eventsOn, classesOn, projectsOn, repliesOn, coming, waiting, active, nextExams, kindOf, pending: () => pending, newNews: () => NEWS.fresh(), newFresh: () => NEWER.news(), isDark: () => isDark() });
 // اللي انحذف ورجع من جهاز ثاني ما يطلع في السلة
 const binNow = () => bin.filter(x => !(x.col in data) || !data[x.col].some(o => o.id === x.of));
 // الدخول اللي بدون "خلني داخل" ينتهي مع إغلاق المتصفح، فما نعرضه بعد يوم
 const devicesNow = () => gadgets.filter(d => d.id === me || d.stay || Date.now() - Date.parse(d.seen) < 864e5);
-const seg = (name, l, now) => `<div class="seg" role="group" aria-label="${name}">${l.map(([k, t]) => `<button type="button" data-seg="${k}" aria-pressed="${k === now}">${t}</button>`).join('')}</div>`;
+const seg = (name, l, now) => `<div class="seg inbar" role="group" aria-label="${name}">${l.map(([k, t]) => `<button type="button" data-seg="${k}" aria-pressed="${k === now}">${t}</button>`).join('')}</div>`;
 let calBy = 'month', sumBy = 'week', mback = 0; // التقويم بالشهر أو بالساعات، والمراجعة بالأسبوع أو بالشهر
 try { calBy = !DEMO && localStorage.getItem('my-day-cal') || 'month'; } catch {}
 const wide = () => innerWidth > 860;
@@ -505,6 +514,14 @@ function setLook(v) {
 }
 const lookBox = () => { const x = look(); return `<section class="box"><h3>الخط والقراءة</h3><div class="sizes" role="group" aria-label="حجم الخط">${SIZES.map((t, i) => `<button type="button" data-size="${i}" aria-pressed="${i === x.size}"><b aria-hidden="true">أ</b><small>${t}</small></button>`).join('')}</div><label class="chk"><input type="checkbox" data-look="clear"${x.clear ? ' checked' : ''}><span>ألوان أوضح للقراءة تحت الشمس</span></label><label class="chk"><input type="checkbox" data-look="still"${x.still ? ' checked' : ''}><span>بدون حركة</span></label><p class="calm">لهذا الجهاز بس.</p></section>`; };
 
+const logKit = () => !['report', 'formal', 'deck', 'cv'].some(isOn) ? '' : `${isOn('report') ? '<div class="acts"><button type="button" class="sq" id="report">تقرير للطباعة</button><button type="button" class="sq" id="copylog">انسخ النص</button></div>' : ''}<div class="tools">${isOn('formal') ? '<section><h3>الصياغة الرسمية</h3><p class="calm">تنحفظ جنب كلامك، وكلامك يبقى مثل ما كتبته.</p><div class="acts"><button type="button" class="sq" id="copyformal">1. انسخ لكلاود</button><button type="button" class="sq" id="pasteformal">2. الصق الصياغة</button></div></section>' : ''}${isOn('deck') ? '<section><h3>العرض الختامي</h3><p class="calm">كلاود يسوي منه عرض PowerPoint لحاله، بدون ما يغير سجلك.</p><div class="acts"><button type="button" class="sq" id="copydeck">انسخ لكلاود</button></div></section>' : ''}${isOn('cv') ? '<section><h3>السيرة ولينكدإن</h3><p class="calm">كلاود يطلع من سجلك نقاط للسيرة أو منشور عن تدريبك، بالعربي والإنجليزي.</p><div class="acts"><button type="button" class="sq" id="copycv">انسخ لنقاط السيرة</button><button type="button" class="sq" id="copystory">انسخ للمنشور</button></div></section>' : ''}</div>`;
+const savedNews = () => {
+  const l = live('links').filter(isNews).sort((a, b) => String(b.received || b.created || '').localeCompare(String(a.received || a.created || '')));
+  return `<form class="inline" data-form="news"><label for="newsq">ابحث عن خبر</label><input id="newsq" type="text" autocomplete="off" enterkeyhint="search" placeholder="اكتب الموضوع اللي تبي أخباره"><button class="go">ابحث</button></form><p class="calm">البحث عن موضوع معين يفتح لك محادثة مع كلاود.${mychat ? ` وإذا تبي تحفظ الخبر هنا بضغطة، ابحث من <a href="${esc(config.chat.url)}" target="_blank" rel="noopener">محادثة يومي</a>.` : ''}</p>` + (l.length ? `<div class="cards">${l.map(linkCard).join('')}</div>` : '<div class="empty">' + icon('news') + '<p>ما حفظت أخبار للحين.</p></div>');
+};
+const shadeBox = () => `<section class="box"><h3>لون الموقع</h3><div class="swatches">${Object.entries(SHADES).map(([c, t]) => `<button type="button" class="swatch" data-shade="${c}" aria-pressed="${c === shade()}"><i class="dot a-${c}"></i>${t}</button>`).join('')}</div></section>`;
+const catBox = () => !isOn('cats') ? '' : `<section class="box"><h3>تصنيفاتي</h3><p class="calm">تختارها لأي موعد أو ملاحظة، ولونها يطلع في التقويم.</p>${data.cats.length ? `<div class="swatches">${data.cats.map(c => btn('cats', c.id, 'swatch', `<i class="dot ${tint(c.color)}"></i>${esc(c.name)}`)).join('')}</div>` : ''}<button type="button" class="sq" data-new="cat">أضف تصنيف</button></section>`;
+const binBox = () => `<section class="box"><h3>سلة المحذوفات</h3><p class="calm">أي شي تحذفه يبقى فيها ${PG.KEEP} يوم وترجعه بضغطة.</p><a class="sq" href="#trash">افتح السلة${binNow().length ? ` (${binNow().length})` : ''}</a></section>`;
 const V = {
   tasks: () => PG.tasks(),
   trash: () => PG.trash(binNow()),
@@ -590,12 +607,12 @@ const V = {
     const [big, sub] = !per ? [] : on < 1 ? [1 - on, (1 - on > 10 ? 'يوم' : 'أيام') + ' ويبدأ'] : [len - on + 1, (len - on + 1 > 10 ? 'يوم' : 'أيام') + ' وينتهي'];
     return `<div class="head"><h2>سجل التدريب</h2>${data.logs.some(l => l.date === t) ? '' : `<button type="button" class="go" data-new="log" data-on="${t}">سجّل اليوم</button>`}</div>
 <div class="stats"><div><b>${n}</b><small>${n > 10 ? 'يوم مسجل' : 'أيام مسجلة'}</small></div><div><b>${Math.round(total * 10) / 10}</b><small>ساعة</small></div>${per ? `<div><b>${big}</b><small>${sub}</small></div>` : ''}</div>${per && on > 0 ? `<div class="prog" role="img" aria-label="مضى ${on} من ${len} يوم"><i style="width:${on / len * 100}%"></i></div>` : ''}
-${['report', 'formal', 'deck', 'cv'].some(isOn) ? `<details class="kit"><summary>التقرير والعرض</summary>${isOn('report') ? '<div class="acts"><button type="button" class="sq" id="report">تقرير للطباعة</button><button type="button" class="sq" id="copylog">انسخ النص</button></div>' : ''}<div class="tools">${isOn('formal') ? '<section><h3>الصياغة الرسمية</h3><p class="calm">تنحفظ جنب كلامك، وكلامك يبقى مثل ما كتبته.</p><div class="acts"><button type="button" class="sq" id="copyformal">1. انسخ لكلاود</button><button type="button" class="sq" id="pasteformal">2. الصق الصياغة</button></div></section>' : ''}${isOn('deck') ? '<section><h3>العرض الختامي</h3><p class="calm">كلاود يسوي منه عرض PowerPoint لحاله، بدون ما يغير سجلك.</p><div class="acts"><button type="button" class="sq" id="copydeck">انسخ لكلاود</button></div></section>' : ''}${isOn('cv') ? '<section><h3>السيرة ولينكدإن</h3><p class="calm">كلاود يطلع من سجلك نقاط للسيرة أو منشور عن تدريبك، بالعربي والإنجليزي.</p><div class="acts"><button type="button" class="sq" id="copycv">انسخ لنقاط السيرة</button><button type="button" class="sq" id="copystory">انسخ للمنشور</button></div></section>' : ''}</div></details>` : ''}
+${logKit() ? `<details class="kit"><summary>التقرير والعرض</summary>${logKit()}</details>` : ''}
 ${isOn('formal') && list.some(l => l.formal) ? `<div class="kinds switch" role="group" aria-label="وش تعرض"><button type="button" data-words="mine" aria-pressed="${!showFormal}">كلامي</button><button type="button" data-words="formal" aria-pressed="${showFormal}">الصياغة الرسمية</button></div>` : ''}` + Object.entries(weeks).map(([w, l]) => `<h3 class="group">أسبوع ${dshort(w)}</h3><div class="cards wide">${l.map(logCard).join('')}</div>`).join('');
   },
   fresh: id => NEWER.page(id, how),
   words: id => LINGO.page(id),
-  loan: () => LOAN.page(),
+  loan: id => LOAN.page(id),
   stocks: id => STOCKS.page(id),
   folio: id => FOLIO.page(id),
   story: id => TALE.page(id),
@@ -605,19 +622,18 @@ ${isOn('formal') && list.some(l => l.formal) ? `<div class="kinds switch" role="
   places: id => SPOTS.page(id),
   prefs(id) {
     if (id === 'mine') return features({ esc, icon, stick, is: isOn }, data.prefs, unfolded);
-    return head('الإعدادات') + `<section class="box"><a class="mine" href="#prefs/mine">${stick('prefs')}<span><strong>مزاياي</strong><small>${running(isOn)} من ${TOTAL} شغالة. أخفِ اللي ما تحتاجه الحين، وترجعه متى ما تبي.</small></span>${icon('go')}</a></section>` + (isOn('tour') ? `<section class="box"><a class="mine" href="#today/tour">${stick('tour')}<span><strong>جولة تعريف</strong><small>تأشر لك على كل زر وتشرحه، في أقل من دقيقة.</small></span>${icon('go')}</a></section>` : '') + updateBox() + alertsBox() + roadBox() + carBox() + lookBox() + `<section class="box"><h3>لون الموقع</h3><div class="swatches">${Object.entries(SHADES).map(([c, t]) => `<button type="button" class="swatch" data-shade="${c}" aria-pressed="${c === shade()}"><i class="dot a-${c}"></i>${t}</button>`).join('')}</div></section>
-${!isOn('cats') ? '' : `<section class="box"><h3>تصنيفاتي</h3><p class="calm">تختارها لأي موعد أو ملاحظة، ولونها يطلع في التقويم.</p>${data.cats.length ? `<div class="swatches">${data.cats.map(c => btn('cats', c.id, 'swatch', `<i class="dot ${tint(c.color)}"></i>${esc(c.name)}`)).join('')}</div>` : ''}<button type="button" class="sq" data-new="cat">أضف تصنيف</button></section>`}`
-      + (DEMO ? '' : PG.devices(devicesNow(), me)) + `<section class="box"><h3>سلة المحذوفات</h3><p class="calm">أي شي تحذفه يبقى فيها ${PG.KEEP} يوم وترجعه بضغطة.</p><a class="sq" href="#trash">افتح السلة${binNow().length ? ` (${binNow().length})` : ''}</a></section>`
+    return head('الإعدادات') + `<section class="box"><a class="mine" href="#prefs/mine">${stick('prefs')}<span><strong>مزاياي</strong><small>${running(isOn)} من ${TOTAL} شغالة. أخفِ اللي ما تحتاجه الحين، وترجعه متى ما تبي.</small></span>${icon('go')}</a></section>` + (isOn('tour') ? `<section class="box"><a class="mine" href="#today/tour">${stick('tour')}<span><strong>جولة تعريف</strong><small>تأشر لك على كل زر وتشرحه، في أقل من دقيقة.</small></span>${icon('go')}</a></section>` : '') + updateBox() + alertsBox() + roadBox() + carBox() + lookBox() + shadeBox() + catBox()
+      + (DEMO ? '' : PG.devices(devicesNow(), me)) + binBox()
       + backupBox()
       + (canInstall() ? `<section class="box"><h3>ثبّته كتطبيق</h3>${installer ? '<p class="calm">يطلع لك مع تطبيقاتك ويفتح بدون شريط المتصفح.</p><button type="button" class="go" id="install">ثبّت</button>' : `<p class="calm">${isApple() ? 'افتح الموقع في Safari، اضغط زر المشاركة، ثم "إضافة إلى الشاشة الرئيسية".' : 'من جوالك: في iPhone افتحه في Safari، اضغط زر المشاركة ثم "إضافة إلى الشاشة الرئيسية". في أندرويد افتحه في Chrome، ومن القائمة اختر "تثبيت التطبيق".'} أول مرة تفتحه من الأيقونة ادخل برمزك وعلّم على "خلني داخل".</p>`}</section>` : '');
   },
   news(id) {
     if (isPrice(id) && isOn('gold')) return PRICES.page(id);
-    const l = live('links').filter(isNews).sort((a, b) => String(b.received || b.created || '').localeCompare(String(a.received || a.created || '')));
-    return (isOn('gold') ? PRICES.strip() : '') + (!id ? LINGO.card() : '') + NEWS.page(id) + (alerts().news || DEMO || !remind || !isOn('newsping') ? '' : '<p class="calm"><a class="lnk" href="#prefs">فعّل إشعار لما تجهز الأخبار</a></p>') + (isOn('archive') ? NEWS.archive(id) : '') + (!isOn('saved') ? '' : `<div class="head sec"><h2>أخبار حفظتها</h2></div><form class="inline" data-form="news"><label for="newsq">ابحث عن خبر</label><input id="newsq" type="text" autocomplete="off" enterkeyhint="search" placeholder="اكتب الموضوع اللي تبي أخباره"><button class="go">ابحث</button></form><p class="calm">البحث عن موضوع معين يفتح لك محادثة مع كلاود.${mychat ? ` وإذا تبي تحفظ الخبر هنا بضغطة، ابحث من <a href="${esc(config.chat.url)}" target="_blank" rel="noopener">محادثة يومي</a>.` : ''}</p>` + (l.length ? `<div class="cards">${l.map(linkCard).join('')}</div>` : '<div class="empty">' + icon('news') + '<p>ما حفظت أخبار للحين.</p></div>'));
+    return (isOn('gold') ? PRICES.strip() : '') + (!id ? LINGO.card() : '') + NEWS.page(id) + (alerts().news || DEMO || !remind || !isOn('newsping') ? '' : '<p class="calm"><a class="lnk" href="#prefs">فعّل إشعار لما تجهز الأخبار</a></p>') + (isOn('archive') ? NEWS.archive(id) : '') + (!isOn('saved') ? '' : '<div class="head sec"><h2>أخبار حفظتها</h2></div>' + savedNews());
   },
   calendar() {
     const by = views().length > 1 ? seg('شكل التقويم', views(), calNow()) : '';
+    if (calNow() === 'fixed') return `<div class="head"><h2>المناسبات الجاية</h2>${by}</div>` + BAR.fixed(fixed());
     if (calNow() === 'off') return `<div class="head"><h2>الإجازات الجاية</h2>${by}</div>` + OFFS.page(sector(), !!data.prefs.find(p => p.id === 'site')?.offping);
     if (calNow() === 'hours') return `<div class="head"><h2>${MON[+sel.slice(5, 7) - 1]}</h2>${by}<span class="trio"><button type="button" class="sq" data-mv="-1">السابق</button><button type="button" class="sq" data-mv="0">اليوم</button><button type="button" class="sq" data-mv="1">التالي</button></span></div>` + PG.hours(sel, wide());
     const [y, m] = ym.split('-').map(Number), first = new Date(y, m - 1, 1), start = plus(iso(first), -first.getDay()), t = today();
@@ -850,7 +866,7 @@ const drawMenu = () => { put('more', DESK.menu()); DESK.mark($('more'), here());
 // عنوان الصفحة فوق في الشريط. وإذا الصفحة كاتبته في أولها ما نكرره
 function entitle() {
   const q = $('q').value.trim(), t = { meet: 'agenda', trash: 'prefs' }[tab()] || tab(), name = q ? 'البحث' : t === 'versus' ? 'قارن شركتين' : t === 'today' ? DESK.dateText() : location.hash === '#prefs/mine' ? 'مزاياي' : $('view').querySelector('.mapbox') ? 'خريطة ذهنية' : TABS.find(x => x[0] === t)[1];
-  const h = $('view').querySelector(':scope>.head:first-child>h2:first-child'), only = h && !h.nextElementSibling && (h.textContent === name || $('view').querySelectorAll('.head').length === 1);
+  const h = $('view').querySelector(':scope>.head:first-child>h2:first-child,:scope>.full+.head>h2:first-child'), only = h && !h.nextElementSibling && (h.textContent === name || $('view').querySelectorAll('.head').length === 1);
   if (only) h.parentElement.hidden = true; else if (h?.textContent === name) h.hidden = true;
   $('title').textContent = only && !q ? h.textContent : name;
 }
@@ -868,7 +884,7 @@ function render() {
   if (got.prefs && ROOT.dataset.shade !== shade()) { ROOT.dataset.shade = shade(); paintTheme(); }
   if (got.prefs && !DEMO) try { localStorage.setItem('shade', shade()); } catch {}
   $('bnum').textContent = new Date().getDate();
-  if (at === 'news' && !q) NEWS.see(sub());
+  if (at === 'news' && !q && sub() !== 'saved') NEWS.see(sub());
   if ((at === 'news' && !sub() || at === 'words') && !q) meetTerm();
   if (at === 'fresh' && !q) NEWER.see(sub()); else how = '';
   put('nav', DESK.side()); put('top', DESK.top()); put('tabs', DESK.tabs());
@@ -877,7 +893,7 @@ function render() {
   $('ask').hidden = !isOn('ask');
   put('names', data.people.map(p => `<option value="${esc(p.name)}">`).join(''));
   let html;
-  try { html = q ? find(q) : pageOn(at) ? V[at](sub()) : away4(at); if (at === 'today' && !q && !html.replace(/<[^>]*>/g, '').trim()) html = away4(at); } catch (e) { html = broken(at, e); }
+  try { html = q ? find(q) : pageOn(at) ? BAR.page(at, sub()) ?? V[at](sub()) : away4(at); if (at === 'today' && !q && !html.replace(/<[^>]*>/g, '').trim()) html = away4(at); } catch (e) { html = broken(at, e); }
   const stuck = held(), sign = html + stuck.join();
   net();
   if (sign === shown) return entitle();
@@ -2184,11 +2200,15 @@ addEventListener('keydown', e => {
   e.preventDefault(); $('q').focus(); $('q').select();
 });
 document.addEventListener('click', e => {
-  if (e.target.closest('a[href^="#"]')) {
+  const slot = e.target.closest('#tabs [data-slot]'), pull = e.target.closest('[data-drawer]');
+  if (pull) { DESK.pull(+pull.dataset.drawer); drawMenu(); $('more').querySelector('[data-drawer][aria-pressed=true]')?.focus({ preventScroll: true }); }
+  else if (slot?.dataset.seg || slot?.dataset.to) { if (slot.dataset.to) $('view').querySelector('.' + slot.dataset.to)?.scrollIntoView({ behavior: calmly() ? 'auto' : 'smooth', block: 'center' }); else { scrollTo(0, 0); press(slot); } }
+  else if (e.target.closest('a[href^="#"]')) {
+    if (e.target.closest('#tabs a')?.hash === location.hash) scrollTo({ top: 0, behavior: calmly() ? 'auto' : 'smooth' });
     if ($('more').open) $('more').close();
     $('q').classList.remove('out');
     if ($('q').value) { $('q').value = ''; render(); }
-  } else if (e.target.closest('#moreb')) { drawMenu(); $('more').showModal(); }
+  } else if (e.target.closest('#moreb')) { DESK.pull(here()); drawMenu(); $('more').showModal(); }
   else if (e.target.closest('.plus')) $('add').click();
   else if (e.target.closest('.find')) { $('more').close(); $('q').classList.add('out'); $('q').focus(); } // يطلع حتى لو الجوال ما فتح الكيبورد لحاله
   else if (e.target.closest('.asks')) { $('more').close(); ask(); }
@@ -2250,9 +2270,9 @@ function press(b) {
   else if (b.id === 'more5') { LINGO.extra(); render(); }
   else if (s.hear) LINGO.say(s.hear);
   else if (s.lkind) { LOAN.set(b.closest('[data-offer]').dataset.offer, 'kind', s.lkind); for (const x of b.parentNode.children) x.setAttribute('aria-pressed', x === b); $('loanout').innerHTML = LOAN.out(); }
-  else if (b.id === 'two4' || b.id === 'one4') { LOAN[b.id.slice(0, 3)](); render(); if (b.id === 'two4') $('lb-years')?.focus(); }
+  else if (b.id === 'two4' || b.id === 'one4') { LOAN[b.id.slice(0, 3)](); const to = b.id === 'two4' ? '#loan/two' : '#loan'; if (location.hash === to) render(); else location.hash = to; if (to === '#loan/two') setTimeout(() => $('lb-years')?.focus({ preventScroll: true }), 60); }
   else if (s.saveloan) add('loan', LOAN.get(s.saveloan));
-  else if (s.openloan) { const v = data.loans.find(x => x.id === s.openloan); if (v) { LOAN.load(v); if (tab() === 'loan') { render(); scrollTo({ top: 0 }); } else location.hash = 'loan'; } }
+  else if (s.openloan) { const v = data.loans.find(x => x.id === s.openloan); if (v) { LOAN.load(v); if (location.hash === '#loan') { render(); scrollTo({ top: 0 }); } else location.hash = 'loan'; } }
   else if (s.copyvs) copy(VS.text(s.copyvs), 'انتسخت، الصقها في تقريرك');
   else if (s.asktask) add('task', { title: s.asktask });
   else if (s.sector) quiet('prefs', 'site', { sector: s.sector });
@@ -2343,7 +2363,7 @@ function press(b) {
   else if (s.top) topDone(s.top);
   else if (s.say) { add(s.as); $('say').value = s.say; fromText(s.say); }
   else if (s.seg) {
-    if (s.seg === 'week') sumBy = 'week'; else if (s.seg === 'month' && tab() === 'review') { sumBy = 'month'; mback = 0; } else if (s.seg === 'pdf') sumBy = 'pdf'; else if (s.seg === 'both') { sumBy = 'both'; mback = +today().slice(8) <= 5 ? -1 : 0; } else { calBy = s.seg; if (!DEMO && calBy !== 'off') try { localStorage.setItem('my-day-cal', calBy); } catch {} }
+    if (s.seg === 'week') sumBy = 'week'; else if (s.seg === 'month' && tab() === 'review') { sumBy = 'month'; mback = 0; } else if (s.seg === 'pdf') sumBy = 'pdf'; else if (s.seg === 'both') { sumBy = 'both'; mback = +today().slice(8) <= 5 ? -1 : 0; } else { calBy = s.seg; if (!DEMO && !['off', 'fixed'].includes(calBy)) try { localStorage.setItem('my-day-cal', calBy); } catch {} }
     render(); if (calNow() === 'hours' && tab() === 'calendar') toHour();
     $('view').querySelector(`[data-seg="${s.seg}"]`)?.focus({ preventScroll: true });
   }
@@ -2998,7 +3018,7 @@ if (!oob && !DEMO) {
     try { render(); } catch (e) { console.error(e); }
   }
 }
-if (CHECK) import('./check.js?v=55');
+if (CHECK) import('./check.js?v=56');
 else {
   document.addEventListener('visibilitychange', () => refresh());
   addEventListener('pageshow', () => refresh());

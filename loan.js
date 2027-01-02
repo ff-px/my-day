@@ -1,5 +1,5 @@
 // حاسبة التمويل: كم القسط، وكم تدفع بالمجموع، والنسبة الثابتة كم تساوي في السنة فعلًا. والعروض اللي تحفظها في loans { title, price, down, years, rate, kind }
-import { num } from './ratios.js?v=55';
+import { num } from './ratios.js?v=56';
 
 // flat ثابتة: الربح على المبلغ كامل كل السنوات. less متناقصة: الربح على الباقي بس.
 // apr: النسبة السنوية اللي تخلي قيمة الأقساط اليوم تساوي مبلغ التمويل
@@ -14,7 +14,7 @@ export function loan(x) {
 
 export default function loans(k) {
   const { data, esc, icon, btn, join } = k, NO = { price: '', down: '', years: '', rate: '', kind: 'flat' };
-  let a = { ...NO }, b = null, pay = ''; // العرض الأول والثاني، والراتب. الراتب ما ينحفظ في أي مكان
+  let a = { ...NO }, b = null, duo = false, pay = ''; // العرض الأول والثاني، والراتب. الراتب ما ينحفظ في أي مكان
   const n = x => Math.round(x).toLocaleString('en-US'), yrs = m => m % 12 ? `${m} شهر` : m === 12 ? 'سنة' : m === 24 ? 'سنتين' : m / 12 + (m <= 120 ? ' سنوات' : ' سنة');
   const commas = (f, v) => ['price', 'down', 'salary'].includes(f) && num(v) !== null ? num(v).toLocaleString('en-US') : v;
   const KIND = { flat: 'ثابتة', less: 'متناقصة' };
@@ -36,18 +36,28 @@ export default function loans(k) {
 <section class="card"><h3>كم تدفع بالمجموع</h3>${[['الأول', x], ['الثاني', y]].map(([t, o]) => `<div class="obar"><span>${t}</span><div><div class="split" style="width:${o.all / top * 100}%"><i style="width:${o.a / o.all * 100}%"></i><i></i></div></div><b>${n(o.all)}</b></div>`).join('')}${keys()}</section><p class="nb g">${icon('check')}<span>${tell}</span></p>${share(x) ? `<section class="card"><strong>يناسب راتبك؟</strong><p class="calm">القسط الأول ياخذ ${share(x)}% منه، والثاني ${share(y)}%.</p></section>` : ''}`;
   }
   function out() {
-    const x = loan(a), y = b && loan(b), any = ['price', 'years', 'rate'].every(f => String(a[f]).trim());
-    return (!x ? any ? '<p class="calm">راجع الأرقام: السعر لازم يكون أكبر من الدفعة الأولى، والمدة والنسبة أرقام.</p>' : HINT : y ? both(x, y) : single(x) + (b ? '<p class="calm">كمّل أرقام العرض الثاني وتطلع المقارنة.</p>' : ''))
-      + (x ? `<div class="acts">${b ? '<button type="button" class="sq" id="one4">شيل العرض الثاني</button>' : '<button type="button" class="go" id="two4">قارنه بعرض ثاني</button>'}<button type="button" class="sq" data-saveloan="a">احفظ ${b ? 'الأول' : 'العرض'}</button>${y ? '<button type="button" class="sq" data-saveloan="b">احفظ الثاني</button>' : ''}</div><p class="calm">الحساب بدون الرسوم الإدارية والتأمين، فقارنه بعقد الممول.</p>` : '');
+    const x = loan(a), y = duo && b && loan(b), any = ['price', 'years', 'rate'].every(f => String(a[f]).trim());
+    return (!x ? any ? '<p class="calm">راجع الأرقام: السعر لازم يكون أكبر من الدفعة الأولى، والمدة والنسبة أرقام.</p>' : HINT : y ? both(x, y) : single(x) + (duo ? '<p class="calm">كمّل أرقام العرض الثاني وتطلع المقارنة.</p>' : ''))
+      + (x ? `<div class="acts">${duo ? '<button type="button" class="sq" id="one4">شيل العرض الثاني</button>' : '<button type="button" class="go" id="two4">قارنه بعرض ثاني</button>'}<button type="button" class="sq" data-saveloan="a">احفظ ${duo ? 'الأول' : 'العرض'}</button>${y ? '<button type="button" class="sq" data-saveloan="b">احفظ الثاني</button>' : ''}</div><p class="calm">الحساب بدون الرسوم الإدارية والتأمين، فقارنه بعقد الممول.</p>` : '');
   }
   const row = v => { const x = loan(v); return `<li><button type="button" data-openloan="${esc(v.id)}"><span><strong>${esc(v.title)}</strong><small>${x ? join([`القسط ${n(x.pay)}`, yrs(x.m), `${esc(v.rate)}% ${KIND[v.kind] || KIND.flat}`]) : ''}</small></span></button>${btn('loans', v.id, 'edit', 'تعديل')}</li>`; };
-  function page() {
-    const l = k.live('loans');
-    return (b ? '<h3 class="group flat">العرض الأول</h3>' : '') + box(a, 'a') + (b ? '<h3 class="group flat">العرض الثاني</h3>' + box(b, 'b') : '')
+  // كل سنة: كم تدفع، وكم يبقى من أصل المبلغ. الباقي بالنسبة الفعلية، مثل ما تنحسب لو سددت بدري
+  function table(x) {
+    const i = (1 + x.apr / 100) ** (1 / 12) - 1, l = []; let left = x.a;
+    for (let m = 1, paid = 0, gain = 0; m <= x.m; m++) { const g = left * i; gain += g; paid += x.pay; left = Math.max(0, left + g - x.pay); if (m % 12 === 0 || m === x.m) { l.push([Math.ceil(m / 12), paid, gain, left]); paid = gain = 0; } }
+    return `<section class="card years"><table><thead><tr><th>السنة</th><th>تدفع</th><th>منها ربحهم</th><th>يبقى من الأصل</th></tr></thead><tbody>${l.map(([y, p, g, r]) => `<tr><th>${y}</th><td>${n(p)}</td><td>${n(g)}</td><td>${n(r)}</td></tr>`).join('')}</tbody></table></section><p class="calm">تقريبي وللفهم: في البداية أغلب القسط ربح، ومع الوقت يصير أغلبه من الأصل. الرقم الرسمي للسداد المبكر من الممول.</p>`;
+  }
+  const kept = l => l.length ? `<ul class="words loans">${l.map(row).join('')}</ul>` : '';
+  function page(id) {
+    const l = k.live('loans'), x = loan(a);
+    if (id === 'saved') return '<div class="head"><h2>عروض حفظتها</h2></div>' + (kept(l) || `<div class="empty">${icon('loan')}<p>احسب أي عرض واضغط "احفظ العرض"، وتلقاه هنا.</p></div>`);
+    if (id === 'years') return '<div class="head"><h2>الأقساط سنة بسنة</h2></div>' + (x ? `<p class="hint">القسط ${n(x.pay)} ريال، لمدة ${x.m} شهر.</p>` + table(x) : `<div class="empty">${icon('loan')}<p>اكتب أرقام العرض في "الحساب"، وتطلع هنا سنة بسنة.</p></div>`);
+    duo = id === 'two'; if (duo) b ??= { ...a };
+    return (duo ? '<h3 class="group flat">العرض الأول</h3>' : '') + box(a, 'a') + (duo ? '<h3 class="group flat">العرض الثاني</h3>' + box(b, 'b') : '')
       + `<label class="salary"><span>راتبك الشهري (اختياري، وما ينحفظ)</span><input id="salary4" type="text" inputmode="decimal" autocomplete="off" dir="ltr" value="${esc(commas('salary', pay))}"></label><div id="loanout" aria-live="polite">${out()}</div>`
-      + (l.length ? `<h3 class="group">عروض حفظتها</h3><ul class="words loans">${l.map(row).join('')}</ul>` : '');
+      + (l.length ? `<h3 class="group">عروض حفظتها</h3>` + kept(l) : '');
   }
   const set = (who, f, v) => { (who === 'b' ? b : a)[f] = v; };
   const load = v => { a = { ...NO, ...Object.fromEntries(Object.keys(NO).filter(f => v[f]).map(f => [f, String(v[f])])) }; b = null; };
-  return { page, commas, out, row, set, load, salary: v => { pay = v; }, two: () => { b = { ...a }; }, one: () => { b = null; }, get: who => ({ ...(who === 'b' ? b : a) }), blank: () => !a.price && !b };
+  return { page, commas, out, row, set, load, salary: v => { pay = v; }, two: () => { b = { ...a }; duo = true; }, one: () => { b = null; duo = false; }, get: who => ({ ...(who === 'b' ? b : a) }), blank: () => !a.price && !b };
 }

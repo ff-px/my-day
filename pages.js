@@ -1,6 +1,6 @@
 // أقسام الموقع الجديدة: المهام، وأهم 3 اليوم، والتقويم بالساعات، وصفحة الشخص، وأرقام الشهر، وسلة المحذوفات، والأجهزة.
 // كل دالة ترجع نص الصفحة بس. الضغط والحفظ في app.js، والأدوات المشتركة تجي في k.
-import { D, DAYS, MON, plus, diff, today, nowTime, t12, span, dlong, dshort, days, away, iso, weekStart, repeats, repText, times, mins, slot, lanes } from './days.js?v=55';
+import { D, DAYS, MON, plus, diff, today, nowTime, t12, span, dlong, dshort, days, away, iso, weekStart, repeats, repText, times, mins, slot, lanes } from './days.js?v=56';
 
 export default function pages(k) {
   const { data, esc, icon, btn, join, empty, stepsOf, active, waiting, awaiting, eventsOn, classesOn, projOf, catOf, emailOf, isOn, live } = k;
@@ -19,9 +19,13 @@ export default function pages(k) {
   };
   const doneRow = t => `<li><div class="top"><button type="button" class="tick c-green" data-undone="${esc(t.id)}" aria-pressed="true" aria-label="رجّعها: ${esc(t.title)}">${icon('habits')}</button>${btn('tasks', t.id, 'body', `<strong class="did">${esc(t.title)}</strong><small>${t.doneAt ? 'خلصت ' + away(diff(today(), t.doneAt)) : ''}</small>`)}</div></li>`;
   const todayTodos = () => todos().filter(t => t.due && t.due <= today());
-  function tasks() {
+  function tasks(only) {
     const all = todos(), t = today(), end = plus(t, 7), done = data.tasks.filter(x => x.done).sort((a, b) => String(b.doneAt).localeCompare(String(a.doneAt))).slice(0, 40);
     const part = (name, l, when) => l.length ? `<h3 class="group flat">${name}</h3><ul class="todo">${l.map(x => todoRow(x, when)).join('')}</ul>` : '';
+    const few = (name, l, no) => head(name) + (l || `<div class="empty">${icon('tasks')}<p>${no}</p></div>`), late = all.filter(x => x.due && x.due < t);
+    if (only === 'late') return few('مهام متأخرة', late.length ? `<ul class="todo">${late.map(x => todoRow(x)).join('')}</ul>` : '', 'ما عليك شي متأخر.');
+    if (only === 'week') return few('مهام هالأسبوع', part('متأخرة', late) + part('اليوم', all.filter(x => x.due === t)) + part('خلال 7 أيام', all.filter(x => x.due > t && x.due <= end), 1), 'ما عليك مهام خلال 7 أيام.');
+    if (only === 'done') return few('مهام خلصت', done.length ? `<ul class="todo">${done.map(doneRow).join('')}</ul>` : '', 'ما خلصت مهام للحين.');
     return head('المهام') + `<form class="inline" data-form="task"><label for="newtask">مهمة جديدة</label><input id="newtask" type="text" autocomplete="off" enterkeyhint="done" placeholder="اكتب المهمة، ويومها إذا لها يوم"><button class="go">أضف</button></form>`
       + (all.length ? (k.swiped() ? '' : '<p class="calm touch">اسحب المهمة يمين يعني خلصت، ويسار يعني بكرة.</p>')
         + part('اليوم', all.filter(x => x.due && x.due <= t)) + part('خلال 7 أيام', all.filter(x => x.due > t && x.due <= end), 1) + part('بعدين', all.filter(x => x.due > end), 1) + part('بدون تاريخ', all.filter(x => !x.due))

@@ -1,7 +1,7 @@
 // أسهمي: الشركات اللي تتابعها (المجموعة stocks، ورقم كل وحدة رمزها في السوق)، ورأيك فيها ووش تراقب. ما تنصح بشي.
-import { today, diff, plus, dshort, away } from './days.js?v=55';
-import { norm } from './search.js?v=55';
-import { feed, quote, company, lookup, letters, cash, pct, closeDay, chart, nextResult, lastResult } from './market.js?v=55';
+import { today, diff, plus, dshort, away } from './days.js?v=56';
+import { norm } from './search.js?v=56';
+import { feed, quote, company, lookup, letters, cash, pct, closeDay, chart, nextResult, lastResult } from './market.js?v=56';
 
 export const NOTE = '<p class="calm">للمتابعة والتعلم، <b>وليست نصيحة استثمارية.</b></p>';
 const TONES = ['o', '', 'g', 'p'];
@@ -49,7 +49,7 @@ export default function stocks(k) {
     return `<li><a class="card stock" href="${link(s.code)}"><div>${logo(s.code, s.name)}<span><strong>${esc(s.name)}</strong><small>${join([s.code, q && closeDay(q.d)])}</small></span>${q ? `<span class="px"><b>${cash(q.v)}</b>${q.was ? pct((q.v / q.was - 1) * 100) : ''}</span>` : ''}</div>${s.why ? `<p>${esc(s.why)}</p>` : ''}${news ? `<p class="nb">${icon('news')}<span><b>خبر اليوم:</b> ${esc(news.title)}</span></p>` : next ? `<p class="nb o">${icon(next[1])}<span>${next[0]}</span></p>` : ''}</a></li>`;
   }
   const waitPrice = () => live('stocks').length && !live('stocks').some(s => at(s.code)) ? `<p class="nb">${icon('agenda')}<span>الأسعار توصل بعد إقفال السوق، الأحد إلى الخميس. وتقدر تكتب السعر بنفسك من صفحة الشركة.</span></p>` : '';
-  const tabs = now => { const l = [['', 'شركاتي'], ['results', 'إعلان الأرباح'], ['divs', 'التوزيعات']].filter(x => !x[0] || k.more?.[x[0]] && isOn(x[0])); return l.length > 1 ? `<nav class="seg" aria-label="أسهمي">${l.map(([id, t]) => `<a href="#stocks${id && '/' + id}"${id === now ? ' aria-current="page"' : ''}>${t}</a>`).join('')}</nav>` : ''; };
+  const tabs = now => { const l = [['', 'شركاتي'], ['results', 'إعلان الأرباح'], ['divs', 'التوزيعات']].filter(x => !x[0] || k.more?.[x[0]] && isOn(x[0])); return l.length > 1 ? `<nav class="seg inbar" aria-label="أسهمي">${l.map(([id, t]) => `<a href="#stocks${id && '/' + id}"${id === now ? ' aria-current="page"' : ''}>${t}</a>`).join('')}</nav>` : ''; };
   function page(id) {
     const [act, x] = String(id || '').split('~');
     if ((act === 'results' || act === 'res') && isOn('results')) return x ? k.more.result(x) : k.more.results();

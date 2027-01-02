@@ -1,7 +1,7 @@
 // أماكني: قائمة أماكن تفتح بهدهد، ومعها تقييمك وملاحظتك وكم مرة رحت. محفوظة في places { title, group, map, spot, note, star, want }
 // ومكان أي موعد يطلع هنا لحاله بدون ما ينحفظ مرتين، وكم مرة رحت له ينحسب من مواعيدك.
-import { D, DAYS, diff, today, t12, dlong, away, times, repeats } from './days.js?v=55';
-import { way, far } from './maps.js?v=55';
+import { D, DAYS, diff, today, t12, dlong, away, times, repeats } from './days.js?v=56';
+import { way, far } from './maps.js?v=56';
 // نوعه من اسمه، وتقدر تغيره
 export const guess = t => /قهوة|قهوه|كافيه|كافي|مقهى|مطعم|مطبخ|برجر|بيتزا|شاورما|مخبز|حلويات|coffee|cafe|café|restaurant|burger|pizza|bakery/i.test(t) ? 'food' : /جامع[ةه] |جامعة$|كلية|مكتبة|معهد|أكاديمية|university|college|library|academy/i.test(t) ? 'study' : /نادي|جيم|ملعب|رياضي|لياقة|gym|fitness|padel|بادل/i.test(t) ? 'sport' : /شركة|بنك|مصرف|مكتب|هيئة|وزارة|company|bank|office/i.test(t) ? 'work' : /حديقة|منتزه|مول|سينما|بوليفارد|شاطئ|متحف|park|mall|cinema|museum/i.test(t) ? 'fun' : 'other';
 export const KINDS = { food: 'قهوة ومطاعم', study: 'دراسة', work: 'شغل', sport: 'رياضة', fun: 'طلعات', other: 'أماكن ثانية' };
@@ -27,6 +27,10 @@ export default function places(k) {
   function page(id) {
     const p = id && (data.places.find(x => x.id === id) || found().find(x => x.id === id));
     if (p) return one(p);
+    if (id === 'want' || id === 'been') {
+      const l = [...data.places, ...(id === 'been' ? found() : [])].filter(x => id === 'want' ? x.want : visits(x).length).sort((a, b) => id === 'want' ? k.order(a.title, b.title) : visits(b).length - visits(a).length);
+      return head(id === 'want' ? 'ناوي عليها' : 'أماكن رحت لها') + (id === 'want' ? form : '') + (l.length ? `<ul class="places">${l.map(row).join('')}</ul>` : `<div class="empty">${icon('places')}<p>${id === 'want' ? 'احفظ مكان وعلّم عليه "ناوي أجربه"، وتلقاه هنا.' : 'أي موعد فيه رابط مكان، مكانه يطلع هنا بعد ما يعدي وقته.'}</p></div>`);
+    }
     if (id && k.got.places && k.got.events) return head('أماكني') + '<div class="empty"><p>هذا المكان محذوف.</p><a href="#places">ارجع لأماكنك</a></div>';
     const auto = found(), groups = Object.entries(KINDS).map(([g, t]) => [t, data.places.filter(p => (KINDS[p.group] ? p.group : 'other') === g).sort((a, b) => !!a.want - !!b.want || (b.star || 0) - (a.star || 0) || k.order(a.title, b.title))]).filter(x => x[1].length);
     return head('أماكني') + form + groups.map(([t, l]) => `<h3 class="group">${t}</h3><ul class="places">${l.map(row).join('')}</ul>`).join('')

@@ -1,7 +1,7 @@
 // أرقام السوق اللي تشترك فيها أسهمي والمحفظة التجريبية والذهب والنفط: الملفات العامة من market/، وإقفال الأسهم من حسابك.
 // إقفال الأسهم يوصل لصندوق حسابك بعد كل إقفال (notes باسم mkt-التاريخ)، وينحفظ في prefs/closes و prefs/px. ما ينكتب في الملفات العامة.
-import { diff, today, MON, dshort, DAYS, D } from './days.js?v=55';
-import { norm } from './search.js?v=55';
+import { diff, today, MON, dshort, DAYS, D } from './days.js?v=56';
+import { norm } from './search.js?v=56';
 
 /* ---------- الملفات العامة ---------- */
 const files = {}, asked = {};

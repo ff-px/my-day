@@ -1,6 +1,6 @@
 // المحفظة التجريبية: فلوس وهمية وأسعار إقفال حقيقية، عشان تتعلم قراراتك. العمليات في trades، والبداية والأيام في prefs/folio.
-import { today, dshort, diff } from './days.js?v=55';
-import { cash, pct, chart, closeDay, ltr } from './market.js?v=55';
+import { today, dshort, diff } from './days.js?v=56';
+import { cash, pct, chart, closeDay, ltr } from './market.js?v=56';
 
 export const RATE = .00155, VAT = .15; // أعلى عمولة للوسيط، والضريبة عليها
 export const TAGS = { read: 'قريت القوائم', cheap: 'سعرها أقل من قيمتها', div: 'توزيعاتها', news: 'خبر عنها', crowd: 'الكل يشتري', feel: 'إحساس' };
@@ -47,15 +47,32 @@ export default function folio(k) {
   const first = () => `<section class="card done6">${stick('folio')}<h2>تعلّم السوق بدون ما تخسر ريال</h2><p>تشتري وتبيع بفلوس وهمية، وبأسعار إقفال السوق.</p></section><section class="card box4"><h3>كم تبي تبدأ فيه؟</h3><div class="three4">${[50000, 100000, 200000].map(n => `<button type="button" data-fstart="${n}" aria-pressed="${n === pick}">${cash(n, 0)}</button>`).join('')}</div><dl class="facts4"><div><dt>عمولة كل عملية</dt><dd>${ltr('0.155%')}</dd></div><div><dt>الضريبة على العمولة</dt><dd>${ltr('15%')}</dd></div></dl><small>مثل أعلى عمولة في السوق الحقيقي، عشان تتعود تحسبها.</small></section><button type="button" class="go wide" id="fgo">ابدأ بـ ${cash(pick, 0)} ريال وهمي</button><p class="calm">ما ترتبط بأي بنك ولا بمحفظتك الحقيقية.</p>${data.trades.length ? '<p><a class="lnk" href="#folio/book">دفتر قراراتي القديمة</a></p>' : ''}`;
   const row = h => { const p = price(h.code), v = (p || h.cost / h.q) * h.q, g = v - h.cost; return `<li><a href="#folio/sell~${h.code}">${S.logo(h.code, h.name)}<span><strong>${esc(h.name)}</strong><small>${cash(h.q, 0)} سهم، ${p ? 'السعر ' + cash(p) : 'بـ ' + cash(h.cost / h.q)}</small></span><span class="px"><b>${cash(v)}</b>${pct(g / h.cost * 100)}</span></a></li>`; };
   const tradeRow = t => `<li><div><span class="tag ${t.side === 'sell' ? 'c-rose' : 'c-green'}">${t.side === 'sell' ? 'بيع' : 'شراء'}</span><span><strong>${cash(t.q, 0)} سهم من ${esc(t.name)}</strong><small>${dshort(t.at)}، بـ ${cash(t.p)}${TAGS[t.tag] && t.side !== 'sell' ? '، والسبب: ' + TAGS[t.tag] : ''}</small></span></div></li>`;
+  // محفظتك وتاسي بالنسبة من يوم بديت
+  function lines() {
+    const f = now();
+    const d = Object.entries(f.days || {}).sort(([a], [c]) => a < c ? -1 : 1), t0 = f.t0 || d.find(x => x[1].t)?.[1].t, me = d.map(([s, x]) => [s, (x.v / f.start - 1) * 100]), tasi = t0 ? d.filter(x => x[1].t).map(([s, x]) => [s, (x.t / t0 - 1) * 100]) : [];
+    return { me, tasi };
+  }
+  const graph = (me, tasi) => `<section class="card qchart"><h3>أنت والسوق من يوم بديت</h3><p class="lgd vs4"><span><i></i>محفظتك</span>${tasi.length > 2 ? '<span><i></i>تاسي</span>' : ''}</p>${chart('folio', [{ name: 'محفظتك', p: me }, ...(tasi.length > 2 ? [{ name: 'تاسي', p: tasi }] : [])], { from: 0, show: v => ltr(`${v > 0.004 ? '+' : v < -0.004 ? '−' : ''}${Math.abs(v).toFixed(1)}%`) })}</section>`;
   function home() {
     const f = now(), b = state(), all = worth(b), gain = all - f.start, inS = r2(all - b.money), l = [...trades()].sort((a, c) => String(c.created).localeCompare(String(a.created)));
-    const d = Object.entries(f.days || {}).sort(([a], [c]) => a < c ? -1 : 1), t0 = f.t0 || d.find(x => x[1].t)?.[1].t, me = d.map(([s, x]) => [s, (x.v / f.start - 1) * 100]), tasi = t0 ? d.filter(x => x[1].t).map(([s, x]) => [s, (x.t / t0 - 1) * 100]) : [];
+    const { me, tasi } = lines();
     return `<section class="card quote"><div class="cardtop"><span class="soft">كل اللي عندك</span>${fake}</div><p><b>${cash(all)}</b> <span class="soft">ريال</span>${Math.abs(gain) >= .01 ? pct(gain / f.start * 100) : ''}</p><div class="split"><i style="width:${Math.max(0, inS / all * 100)}%"></i><i></i></div><p class="lgd"><span><i></i>أسهم ${cash(inS)}</span><span><i></i>كاش ${cash(b.money)}</span></p></section>
 ${b.have.length && Math.abs(gain + b.fees) < 1 ? `<p class="nb">${icon('ask')}<span><b>ليش نقصت ${cash(b.fees)}؟</b> هذي العمولة وضريبتها. يعني أي سهم لازم يرتفع شوي عشان ترجع لرأس مالك.</span></p>` : ''}
-${me.length > 2 ? `<section class="card qchart"><h3>أنت والسوق من يوم بديت</h3><p class="lgd vs4"><span><i></i>محفظتك</span>${tasi.length > 2 ? '<span><i></i>تاسي</span>' : ''}</p>${chart('folio', [{ name: 'محفظتك', p: me }, ...(tasi.length > 2 ? [{ name: 'تاسي', p: tasi }] : [])], { from: 0, show: v => ltr(`${v > 0.004 ? '+' : v < -0.004 ? '−' : ''}${Math.abs(v).toFixed(1)}%`) })}</section>` : b.have.length ? `<p class="calm">بعد 3 أيام تداول يطلع لك رسم يقارن محفظتك بتاسي.</p>` : ''}
+${me.length > 2 ? graph(me, tasi) : b.have.length ? `<p class="calm">بعد 3 أيام تداول يطلع لك رسم يقارن محفظتك بتاسي.</p>` : ''}
 ${b.have.length ? `<h3 class="group">أسهمك</h3><ul class="words">${b.have.map(row).join('')}</ul><p class="nb o">${icon('warn')}<span>الربح والخسارة هنا على الورق بس، وتثبت إذا بعت. اضغط على السهم وتبيعه.</span></p>` : `<p class="calm">ما عندك أسهم للحين. اختر شركة واكتب ليش تشتريها.</p>`}
 <div class="acts two"><a class="go" href="#folio/buy">${icon('add')}شراء</a><a class="sq" href="#folio/book">دفتر قراراتي</a></div>
 ${l.length ? `<h3 class="group">آخر العمليات</h3><ul class="words trades">${l.slice(0, 5).map(tradeRow).join('')}</ul><p><button type="button" class="lnk" id="fundo">احذف آخر عملية</button></p>` : ''}<details class="kit"><summary>أبدأ من جديد</summary><p class="calm">يرجع رصيدك مثل أول يوم، وقراراتك القديمة تبقى في الدفتر.</p><button type="button" class="sq" id="fnew">ابدأ محفظة جديدة</button></details>`;
+  }
+
+  // العمليات كلها، وأنا والسوق: لشريط الجوال
+  function deals() {
+    const l = [...trades()].sort((a, c) => String(c.created).localeCompare(String(a.created)));
+    return '<div class="head"><h2>العمليات</h2></div>' + (l.length ? `<ul class="words trades">${l.map(tradeRow).join('')}</ul><p class="calm">دفعت عمولة وضريبة ${cash(state().fees)} ريال من يوم بديت.</p>` : `<div class="empty">${icon('folio')}<p>أول ما تشتري أو تبيع، تطلع عملياتك هنا.</p></div>`);
+  }
+  function us() {
+    const { me, tasi } = lines(), at = l => l.length ? l.at(-1)[1] : null, a = at(me), b = at(tasi);
+    return '<div class="head"><h2>أنا والسوق</h2></div>' + (me.length > 2 ? graph(me, tasi) + (b === null ? '' : `<dl class="facts4 card"><div><dt>محفظتك</dt><dd>${pct(a)}</dd></div><div><dt>تاسي</dt><dd>${pct(b)}</dd></div><div class="tot"><dt>${Math.abs(a - b) < .05 ? 'نفس السوق' : a > b ? 'سبقت السوق بـ' : 'السوق سبقك بـ'}</dt><dd>${ltr(Math.abs(a - b).toFixed(2) + '%')}</dd></div></dl>`) : `<div class="empty">${icon('stocks')}<p>بعد 3 أيام تداول يطلع هنا رسم يقارن محفظتك بتاسي.</p></div>`);
   }
 
   /* ---------- شراء ---------- */
@@ -100,6 +117,8 @@ ${l.length ? `<h3 class="group">آخر العمليات</h3><ul class="words tra
     const [act, code] = String(id || '').split('~');
     if (act === 'book') return book();
     if (!now().start) return first();
+    if (act === 'deals') return deals();
+    if (act === 'us') return us();
     return act === 'buy' ? buy(code) : act === 'sell' ? sell(code) : home();
   }
   // اللي ينحفظ من صفحة الشراء أو البيع، أو رسالة بالناقص

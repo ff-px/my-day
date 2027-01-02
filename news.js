@@ -1,6 +1,6 @@
 // أخبار اليوم: ملخص الصباح وملخص المساء، وكل واحد 3 أقسام. يجمعها كلاود من مصادرها في مهمة مجدولة (القواعد في news/README.md).
 // كل ملخص ملف لحاله في news/، و list.json فيه الموجود منها. ما فيها شي من بيانات الحساب، فما تنحفظ معها ولا تدخل النسخة الاحتياطية.
-import { dlong, dshort, MON, plus, diff, t12 } from './days.js?v=55';
+import { dlong, dshort, MON, plus, diff, t12 } from './days.js?v=56';
 
 // [القسم، اسمه، اسمه القصير، كم خبر نبي، وش يغطي]
 export const PARTS = [
@@ -100,7 +100,7 @@ export default function news(k) {
     const side = (half, to) => `<a href="#news/${to}"${to === key ? ' aria-current="true"' : ''}><b>${HALF[half]}</b><small>${day?.[half] ? many(day[half].n) : half === 'pm' && closed(date) ? 'السوق مسكر' : date === now ? 'ما جهز للحين' : 'ما فيه ملخص'}</small></a>`;
     const h = `<div class="head"><h2>${old ? 'أخبار ' + dlong(date) : 'أخبار اليوم'}</h2>${old ? '<a class="sq" href="#news">آخر ملخص</a>' : ''}</div>`
       + (date !== now && !old ? `<p class="calm"><b>أخبار اليوم ما جهزت للحين.</b> ملخص الصباح يجهز بين 7 و10 بتوقيت السعودية، وهذي أخبار ${diff(date, now) === 1 ? 'أمس' : dlong(date)}.</p>` : '')
-      + (isOn('pm') ? `<nav class="seg halves" aria-label="الصباح أو المساء">${side('am', date)}${side('pm', date + '-pm')}</nav>` : '');
+      + (isOn('pm') ? `<nav class="seg halves inbar" aria-label="الصباح أو المساء">${side('am', date)}${side('pm', date + '-pm')}</nav>` : '');
     if (x) return h + sheet(x);
     const before = pm && date === now && list.find(o => o.pm && o.d < date); // ما جهز؟ هذا آخر مساء موجود
     return h + `<div class="empty">${icon('news')}<p>${none(date, !!pm, now)}</p>${before ? `<a class="sq" href="#news/${before.d}-pm">مساء ${dlong(before.d)}</a>` : ''}</div>`;
@@ -120,7 +120,9 @@ export default function news(k) {
   }
   // أخبار آخر ملخص وصل، لمصطلح اليوم
   const stories = () => { const x = kept.get(newest()) || [...kept.values()].sort((a, b) => a.date < b.date ? 1 : -1)[0]; return x ? PARTS.flatMap(([p]) => x[p]) : []; };
-  return { page, archive, brief, fresh, see, stories, ready: () => state !== 'wait' };
+  // الصباح والمساء لليوم المفتوح، لشريط الجوال
+  const sides = id => { const now = pick(id), d = now.slice(0, 10); return { am: d, pm: d + '-pm', now }; };
+  return { page, sides, archive, brief, fresh, see, stories, ready: () => state !== 'wait' };
 }
 // تذكير الصباح كل يوم وتذكير المساء في أيام التداول. أسبوعين قدام تكفي، لأن القائمة تتجدد كل ما ينفتح الموقع
 export const pings = () => Array.from({ length: 14 }, (_, i) => plus(riyadh(), i)).flatMap(date => [{ news: 'am', date }, ...(closed(date) ? [] : [{ news: 'pm', date }])]);

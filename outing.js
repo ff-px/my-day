@@ -1,5 +1,5 @@
 // فعاليات مدينتك: من weekly/events.json، يجمعها كلاود كل خميس ومع كل وحدة رابطها. وهنا نشيك على جدولك قبل ما تضيفها.
-import { today, diff, dshort, dlong, plus, span, t12, DAYS, D, away } from './days.js?v=55';
+import { today, diff, dshort, dlong, plus, span, t12, DAYS, D, away } from './days.js?v=56';
 
 const KIND = { expo: 'معارض', show: 'حفلات وعروض', culture: 'ثقافة', sport: 'رياضة', food: 'أكل وأسواق', work: 'شغل ومال' };
 const ICO = { expo: 'hall', show: 'music', culture: 'ideas', sport: 'habits', food: 'basket', work: 'projects' };
@@ -24,6 +24,10 @@ export default function outing({ data, esc, icon, draw, eventsOn, classesOn, cla
   function page(id) {
     load();
     if (!file) return file === null ? '<p class="calm">لحظة، نجيب الفعاليات…</p>' : '<p class="calm">ما قدرنا نوصل للفعاليات. تأكد من الاتصال وجرّب مرة ثانية.</p>';
+    if (id === 'week' || id === 'mine') {
+      const end = plus(today(), 7), l = file.list.filter(e => id === 'mine' ? data.events.some(v => v.note === e.url) : e.city === city() && nextDay(e) && nextDay(e) <= end).sort((a, b) => a.d < b.d ? -1 : 1);
+      return `<div class="head"><h2>${id === 'mine' ? 'فعاليات ضفتها' : 'فعاليات هالأسبوع'}</h2></div>` + (l.length ? `<ul class="outs">${l.map(row).join('')}</ul>` : `<div class="empty">${icon('outing')}<p>${id === 'mine' ? 'افتح أي فعالية واضغط "لمواعيدي"، وتلقاها هنا.' : 'ما لقينا فعاليات مؤكدة هالأسبوع في ' + city() + '.'}</p></div>`);
+    }
     const x = id && file.list.find(e => e.id === id);
     if (x) return one(x);
     const now = city(), all = file.list.filter(e => e.city === now && nextDay(e)).sort((a, b) => nextDay(a) < nextDay(b) ? -1 : nextDay(a) > nextDay(b) ? 1 : (a.until || a.d) < (b.until || b.d) ? -1 : 1), kinds = Object.keys(KIND).filter(k => all.some(e => e.kind === k)), l = all.filter(e => !kind || (kind === 'free' ? e.price === 0 : e.kind === kind)), end = plus(today(), 7), part = (t, x) => x.length ? `<h3 class="group">${t}</h3><ul class="outs">${x.map(row).join('')}</ul>` : '';

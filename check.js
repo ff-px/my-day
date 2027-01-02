@@ -1,27 +1,27 @@
 // فحص النسخة الجديدة قبل ما تنفتح لك (?demo&check): يشتغل في صفحة مخفية وببيانات وهمية، ويرسل النتيجة للصفحة الأصلية.
 // كل فحص يسوي اللي تسويه أنت: يفتح ويضيف ويعدل ويحذف. ولو فشل واحد، تبقى على نسختك الحالية.
-import * as T from './days.js?v=55';
-import { read } from './sentence.js?v=55';
-import { pack, unpack } from './backup.js?v=55';
-import { plan, rides, agenda } from './alerts.js?v=55';
-import { readMap, way, twin } from './maps.js?v=55';
-import { wordsOf, score } from './search.js?v=55';
-import { sort } from './night.js?v=55';
-import { merge } from './inbox.js?v=55';
-import { clean, pings } from './news.js?v=55';
-import { shrink } from './pics.js?v=55';
-import { offdays } from './offdays.js?v=55';
-import { TERMS, pick } from './terms.js?v=55';
-import { nextGap } from './lingo.js?v=55';
-import { loan } from './loan.js?v=55';
-import { grow } from './mind.js?v=55';
-import { pdf } from './weekpdf.js?v=55';
-import { stopsOn } from './tour.js?v=55';
-import { tidySaid } from './voice.js?v=55';
-import { table, readClose, afterClose, quote, nextResult } from './market.js?v=55';
-import { nextDay } from './outing.js?v=55';
-import { due } from './story.js?v=55';
-import { books, deal, lessons } from './folio.js?v=55';
+import * as T from './days.js?v=56';
+import { read } from './sentence.js?v=56';
+import { pack, unpack } from './backup.js?v=56';
+import { plan, rides, agenda } from './alerts.js?v=56';
+import { readMap, way, twin } from './maps.js?v=56';
+import { wordsOf, score } from './search.js?v=56';
+import { sort } from './night.js?v=56';
+import { merge } from './inbox.js?v=56';
+import { clean, pings } from './news.js?v=56';
+import { shrink } from './pics.js?v=56';
+import { offdays } from './offdays.js?v=56';
+import { TERMS, pick } from './terms.js?v=56';
+import { nextGap } from './lingo.js?v=56';
+import { loan } from './loan.js?v=56';
+import { grow } from './mind.js?v=56';
+import { pdf } from './weekpdf.js?v=56';
+import { stopsOn } from './tour.js?v=56';
+import { tidySaid } from './voice.js?v=56';
+import { table, readClose, afterClose, quote, nextResult } from './market.js?v=56';
+import { nextDay } from './outing.js?v=56';
+import { due } from './story.js?v=56';
+import { books, deal, lessons } from './folio.js?v=56';
 
 const $ = q => document.querySelector(q), wait = ms => new Promise(r => setTimeout(r, ms));
 const must = (ok, why) => { if (!ok) throw new Error(why); };
@@ -45,10 +45,22 @@ const CHECKS = {
     $('#moreb').click();
     await until(() => $('#more').open, 'menu');
     must($('#top .asks') && $('#top a[href="#agenda"]'), 'top');
-    const l = [...document.querySelectorAll('#more .drawer a')];
-    must(l.length > 10 && l.every(a => $(a.querySelector('use').getAttribute('href'))), 'stickers');
-    l.find(a => a.hash === '#tasks').click();
+    const l = [], faces = () => [...document.querySelectorAll('#more [data-drawer]')];
+    must(faces().length > 1, 'faces');
+    for (let i = faces().length; i--;) { faces()[i].click(); must(faces()[i].getAttribute('aria-pressed') === 'true', 'pull'); l.push(...document.querySelectorAll('#more .drawer a')); }
+    must(new Set(l.map(a => a.hash)).size === l.length && l.length > 10 && l.every(a => $(a.querySelector('use').getAttribute('href'))), 'stickers');
+    faces()[0].click(); [...document.querySelectorAll('#more .drawer a')].find(a => a.hash === '#tasks').click();
     await until(() => !$('#more').open && location.hash === '#tasks' && $('#newtask'), 'drawer');
+  },
+  'الشريط يتغير': async () => {
+    const bar = () => [...document.querySelectorAll('#tabs [data-slot]')], on = () => $('#tabs [data-slot][aria-current]');
+    await open('today'); must(!bar().length && $('#moreb'), 'full');
+    for (const at of ['tasks', 'notes', 'projects', 'agenda', 'replies', 'certs', 'places', 'logs', 'words', 'loan', 'stocks', 'folio', 'news', 'story', 'outing', 'fresh', 'music', 'exams']) {
+      await open(at); must(bar().length > 1 && on() && !$('#moreb') && $('#tabs a[href="#today"]') && $('#tabs .plus'), at);
+      for (const h of bar().filter(x => x.hash).map(x => x.hash.slice(1))) { await open(h); must(!$('#view .broken') && $('#view').textContent.trim().length > 5 && (h === 'certs' || h === 'versus' || on()), h); }
+    }
+    for (const at of ['calendar', 'review']) { await open(at); for (let i = bar().length; i--;) { bar()[i].click(); await wait(40); must(bar()[i].hasAttribute('aria-current') && !$('#view .broken'), at + i); } }
+    await open('habits'); must($('#moreb'), 'back to full');
   },
   'الإضافة والتعديل': async () => {
     await open('tasks');
@@ -216,9 +228,9 @@ const CHECKS = {
   'النسخة الاحتياطية': () => { const x = unpack(pack({ notes: [{ id: 'a', body: 'ب' }] }, 'x'), { notes: [] }); must(x.missing.length === 1 && x.missing[0].v.body === 'ب', 'backup'); },
   // الدخول ما ينفع نجربه بحسابك، فنتأكد إن ملفاته موجودة وتركب على بعضها
   'ملفات الدخول والحفظ': async () => {
-    const text = await (await fetch('./store.js?v=55')).text(), lib = await import(text.match(/from '(\.\/firebase\.js\?v=\d+)'/)[1]);
+    const text = await (await fetch('./store.js?v=56')).text(), lib = await import(text.match(/from '(\.\/firebase\.js\?v=\d+)'/)[1]);
     for (const [, name] of text.matchAll(/\bF\.(\w+)/g)) must(name in lib, name);
-    const need = (await (await fetch('./app.js?v=55')).text()).match(/import \{([^}]+)\} from '\.\/store\.js/)[1].split(',').map(x => x.trim());
+    const need = (await (await fetch('./app.js?v=56')).text()).match(/import \{([^}]+)\} from '\.\/store\.js/)[1].split(',').map(x => x.trim());
     for (const name of need) must(new RegExp(`export (?:const|async function|function) ${name}\\b`).test(text), name);
   }
 };
